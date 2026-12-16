@@ -5010,7 +5010,7 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
     F.w=w; F.h=h; F.x=(Wc-w)/2; F.y=(Hc-h)/2;
   }
   var RED='#E56E56', BLU='#5689E5';
-  var TS = 0.58;            // demo hiz carpani (dusuk = daha yavas)
+  var TS = 0.66;            // demo hiz carpani (dusuk = daha yavas)
   var ball, players;
   // farkli formasyonlar (varyasyon) — [0] hep kaleci; takim 1 aynalanir
   var FORMATIONS = [
@@ -5037,8 +5037,8 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
   var trail=[];                       // top izi
   var flash=0;                        // gol parlamasi
   function step(dt){
-    // top surtunme
-    ball.vx*=0.986; ball.vy*=0.986;
+    // top surtunme (dusuk = paslar temiz/crisp gider)
+    ball.vx*=0.991; ball.vy*=0.991;
     ball.x+=ball.vx*TS; ball.y+=ball.vy*TS;
     // duvar sekmesi (0..1 normalize)
     if(ball.x<0.02){ ball.x=0.02; ball.vx=Math.abs(ball.vx)*0.7; }
@@ -5049,48 +5049,75 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
     if((ball.x<=0.025 || ball.x>=0.975) && ball.y>0.38 && ball.y<0.62){
       flash=1; trail=[]; reset(); return;
     }
-    // hareket: kaleci kalede, en yakin kovalar, digerleri formasyon
+    // topa en yakin oyuncu = o takim topa sahip
+    var nearestAll = players.slice().sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
+    var carrier = nearestAll[0];
+    var possTeam = carrier.team;
+    // her takimin topa en yakin oyuncusu (kovalayici/presleyici)
+    var nearestOf = [null,null];
     for(var t=0;t<2;t++){
-      var mine = players.filter(function(p){return p.team===t;});
-      var outf = mine.filter(function(p){return !p.gk;});
-      outf.sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
-      for(var i=0;i<mine.length;i++){
-        var p=mine[i], tx, ty, sp;
-        if(p.gk){
-          tx = (p.team===0 ? 0.05 : 0.95);
-          ty = Math.max(0.40, Math.min(0.60, 0.5 + (ball.y-0.5)*0.55));
-          sp = 0.0022;
-        } else {
-          var rank = outf.indexOf(p);
-          if(rank===0){ tx=ball.x + (p.team===0?-0.012:0.012); ty=ball.y; sp=0.0040; }
-          else { tx = p.hx*0.55 + ball.x*0.45; ty = p.hy*0.60 + ball.y*0.40; sp=0.0024; }
-        }
-        var dx=tx-p.x, dy=ty-p.y, l=Math.hypot(dx,dy)||1;
-        p.vx += (dx/l)*sp; p.vy += (dy/l)*sp;
-        p.vx*=0.9; p.vy*=0.9;
-        p.x+=p.vx*TS; p.y+=p.vy*TS;
-        p.x=Math.max(0.02,Math.min(0.98,p.x)); p.y=Math.max(0.03,Math.min(0.97,p.y));
-        if(p.cd>0) p.cd-=dt;
-      }
+      var mt=players.filter(function(p){return p.team===t && !p.gk;}).sort(function(a,b){return d2(a,ball)-d2(b,ball);});
+      nearestOf[t]=mt[0];
     }
-    // vurus / pas / kaleci acma
-    var all=players.slice().sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
-    var k=all[0];
-    if(k && d2(k,ball) < 0.0009 && k.cd<=0){
+
+    for(var i=0;i<players.length;i++){
+      var p=players[i], tx, ty, sp;
+      var opp = p.team===0?1.0:0.0;      // rakip kale yonu
+      if(p.gk){
+        tx=(p.team===0?0.05:0.95); ty=Math.max(0.40,Math.min(0.60, 0.5+(ball.y-0.5)*0.55)); sp=0.0022;
+      } else if(p===nearestOf[p.team]){
+        // topa en yakin: sahipse topa git, degilse presle (topun biraz onune)
+        if(p.team===possTeam){ tx=ball.x+(p.team===0?-0.010:0.010); ty=ball.y; sp=0.0044; }
+        else { tx=ball.x+(opp-ball.x)*0.12; ty=ball.y; sp=0.0040; }
+      } else if(p.team===possTeam){
+        // ACIL: pas secenegi sun — kendi bolgende yayil, hucuma dogru kay, yatayda ac
+        var push = (p.team===0?0.10:-0.10);
+        tx = Math.max(0.12,Math.min(0.88, p.hx + push + (ball.x-0.5)*0.25));
+        ty = p.hy*0.72 + ball.y*0.12 + (p.hy-0.5)*0.18;   // yatay yayilim korunur
+        sp=0.0030;
+      } else {
+        // savunma: formasyonu tut, topa gore hafif kay (usumeden)
+        tx = p.hx*0.70 + ball.x*0.30; ty = p.hy*0.72 + ball.y*0.28; sp=0.0026;
+      }
+      // oyuncular birbirine cok yapismasin (ayrisma)
+      for(var j=0;j<players.length;j++){ if(j===i) continue; var o=players[j];
+        var ddx=p.x-o.x, ddy=p.y-o.y, dl=Math.hypot(ddx,ddy);
+        if(dl<0.05 && dl>0.0001){ tx+=(ddx/dl)*0.02; ty+=(ddy/dl)*0.02; } }
+      var dx=tx-p.x, dy=ty-p.y, l=Math.hypot(dx,dy)||1;
+      p.vx += (dx/l)*sp; p.vy += (dy/l)*sp;
+      p.vx*=0.9; p.vy*=0.9;
+      p.x+=p.vx*TS; p.y+=p.vy*TS;
+      p.x=Math.max(0.02,Math.min(0.98,p.x)); p.y=Math.max(0.03,Math.min(0.97,p.y));
+      if(p.cd>0) p.cd-=dt;
+    }
+
+    // vurus / pas / kaleci acma — topu tutan dokununca
+    var k=carrier;
+    if(k && d2(k,ball) < 0.0011 && k.cd<=0){
       var oppGoalX = k.team===0 ? 1.0 : 0.0;
       var distGoal = Math.abs(oppGoalX - ball.x);
       if(k.gk){
-        var cy = 0.5 + (Math.random()-0.5)*0.5;
-        kickToward((k.team===0?0.6:0.4), cy, 0.012+Math.random()*0.004);  // uzaga acis
-      } else if(distGoal < 0.27){
-        kickToward(oppGoalX, 0.5 + (Math.random()-0.5)*0.16, 0.010+Math.random()*0.006);  // sut
+        kickToward((k.team===0?0.62:0.38), 0.5+(Math.random()-0.5)*0.5, 0.020+Math.random()*0.005);
+      } else if(distGoal < 0.22 && Math.random()<0.7){
+        kickToward(oppGoalX, 0.5+(Math.random()-0.5)*0.14, 0.022+Math.random()*0.008);  // sut
       } else {
-        var mates = players.filter(function(q){ return q.team===k.team && q!==k && !q.gk; });
-        mates.sort(function(a,b){ return Math.abs(oppGoalX-a.x)-Math.abs(oppGoalX-b.x); });
-        var tgt = mates[0] || {x:oppGoalX, y:0.5};
-        kickToward(tgt.x+(Math.random()-0.5)*0.10, tgt.y+(Math.random()-0.5)*0.10, 0.008+Math.random()*0.004);  // pas
+        // ACIK arkadasa NET pas: makul mesafe + rakipten uzak + hafif ileri
+        var mates=players.filter(function(q){ return q.team===k.team && q!==k && !q.gk; });
+        var best=null, bestSc=-1e9;
+        mates.forEach(function(m){
+          var dist=Math.hypot(m.x-k.x,m.y-k.y);
+          if(dist<0.12) return;                       // cok yakin pas olmaz
+          // en yakin rakip ne kadar uzak (acikluk)
+          var open=1e9; players.forEach(function(o){ if(o.team!==k.team){ open=Math.min(open,Math.hypot(o.x-m.x,o.y-m.y)); } });
+          var fwd=(k.team===0?(m.x-k.x):(k.x-m.x));    // ileri olmasi +
+          var sc = open*3 + fwd*1.5 - Math.abs(dist-0.28)*1.2;
+          if(sc>bestSc){ bestSc=sc; best=m; }
+        });
+        var tgt=best||{x:oppGoalX,y:0.5, vx:0,vy:0};
+        var lead=0.6;                                 // alacak oyuncuyu biraz onden besle
+        kickToward(tgt.x+(tgt.vx||0)*lead, tgt.y+(tgt.vy||0)*lead, 0.016+Math.random()*0.006);
       }
-      k.cd = 360 + Math.random()*260;
+      k.cd = 300 + Math.random()*220;
     }
   }
   function kickToward(tx, ty, pw){
