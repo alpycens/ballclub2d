@@ -184,6 +184,14 @@
   .archCard .acMin { font-size:10.5px; color:#9FB3BB; }
   .archCard .acMin b { color:#CDE6B4; }
 
+  #inviteBanner { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:50;
+    display:flex; align-items:center; gap:10px; padding:10px 14px; background:#1F2D1A;
+    border:1px solid #5B8C3E; border-radius:10px; box-shadow:0 10px 30px rgba(0,0,0,0.5); font-size:13px; }
+  #inviteBanner button { padding:6px 14px; font-size:12px; }
+  #inviteBanner #inviteDismiss { background:#3C4A52; }
+  .onItem .invBtn { flex:0 0 auto; font-size:10.5px; padding:3px 9px; background:#2E6B8E; }
+  .onItem .invBtn:hover { background:#3781a8; }
+
   #gameWrap { display:none; flex-direction:column; align-items:center; margin-top:12px; position:relative; }
   #topRight { display:flex; align-items:center; gap:8px; }
   .miniBtn { flex:0 0 auto; padding:5px 12px; font-size:12px; }
@@ -378,6 +386,12 @@
 
 <canvas id="bgPitch"></canvas>
 <div id="bgShade"></div>
+
+<div id="inviteBanner" style="display:none">
+  <span id="inviteText"></span>
+  <button class="primary" id="inviteAccept">Join</button>
+  <button id="inviteDismiss">Dismiss</button>
+</div>
 
 <div id="menu">
  <div id="menuLeft">
@@ -590,6 +604,10 @@
       <button id="backToGameBtn" style="display:none;padding:10px 26px;font-size:15px;font-weight:700;background:#4C5E68">Back to Game</button>
     </div>
     <div id="lobMsg"></div>
+  </div>
+  <div id="lobInvite" class="hostOnly" style="display:none">
+    <div class="onColHead">Invite online players</div>
+    <div id="lobInviteList" class="onList"></div>
   </div>
   <div id="lobChat">
     <div id="lchatLog"></div>
@@ -1158,24 +1176,33 @@ function resolveBallPlayers(nearWall){
       ball.x += nx*overlap;  ball.y += ny*overlap;
 
       var bspPre = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);   // temas oncesi top hizi
-      var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;             // <0: yaklasiyorlar
+      var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;
 
-      // HAXBALL TARZI ELASTIK TEMAS (first touch):
-      // Yaklasan her temasta top hafif seker; oyuncu engel gibidir (hic etkilenmez),
-      // boylece topu one dokunup kovalarsin ve etrafinda donebilirsin.
-      // Agir top (bMass yuksek) daha az seker = daha yapiskan sürüs; hafif top net seker.
-      if(rel < 0){
-        var e = Math.max(0.20, Math.min(0.82, 0.54 * (2.2/(BALL_MASS||2.2))));
-        ball.vx -= (1+e)*rel*nx;  ball.vy -= (1+e)*rel*ny;
+      // 1) SERT GELEN TOP (sut/pas/sekme): oyuncu engel gibi davranir -> top seker.
+      var ballToward = -(ball.vx*nx + ball.vy*ny);
+      if(ballToward > 2.2){
+        var e = 0.55;
+        ball.vx -= (1+e)*rel*nx;  ball.vy -= (1+e)*rel*ny;   // top seker, OYUNCU ETKILENMEZ
       }
-      // ilk dokunus topu biraz one gonderebilsin; yine de kontrolden cikmasin
-      var qsp = Math.sqrt(q.vx*q.vx + q.vy*q.vy);
+
+      // 2) YAPISKAN SÜRÜS: top ayaga yapisir, oyuncuyla birlikte gider, etrafinda donulur.
+      //    Oyuncunun hizini yumusakca alir (one dokun, kovala) ve yana kayinca da takip eder.
+      var qsp0 = Math.sqrt(q.vx*q.vx + q.vy*q.vy);
+      var ballFast = bspPre > 3.2;              // hizli giden topu yakalamaya calisma (sut/pas gecsin)
+      if(!ballFast && qsp0 > 0.05){
+        // hedef: oyuncunun hareket yonunde, hemen onunde dursun
+        var ux=q.vx/qsp0, uy=q.vy/qsp0;
+        var hold = PR + BR + 1;                 // ayaga yakin mesafe
+        var tgx = q.x + ux*hold, tgy = q.y + uy*hold;
+        // topu bu noktaya dogru cek (yapiskanlik) -> donerken de ayakta kalir
+        ball.vx += (tgx-ball.x)*0.32;  ball.vy += (tgy-ball.y)*0.32;
+        // oyuncunun hizini buyuk olcude devral (birlikte hareket et)
+        ball.vx += (q.vx-ball.vx)*0.45; ball.vy += (q.vy-ball.vy)*0.45;
+      }
+      // top ayaktayken kontrolden cikmasin: hizi oyuncu hizini cok asmasin
       var bsp2 = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
-      var capSp = Math.max(qsp*1.95, 2.2, bspPre);
-      if(bsp2 > capSp && bsp2 > 0.0001){
-        var kf = capSp/bsp2;
-        ball.vx *= kf; ball.vy *= kf;
-      }
+      var capSp = Math.max(qsp0*1.25, 1.4, bspPre);
+      if(bsp2 > capSp && bsp2 > 0.0001){ var kf=capSp/bsp2; ball.vx*=kf; ball.vy*=kf; }
       ball.cw = null; ball.ct = 0; ball.cd = null; ball.spin = 0;   // dokunus falsoyu bitirir
       G.lastTouch = { id:q.id, team:q.team, name:q.name };           // gol sahibi icin
       G.ko = false;
@@ -3291,6 +3318,7 @@ function showLobby(){ el('menu').style.display='none'; el('lobby').style.display
   var lc = el('lobCopyBtn'); if(lc) lc.onclick = function(){ copyText(roomCode, lc); };
   syncLobCfg();
   stopCrowd();
+  if(typeof fbRenderLobbyInvite==='function') fbRenderLobbyInvite();
 }
 
 function mySlot(){ return LOBBY.roster.find(function(s){return s.id===myPid;}); }
@@ -4387,6 +4415,7 @@ function fbEnterOnline(){
   fbStartPresence();
   fbStartPublicWatches();
   fbWatchMyProfile();
+  fbWatchInvites();
 }
 // kendi profilimi canli izle (host XP/rank yazinca aninda guncellenir)
 function fbWatchMyProfile(){
@@ -4425,23 +4454,83 @@ function fbStartPresence(){
 }
 
 /* ---------- online oyuncular ---------- */
+var fbLastPresence = {};
 function fbWatchPlayers(){
   var ref = fbDB.ref('presence');
-  var cb = ref.on('value', function(snap){
-    var v = snap.val() || {}, box = el('onPlayersList'), n=0, html='';
-    var me = fbUid();
-    Object.keys(v).forEach(function(uid){
-      if(uid===me) return;
-      var p=v[uid]; n++;
-      var busy = (p.status && p.status!=='idle');
-      html += '<div class="onItem"><span class="nm"><span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username)+'</span>'
-            + '<span class="rk">'+rankTitle(p.rank)+' '+(p.rank||1000)+'</span></div>';
-    });
-    el('onPlayersN').textContent = n;
-    box.innerHTML = n? html : '<div class="onEmpty">No one else online right now.</div>';
-  });
+  var cb = ref.on('value', function(snap){ fbLastPresence = snap.val() || {}; fbRenderPlayers(); });
   // kalici public izleyici (cikista cozulmez)
 }
+function amHostingRoom(){ return role==='host' && roomCode && fbUser; }
+function fbRenderPlayers(){
+  var v = fbLastPresence || {}, box = el('onPlayersList'); if(!box) return;
+  var n=0, me=fbUid(), canInvite=amHostingRoom();
+  box.innerHTML='';
+  Object.keys(v).forEach(function(uid){
+    if(uid===me) return;
+    var p=v[uid]; n++;
+    var row=document.createElement('div'); row.className='onItem';
+    var busy=(p.status && p.status!=='idle');
+    var nm=document.createElement('span'); nm.className='nm';
+    nm.innerHTML='<span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username);
+    row.appendChild(nm);
+    if(canInvite){
+      var ib=document.createElement('button'); ib.className='invBtn'; ib.textContent='Invite';
+      ib.onclick=(function(tu,tn){ return function(){ fbSendInvite(tu,tn,this); }; })(uid,p.username);
+      row.appendChild(ib);
+    } else {
+      var rk=document.createElement('span'); rk.className='rk'; rk.textContent=rankTitle(p.rank)+' '+(p.rank||1000);
+      row.appendChild(rk);
+    }
+    box.appendChild(row);
+  });
+  el('onPlayersN').textContent = n;
+  if(!n) box.innerHTML='<div class="onEmpty">No one else online right now.</div>';
+  fbRenderLobbyInvite();
+}
+function fbRenderLobbyInvite(){
+  var wrap=el('lobInvite'), box=el('lobInviteList'); if(!wrap||!box) return;
+  var host = amHostingRoom();
+  wrap.style.display = host ? 'block' : 'none';
+  if(!host) return;
+  var v=fbLastPresence||{}, me=fbUid(), n=0; box.innerHTML='';
+  Object.keys(v).forEach(function(uid){
+    if(uid===me) return; var p=v[uid]; n++;
+    var row=document.createElement('div'); row.className='onItem';
+    var nm=document.createElement('span'); nm.className='nm';
+    var busy=(p.status && p.status!=='idle');
+    nm.innerHTML='<span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username);
+    var ib=document.createElement('button'); ib.className='invBtn'; ib.textContent='Invite';
+    ib.onclick=(function(tu,tn){ return function(){ fbSendInvite(tu,tn,this); }; })(uid,p.username);
+    row.appendChild(nm); row.appendChild(ib); box.appendChild(row);
+  });
+  if(!n) box.innerHTML='<div class="onEmpty">No one else online.</div>';
+}
+
+/* ---------- davet gonder / al / kabul ---------- */
+function fbSendInvite(uid, name, btn){
+  if(!amHostingRoom()){ return; }
+  try {
+    fbDB.ref('invites/'+uid).set({ from:fbUid(), fromName:(fbProfile&&fbProfile.username)||myName, code:roomCode, ts:SV() });
+    if(btn){ var o=btn.textContent; btn.textContent='Sent'; btn.disabled=true; setTimeout(function(){ btn.textContent=o; btn.disabled=false; },2500); }
+  } catch(e){}
+}
+var fbInviteRef=null;
+function fbWatchInvites(){
+  if(!fbUser) return;
+  if(fbInviteRef){ try{ fbInviteRef.off(); }catch(e){} }
+  fbInviteRef = fbDB.ref('invites/'+fbUid());
+  fbInviteRef.on('value', function(snap){
+    var inv=snap.val();
+    var bn=el('inviteBanner');
+    if(inv && inv.code){
+      el('inviteText').textContent = (inv.fromName||'A player')+' invited you to their room';
+      bn.style.display='flex';
+      el('inviteAccept').onclick=function(){ bn.style.display='none'; fbClearInvite(); fbJoinRoomByCode(inv.code); };
+      el('inviteDismiss').onclick=function(){ bn.style.display='none'; fbClearInvite(); };
+    } else { bn.style.display='none'; }
+  });
+}
+function fbClearInvite(){ try{ fbDB.ref('invites/'+fbUid()).remove(); }catch(e){} }
 
 /* ---------- online odalar ---------- */
 function fbWatchRooms(){
@@ -4527,6 +4616,7 @@ function fbRegisterRoom(code){
                   count:humans, max:10, state:'lobby', ts:SV() });
   fbRoomRef.onDisconnect().remove();
   fbSetStatus('inroom');
+  if(typeof fbRenderPlayers==='function') fbRenderPlayers();   // davet butonlari belirsin
 }
 function fbUpdateRoomCount(){
   if(!fbRoomRef) return;
