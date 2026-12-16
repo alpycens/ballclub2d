@@ -111,7 +111,11 @@
   .onList { max-height:140px; overflow-y:auto; scrollbar-width:thin; }
   .onItem { display:flex; align-items:center; justify-content:space-between; gap:6px;
             padding:5px 7px; margin-bottom:4px; background:#1B2830; border-radius:5px; font-size:12px; }
-  .onItem .nm { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .onItem .nm { min-width:0; display:flex; flex-direction:column; overflow:hidden; }
+  .onItem .nm .nmTop { display:flex; align-items:center; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .onItem .nm .pst { font-size:9.5px; color:#7E8C94; margin-left:12px; }
+  .jbtn.watch { background:#7A5C2E; }
+  .jbtn.watch:hover { background:#8f6d37; }
   .onItem .rk { color:#E5B356; font-size:10.5px; flex:0 0 auto; }
   .onItem .dot { display:inline-block; width:7px; height:7px; border-radius:50%; background:#8ED17B; margin-right:5px; flex:0 0 auto; }
   .onItem .dot.busy { background:#E5B356; }
@@ -431,15 +435,23 @@
     <div class="btnrow" style="margin-top:12px">
       <button class="primary" id="soloBtn">Solo</button>
       <button class="primary" id="hostBtn">Create Room</button>
-      <button id="joinBtn">Join Room</button>
     </div>
-    <div class="sub" style="margin-top:10px">Create a room, then once friends join you pick teams/positions, set up bots and start the match.</div>
+    <div class="btnrow" style="margin-top:8px">
+      <button id="hostPrivBtn">Private Room</button>
+      <button id="joinBtn">Join by code</button>
+    </div>
+    <div class="sub" style="margin-top:10px">Create a room, invite online players from the right, add bots to empty slots, then start. Private rooms aren't listed — join by code or invite only.</div>
     <div id="joinRow">
       <label>Room code</label>
       <input id="codeInp" maxlength="5" placeholder="ABC12">
       <div class="btnrow"><button class="primary" id="joinGoBtn">Connect</button></div>
     </div>
     <div id="menuMsg"></div>
+
+    <div id="ongoingBox" style="margin-top:14px; display:none">
+      <div class="onColHead">▶ Live matches <span id="ongoingN">0</span></div>
+      <div id="ongoingList" class="onList"></div>
+    </div>
   </div>
 
   <div class="mtabc" id="tab-ranked" style="display:none">
@@ -538,6 +550,7 @@
     <div class="onCols">
       <div class="onCol">
         <div class="onColHead">Players online <span id="onPlayersN">0</span></div>
+        <button id="inviteAllBtn" class="primary" style="display:none; width:100%; padding:6px 0; font-size:11.5px; margin-bottom:6px;">Invite everyone</button>
         <div id="onPlayersList" class="onList"></div>
       </div>
       <div class="onCol">
@@ -943,6 +956,8 @@ var TICK_MS = 1000/60, NET_MS = 1000/30;
 /* ================= DURUM ================= */
 var role = null;            // 'host' | 'client'
 var roomCode = null;        // kurulan/katilinan oda kodu
+var roomPrivate = false;    // ozel oda (listelenmez)
+var joinSpectate = false;   // odaya izleyici olarak katiliyorum
 // ranked/online durumu (Firebase ile doldurulur)
 var RANKED = { active:false, mode:null, need:0, comp:null, matchId:null, isHost:false, uid:null, reported:false, joined:false, connected:false };
 var onHostReady = null;     // startHost acilinca cagrilan kanca (ranked host kodu)
@@ -2187,14 +2202,8 @@ function hostOnData(conn, msg){
     var nm = (msg.n||'Misafir').slice(0,14);
     conn.send({t:'wel', pid:conn.peer});
     if(LOBBY.started){
-      // mac sirasinda katilan: bir bota gecir, yoksa seyirci
-      var slot = LOBBY.roster.find(function(s){return s.bot && (s.team===0||s.team===1);});
-      if(slot){ slot.bot=false; slot.id=conn.peer; slot.name=nm;
-        var pp=G.players.find(function(q){return q.id===slot.id;});
-        // oyuncu id bot idsiydi; guncelle
-      }
-      // basitlik: mac ortasinda katilan seyirci kalir, bir sonraki maca dahil
-      LOBBY.roster.push({ id:conn.peer, name:nm, team:2, pos:'mid', bot:false, stats:cleanStats(msg.st) });
+      // mac sirasinda katilan hep SEYIRCI olur (botu ele gecirmez); maci canli izler
+      LOBBY.roster.push({ id:conn.peer, name:nm, team:2, pos:'mid', bot:false, stats:cleanStats(msg.st), spec:!!msg.spec });
       conn.send({t:'start', fs:fieldSize, mg:maxGoals});
       pushLobby();
     } else {
@@ -2318,7 +2327,7 @@ function startClient(code, attempt){
     var ok=false;
     hostConn.on('open', function(){
       hostConn.send({t:'hi', n:myName, st:cleanStats(myStats), kit:cleanKit(myKit),
-                     ruid:(RANKED.active?RANKED.uid:undefined)});
+                     ruid:(RANKED.active?RANKED.uid:undefined), spec:(joinSpectate?1:0)});
     });
     hostConn.on('data', function(msg){
       if(msg.t==='wel'){ ok=true; myPid=msg.pid; roomCode=code.toUpperCase(); showLobby();
@@ -3656,6 +3665,7 @@ function startMatch(){
   LOBBY.started = true;
   buildGameFromRoster();
   for(var k in conns){ try{ conns[k].send({t:'start', fs:fieldSize, mg:maxGoals}); }catch(e){} }
+  if(typeof fbUpdateRoomCount==='function') fbUpdateRoomCount();   // odayi "süren mac" yap (izleyiciler gorsun)
   startGameUI();
 }
 
@@ -3666,6 +3676,7 @@ function endMatch(){
   running = false;
   for(var k in conns){ try{ conns[k].send({t:'ended'}); }catch(e){} }
   el('gameWrap').style.display='none';
+  if(typeof fbUpdateRoomCount==='function') fbUpdateRoomCount();   // "süren mac" durumunu kaldir
   showLobby(); renderLobby();
 }
 
@@ -4009,17 +4020,20 @@ el('soloBtn').onclick = function(){
   showLobby(); renderLobby();
 };
 
-el('hostBtn').onclick = function(){
+function doCreateRoom(priv){
   readMenu(); role='host'; myPid='host';
+  roomPrivate = !!priv;
   initLobbyHost();
-  menuMsg('Creating room...');
-  // online ise, oda acilinca Firebase oda listesine yaz
+  menuMsg(priv?'Creating private room...':'Creating room...');
   onHostReady = function(code){
     onHostReady = null;
     if(typeof fbRegisterRoom==='function' && fbUser && fbProfile) fbRegisterRoom(code);
   };
   startHost(true);
-};
+}
+el('hostBtn').onclick = function(){ doCreateRoom(false); };
+var hpb=el('hostPrivBtn'); if(hpb) hpb.onclick = function(){ doCreateRoom(true); };
+var iab=el('inviteAllBtn'); if(iab) iab.onclick = function(){ if(typeof fbInviteAll==='function') fbInviteAll(); };
 
 el('joinBtn').onclick = function(){
   el('joinRow').style.display='block';
@@ -4541,7 +4555,7 @@ function fbStartPresence(){
   var cb = conRef.on('value', function(s){
     if(s.val()===true){
       fbPresRef.onDisconnect().remove();
-      fbPresRef.set({ username:fbProfile.username, rank:(fbProfile.rank||1000), status:'idle', ts:SV() });
+      fbPresRef.set({ username:fbProfile.username, rank:(fbProfile.rank||1000), level:myLevel, status:'idle', ts:SV() });
     }
   });
   fbListeners.push({ref:conRef, ev:'value', cb:cb});
@@ -4555,6 +4569,9 @@ function fbWatchPlayers(){
   // kalici public izleyici (cikista cozulmez)
 }
 function amHostingRoom(){ return role==='host' && roomCode && fbUser; }
+function statusLabel(s){
+  return s==='playing'?'In match' : s==='queued'?'In queue' : s==='inroom'?'In room' : 'In menu';
+}
 function fbRenderPlayers(){
   var v = fbLastPresence || {}, box = el('onPlayersList'); if(!box) return;
   var n=0, me=fbUid(), canInvite=amHostingRoom();
@@ -4565,7 +4582,8 @@ function fbRenderPlayers(){
     var row=document.createElement('div'); row.className='onItem';
     var busy=(p.status && p.status!=='idle');
     var nm=document.createElement('span'); nm.className='nm';
-    nm.innerHTML='<span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username);
+    nm.innerHTML='<span class="nmTop"><span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username)+'</span>'
+      +'<span class="pst">'+statusLabel(p.status)+' · Lv '+(p.level||1)+'</span>';
     row.appendChild(nm);
     if(canInvite){
       var ib=document.createElement('button'); ib.className='invBtn'; ib.textContent='Invite';
@@ -4579,7 +4597,14 @@ function fbRenderPlayers(){
   });
   el('onPlayersN').textContent = n;
   if(!n) box.innerHTML='<div class="onEmpty">No one else online right now.</div>';
+  var ia=el('inviteAllBtn'); if(ia) ia.style.display = (canInvite && n>0)?'block':'none';
   fbRenderLobbyInvite();
+}
+function fbInviteAll(){
+  if(!amHostingRoom()) return;
+  var v=fbLastPresence||{}, me=fbUid(), c=0;
+  Object.keys(v).forEach(function(uid){ if(uid!==me){ try{ fbDB.ref('invites/'+uid).set({ from:me, fromName:(fbProfile&&fbProfile.username)||myName, code:roomCode, ts:SV() }); c++; }catch(e){} } });
+  var ia=el('inviteAllBtn'); if(ia){ ia.textContent='Invited '+c; ia.disabled=true; setTimeout(function(){ ia.textContent='Invite everyone'; ia.disabled=false; },2500); }
 }
 function fbRenderLobbyInvite(){
   var wrap=el('lobInvite'), box=el('lobInviteList'); if(!wrap||!box) return;
@@ -4592,7 +4617,7 @@ function fbRenderLobbyInvite(){
     var row=document.createElement('div'); row.className='onItem';
     var nm=document.createElement('span'); nm.className='nm';
     var busy=(p.status && p.status!=='idle');
-    nm.innerHTML='<span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username);
+    nm.innerHTML='<span class="nmTop"><span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username)+'</span>';
     var ib=document.createElement('button'); ib.className='invBtn'; ib.textContent='Invite';
     ib.onclick=(function(tu,tn){ return function(){ fbSendInvite(tu,tn,this); }; })(uid,p.username);
     row.appendChild(nm); row.appendChild(ib); box.appendChild(row);
@@ -4630,31 +4655,45 @@ function fbClearInvite(){ try{ fbDB.ref('invites/'+fbUid()).remove(); }catch(e){
 function fbWatchRooms(){
   var ref = fbDB.ref('rooms');
   var cb = ref.on('value', function(snap){
-    var v = snap.val() || {}, box = el('onRoomsList'), n=0, html='';
+    var v = snap.val() || {};
+    var openBox=el('onRoomsList'), ongBox=el('ongoingList'), ongWrap=el('ongoingBox');
+    var openN=0, ongN=0, openH='', ongH='';
     Object.keys(v).forEach(function(code){
-      var r=v[code];
-      if(!r || r.state==='started') return;
-      if(typeof r.count==='number' && typeof r.max==='number' && r.count>=r.max) return;
-      n++;
-      var cnt = (typeof r.count==='number')? r.count : '?';
-      var mx  = (typeof r.max==='number')? r.max : '?';
-      html += '<div class="onItem room" data-code="'+esc(code)+'">'
-            + '<span class="nm">'+esc(r.host||'Room')+' · '+esc(code)+' <span class="rk">'+cnt+'/'+mx+'</span></span>'
-            + '<button class="jbtn">Join</button></div>';
+      var r=v[code]; if(!r) return;
+      var cnt=(typeof r.count==='number')?r.count:'?', mx=(typeof r.max==='number')?r.max:'?';
+      if(r.state==='started'){
+        ongN++;
+        ongH += '<div class="onItem room" data-code="'+esc(code)+'">'
+             + '<span class="nm">'+esc(r.host||'Room')+' · '+esc(code)+' <span class="rk">'+cnt+' in</span></span>'
+             + '<button class="jbtn watch">Watch</button></div>';
+      } else {
+        if(r.private) return;                                   // ozel oda listelenmez
+        if(typeof r.count==='number' && typeof r.max==='number' && r.count>=r.max) return;
+        openN++;
+        openH += '<div class="onItem room" data-code="'+esc(code)+'">'
+              + '<span class="nm">'+esc(r.host||'Room')+' · '+esc(code)+' <span class="rk">'+cnt+'/'+mx+'</span></span>'
+              + '<button class="jbtn">Join</button></div>';
+      }
     });
-    el('onRoomsN').textContent = n;
-    box.innerHTML = n? html : '<div class="onEmpty">No open rooms. Create one!</div>';
-    var items = box.querySelectorAll('.onItem.room');
-    for(var i=0;i<items.length;i++){
-      items[i].onclick = (function(code){ return function(){ fbJoinRoomByCode(code); }; })(items[i].getAttribute('data-code'));
-    }
+    if(openBox){ el('onRoomsN').textContent=openN; openBox.innerHTML = openN?openH:'<div class="onEmpty">No open rooms.</div>';
+      bindRoomClicks(openBox); }
+    if(ongBox && ongWrap){ el('ongoingN').textContent=ongN; ongWrap.style.display = ongN?'block':'none';
+      ongBox.innerHTML=ongH; bindRoomClicks(ongBox); }
   });
   // kalici public izleyici (cikista cozulmez)
 }
-function fbJoinRoomByCode(code){
+function bindRoomClicks(box){
+  var items = box.querySelectorAll('.onItem.room');
+  for(var i=0;i<items.length;i++){
+    var spec = !!items[i].querySelector('.jbtn.watch');
+    items[i].onclick = (function(code,sp){ return function(){ fbJoinRoomByCode(code,sp); }; })(items[i].getAttribute('data-code'), spec);
+  }
+}
+function fbJoinRoomByCode(code, spectate){
   role='client'; readMenu();
+  joinSpectate = !!spectate;
   el('codeInp').value = code;
-  menuMsg('Connecting to '+code+'...');
+  menuMsg((spectate?'Spectating ':'Connecting to ')+code+'...');
   startClient(code);
 }
 
@@ -4706,7 +4745,7 @@ function fbRegisterRoom(code){
   if(!fbUser || !fbProfile) return;
   fbRoomRef = fbDB.ref('rooms/'+code);
   var humans = LOBBY.roster.filter(function(s){ return !s.bot; }).length;
-  fbRoomRef.set({ code:code, host:fbProfile.username, mode:'casual',
+  fbRoomRef.set({ code:code, host:fbProfile.username, mode:'casual', private:!!roomPrivate,
                   count:humans, max:10, state:'lobby', ts:SV() });
   fbRoomRef.onDisconnect().remove();
   fbSetStatus('inroom');
