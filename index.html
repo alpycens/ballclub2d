@@ -1158,33 +1158,20 @@ function resolveBallPlayers(nearWall){
       ball.x += nx*overlap;  ball.y += ny*overlap;
 
       var bspPre = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);   // temas oncesi top hizi
-      var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;
+      var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;             // <0: yaklasiyorlar
 
-      // 1) SERT GELEN TOP (sut/pas/sekme): oyuncu engel gibi davranir -> top seker.
-      //    Olcut TOPUN oyuncuya dogru hizidir; topa dogru KOSMAK sekme yaratmaz.
-      var ballToward = -(ball.vx*nx + ball.vy*ny);
-      if(ballToward > 2.0){
-        var e = 0.62;
-        ball.vx -= (1+e)*rel*nx;  ball.vy -= (1+e)*rel*ny;   // top seker, OYUNCU ETKILENMEZ
+      // HAXBALL TARZI ELASTIK TEMAS (first touch):
+      // Yaklasan her temasta top hafif seker; oyuncu engel gibidir (hic etkilenmez),
+      // boylece topu one dokunup kovalarsin ve etrafinda donebilirsin.
+      // Agir top (bMass yuksek) daha az seker = daha yapiskan sürüs; hafif top net seker.
+      if(rel < 0){
+        var e = Math.max(0.20, Math.min(0.82, 0.54 * (2.2/(BALL_MASS||2.2))));
+        ball.vx -= (1+e)*rel*nx;  ball.vy -= (1+e)*rel*ny;
       }
-
-      // 2) TOPU ITME: tipki bir oyuncuyu iter gibi. Oyuncu ne yavaslar ne geri seker;
-      //    top itilerek onunde yuvarlanir. Agir top daha az hiz alir (itmesi zor his).
-      var push = q.vx*nx + q.vy*ny;              // oyuncunun topa dogru hizi
-      if(push > 0){
-        var ballAlong = ball.vx*nx + ball.vy*ny; // topun ayni yondeki hizi
-        if(ballAlong < push){
-          // itme ile top en fazla oyuncunun hizina ulasir (ondan hizli kacamaz)
-          var step = push * (1 / (1 + mb*0.55));  // agir top -> kare basina daha az hizlanir
-          var gain = Math.min(push - ballAlong, step);
-          ball.vx += gain*nx;  ball.vy += gain*ny;
-        }
-      }
-      // Dokunus topu tekme gibi firlatmasin: temasin KAZANDIRDIGI hiz sinirli.
-      // Zaten hizli gelen top (sut/pas/sekme) asla yavaslatilmaz.
+      // ilk dokunus topu biraz one gonderebilsin; yine de kontrolden cikmasin
       var qsp = Math.sqrt(q.vx*q.vx + q.vy*q.vy);
       var bsp2 = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
-      var capSp = Math.max(qsp*1.15, 1.2, bspPre);
+      var capSp = Math.max(qsp*1.95, 2.2, bspPre);
       if(bsp2 > capSp && bsp2 > 0.0001){
         var kf = capSp/bsp2;
         ball.vx *= kf; ball.vy *= kf;
