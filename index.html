@@ -4250,6 +4250,15 @@ function fbStartPublicWatches(){
   fbWatchRooms();
   fbWatchLeaderboard();
   fbWatchChat();
+  // kural kontrolu: public read kapaliysa net uyari goster
+  try {
+    fbDB.ref('rooms').limitToFirst(1).once('value').catch(function(e){
+      var hint=el('onCfgHint');
+      if(hint) hint.innerHTML='⚠ Your database rules block reading without sign-in. Open Realtime Database → Rules and set <b>".read": true</b> (use the rules provided), then Publish.';
+      ['onPlayersList','onRoomsList','lbList'].forEach(function(id){ var b=el(id); if(b && !fbUser) b.innerHTML='<div class="onEmpty">DB rules block public read.</div>'; });
+      var gl=el('gchatLog'); if(gl && !fbUser) gl.innerHTML='<div class="gsys">Update DB rules to allow public read.</div>';
+    });
+  } catch(e){}
 }
 
 function fbClearListeners(){
@@ -4769,6 +4778,9 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
   }
   reset(0);
   var last=0;
+  var cam={x:0.5,y:0.5,z:1.38};      // yayin kamerasi
+  var trail=[];                       // top izi
+  var flash=0;                        // gol parlamasi
   function step(dt){
     // top surtunme
     ball.vx*=0.986; ball.vy*=0.986;
@@ -4780,7 +4792,7 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
     if(ball.y>0.97){ ball.y=0.97; ball.vy=-Math.abs(ball.vy)*0.7; }
     // gol bolgeleri (orta yukseklik)
     if((ball.x<=0.025 || ball.x>=0.975) && ball.y>0.38 && ball.y<0.62){
-      reset(); return;
+      flash=1; trail=[]; reset(); return;
     }
     // hareket: kaleci kalede, en yakin kovalar, digerleri formasyon
     for(var t=0;t<2;t++){
@@ -4831,44 +4843,78 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
     ball.vx += (dx/l)*pw; ball.vy += (dy/l)*pw;
   }
   function d2(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return dx*dx+dy*dy; }
-  function X(nx){ return F.x + nx*F.w; }
-  function Y(ny){ return F.y + ny*F.h; }
+  // KAMERA: dunya 0..1 -> ekran (merkez cam.x/y, buyutme cam.z)
+  function X(nx){ return F.x + F.w*0.5 + (nx - cam.x)*F.w*cam.z; }
+  function Y(ny){ return F.y + F.h*0.5 + (ny - cam.y)*F.h*cam.z; }
+  function updateCam(){
+    // hedef: topa dogru kay, dikeyde daha az; kaleye yakinken yakinlas
+    var tx = ball.x, ty = 0.5 + (ball.y-0.5)*0.55;
+    var dmin = Math.min(ball.x, 1-ball.x);
+    var tz = 1.30 + (1 - Math.min(1, dmin/0.33))*0.30;   // orta 1.30, kalede ~1.60
+    cam.x += (tx-cam.x)*0.045; cam.y += (ty-cam.y)*0.045; cam.z += (tz-cam.z)*0.03;
+    // kamerayi sahada tut
+    var half=0.5/cam.z;
+    cam.x=Math.max(half, Math.min(1-half, cam.x));
+    cam.y=Math.max(half, Math.min(1-half, cam.y));
+  }
   function draw(){
     cx.clearRect(0,0,Wc,Hc);
-    // zemin
-    cx.fillStyle='#4C6B3C'; cx.fillRect(0,0,Wc,Hc);
-    // cizgili cim
-    cx.fillStyle='rgba(255,255,255,0.03)';
-    var stripes=14, sw=F.w/stripes;
-    for(var s=0;s<stripes;s+=2) cx.fillRect(F.x+s*sw, F.y, sw, F.h);
-    // saha cizgileri
-    cx.strokeStyle='rgba(255,255,255,0.22)'; cx.lineWidth=Math.max(1.5, F.h*0.006);
-    cx.strokeRect(F.x, F.y, F.w, F.h);
+    cx.fillStyle='#3E5A32'; cx.fillRect(0,0,Wc,Hc);          // tribun/dis zemin (koyu)
+    // cim seridi (kameraya gore)
+    var stripes=16;
+    for(var s=0;s<stripes;s++){
+      cx.fillStyle = (s%2===0)?'#4C6B3C':'#49683A';
+      var x0=X(s/stripes), x1=X((s+1)/stripes);
+      cx.fillRect(x0, Y(0), x1-x0, Y(1)-Y(0));
+    }
+    cx.save();
+    cx.beginPath(); cx.rect(X(0),Y(0),X(1)-X(0),Y(1)-Y(0)); cx.clip();   // cizgiler sahada kalsin
+    cx.strokeStyle='rgba(255,255,255,0.28)'; cx.lineWidth=Math.max(1.5, F.h*0.006*cam.z);
+    cx.strokeRect(X(0),Y(0),X(1)-X(0),Y(1)-Y(0));
     cx.beginPath(); cx.moveTo(X(0.5),Y(0)); cx.lineTo(X(0.5),Y(1)); cx.stroke();
-    cx.beginPath(); cx.arc(X(0.5),Y(0.5), F.h*0.14, 0, Math.PI*2); cx.stroke();
-    // kaleler
-    cx.strokeRect(F.x, Y(0.38), F.w*0.06, F.h*0.24);
-    cx.strokeRect(F.x+F.w-F.w*0.06, Y(0.38), F.w*0.06, F.h*0.24);
-    // oyuncular
-    var pr = Math.max(5, F.h*0.022);
+    cx.beginPath(); cx.arc(X(0.5),Y(0.5), (Y(0.64)-Y(0.5)), 0, Math.PI*2); cx.stroke();
+    // ceza sahalari + kaleler
+    cx.strokeRect(X(0),Y(0.30),X(0.14)-X(0),Y(0.70)-Y(0.30));
+    cx.strokeRect(X(0.86),Y(0.30),X(1)-X(0.86),Y(0.70)-Y(0.30));
+    cx.strokeStyle='rgba(255,255,255,0.5)';
+    cx.strokeRect(X(-0.01),Y(0.40),X(0.0)-X(-0.01),Y(0.60)-Y(0.40));
+    cx.strokeRect(X(1.0),Y(0.40),X(1.01)-X(1.0),Y(0.60)-Y(0.40));
+    cx.restore();
+    // top izi
+    var pr = Math.max(5, F.h*0.020*cam.z);
+    for(var i=0;i<trail.length;i++){
+      var a=(i+1)/trail.length;
+      cx.beginPath(); cx.arc(X(trail[i].x),Y(trail[i].y), pr*0.5*a, 0, Math.PI*2);
+      cx.fillStyle='rgba(255,255,255,'+(a*0.18)+')'; cx.fill();
+    }
+    // oyuncular (golge + govde)
+    for(var i=0;i<players.length;i++){
+      var p=players[i];
+      cx.beginPath(); cx.ellipse(X(p.x), Y(p.y)+pr*0.5, pr*0.9, pr*0.4, 0, 0, Math.PI*2);
+      cx.fillStyle='rgba(0,0,0,0.22)'; cx.fill();
+    }
     for(var i=0;i<players.length;i++){
       var p=players[i];
       cx.beginPath(); cx.arc(X(p.x),Y(p.y), pr, 0, Math.PI*2);
       cx.fillStyle = p.team===0?RED:BLU; cx.fill();
-      cx.lineWidth=Math.max(1.5,pr*0.22); cx.strokeStyle='rgba(0,0,0,0.5)'; cx.stroke();
+      cx.lineWidth=Math.max(1.5,pr*0.22); cx.strokeStyle= p.gk?'#F0D878':'rgba(0,0,0,0.55)'; cx.stroke();
     }
     // top
-    cx.beginPath(); cx.arc(X(ball.x),Y(ball.y), Math.max(3.5,pr*0.5), 0, Math.PI*2);
+    cx.beginPath(); cx.arc(X(ball.x),Y(ball.y), Math.max(3.5,pr*0.52), 0, Math.PI*2);
     cx.fillStyle='#fff'; cx.fill();
     cx.lineWidth=1.5; cx.strokeStyle='rgba(0,0,0,0.4)'; cx.stroke();
+    // gol parlamasi
+    if(flash>0.01){ cx.fillStyle='rgba(255,255,255,'+(flash*0.33)+')'; cx.fillRect(0,0,Wc,Hc); }
   }
   function frame(ts){
     requestAnimationFrame(frame);
     if(document.body.classList.contains('ingame')) return;   // gercek oyunda dur
-    if(el('menu').style.display==='none' && el('lobby').style.display==='none'){ /* yine de ciz */ }
     var dt = last? Math.min(50, ts-last) : 16; last=ts;
-    // birkac alt-adim: akicilik
     var subs=2; for(var s=0;s<subs;s++) step(dt/subs*0.9);
+    // top izi guncelle
+    trail.push({x:ball.x, y:ball.y}); if(trail.length>12) trail.shift();
+    flash *= 0.94;
+    updateCam();
     draw();
   }
   window.addEventListener('resize', resize);
