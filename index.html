@@ -19,19 +19,17 @@
   #bgShade { position:fixed; inset:0; z-index:1; pointer-events:none;
              background:radial-gradient(ellipse at 50% 42%, rgba(20,26,30,0.30) 0%, rgba(20,26,30,0.62) 55%, rgba(16,20,23,0.88) 100%); }
   body.ingame #bgPitch, body.ingame #bgShade { display:none; }
-  #menu { position:fixed; inset:0; z-index:2; margin:0; padding:0; width:100vw; height:100vh;
+  #menu { position:fixed; inset:0; z-index:2; margin:0; padding:18px; width:100vw; height:100vh;
           background:none; border:none; border-radius:0; backdrop-filter:none; box-shadow:none;
-          display:flex; justify-content:space-between; align-items:stretch; pointer-events:none; }
-  #menuLeft, #menuRight { pointer-events:auto; width:370px; max-width:42vw; height:100vh;
-          overflow-y:auto; padding:22px 22px 44px; scrollbar-width:thin;
-          background:rgba(24,30,35,0.88); backdrop-filter:blur(8px);
-          box-shadow:0 0 44px rgba(0,0,0,0.5); }
-  #menuLeft { border-right:1px solid rgba(96,116,128,0.3); }
-  #menuRight { border-left:1px solid rgba(96,116,128,0.3); }
+          display:flex; justify-content:space-between; align-items:center; gap:18px; pointer-events:none; }
+  #menuLeft, #menuRight { pointer-events:auto; width:360px; max-width:40vw; max-height:calc(100vh - 36px);
+          overflow-y:auto; padding:20px; scrollbar-width:thin; border-radius:14px;
+          background:rgba(22,28,33,0.90); backdrop-filter:blur(8px);
+          border:1px solid rgba(96,116,128,0.32); box-shadow:0 18px 60px rgba(0,0,0,0.55); }
   #menuRight #onlineBox { margin-top:0; background:none; border:none; padding:0; }
   @media (max-width:860px){
-    #menu { flex-direction:column; justify-content:flex-start; overflow-y:auto; }
-    #menuLeft, #menuRight { width:100vw; max-width:100vw; height:auto; }
+    #menu { flex-direction:column; justify-content:flex-start; align-items:stretch; overflow-y:auto; }
+    #menuLeft, #menuRight { width:100%; max-width:100%; max-height:none; }
   }
   #menu h1 { font-size:32px; letter-spacing:1px; margin-bottom:0; color:#CDE6B4; }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
@@ -183,6 +181,19 @@
   .archCard .acMins { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:7px; }
   .archCard .acMin { font-size:10.5px; color:#9FB3BB; }
   .archCard .acMin b { color:#CDE6B4; }
+
+  #careerBox { margin-top:14px; padding:10px 12px 12px; background:#1F272C; border:1px solid #3C4A52; border-radius:6px; }
+  #careerBox .settitle { font-size:11px; letter-spacing:2px; color:#CDE6B4; display:block; margin-bottom:8px; }
+  .carHead, .carRow { display:flex; align-items:center; gap:4px; }
+  .carHead { padding:0 4px 4px; border-bottom:1px solid #2E4756; margin-bottom:4px; }
+  .carRow { padding:5px 4px; border-radius:4px; }
+  .carRow:nth-child(even){ background:rgba(255,255,255,0.02); }
+  .carName { flex:1; min-width:0; font-size:12px; color:#CDE6B4; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .carHead .carName { flex:1; }
+  .carV { flex:0 0 40px; text-align:center; font-size:13px; font-weight:700; color:#E8E8E8; }
+  .carV small { display:block; font-size:8.5px; color:#8FA0A8; font-weight:400; letter-spacing:1px; }
+  .carRow.carTot { border-top:1px solid #2E4756; margin-top:4px; }
+  .carRow.carTot .carName, .carRow.carTot .carV { color:#E5B356; }
 
   #inviteBanner { position:fixed; top:16px; left:50%; transform:translateX(-50%); z-index:50;
     display:flex; align-items:center; gap:10px; padding:10px 14px; background:#1F2D1A;
@@ -464,6 +475,13 @@
         <input id="kitNum" type="number" min="1" max="99" value="10">
       </div>
     </div>
+
+    <div id="careerBox">
+      <div class="settitle">CAREER STATS · per archetype</div>
+      <div class="carHead"><span class="carName"></span><span class="carV"><small>GP</small></span><span class="carV"><small>G</small></span><span class="carV"><small>A</small></span><span class="carV"><small>T</small></span></div>
+      <div id="careerList"></div>
+      <div class="onHint" style="margin-top:6px">GP games · G goals · A assists · T tackles/interceptions</div>
+    </div>
   </div>
 
   <div class="mtabc" id="tab-arch" style="display:none">
@@ -553,7 +571,7 @@
     <div id="lobStats">
       <div class="sttop"><span class="sideTitle">MY STATS</span><span id="lstatLeft"></span></div>
       <div id="lstatRows"></div>
-      <button id="lstatReset">Reset (all 5)</button>
+      <button id="lstatReset">Reset to archetype min</button>
     </div>
     <div class="cfgItem sideItem"><label>My position</label>
       <select id="posSel"><option value="def">Defender</option><option value="mid" selected>Midfielder</option><option value="fwd">Forward</option><option value="gk">Goalkeeper</option></select>
@@ -2285,7 +2303,7 @@ function broadcast(){
         ks:p.kickN||0, kw:p.kickPow||0 }; }),
     b: [Math.round(G.ball.x*10)/10, Math.round(G.ball.y*10)/10],
     s: G.score, ph: G.phase, m: G.msg, pa: G.paused?1:0, cf:[SPD_P,SPD_B,BOT_DIFF,BOT_STYLE[0],BOT_STYLE[1],G_SPRINT,G_CURVE,G_SHOT,BALL_MASS,G_PASS],
-    ko: (G.ko && G.phase==='play')?1:0, kt: G.koTeam, ck: Math.round(G.clock), mm: matchMins, gn: G.goalN||0, tc:[TEAM_COL[0],TEAM_COL[1]], ri: Math.max(0, Math.round(G.resumeIn||0)) };
+    ko: (G.ko && G.phase==='play')?1:0, kt: G.koTeam, ck: Math.round(G.clock), mm: matchMins, gn: G.goalN||0, lt:(G.lastTouch?G.lastTouch.id:null), ltt:(G.lastTouch?G.lastTouch.team:-1), tc:[TEAM_COL[0],TEAM_COL[1]], ri: Math.max(0, Math.round(G.resumeIn||0)) };
   for(var k in conns){ try{ conns[k].send(st); }catch(e){} }
 }
 
@@ -2353,6 +2371,10 @@ function startGameUI(){
   updateCtrlHint();
   setTimeout(fitScale, 30);
   startCrowd();
+  trackReset();
+  // sahada oynayacaksam bu maci kariyere "oynanan mac" olarak ekle
+  var meSlot = LOBBY.roster && LOBBY.roster.find(function(s){ return s.id===myPid && (s.team===0||s.team===1); });
+  if(meSlot) careerAdd('games',1);
   if(!running){ running = true; lastT = performance.now(); requestAnimationFrame(loop); }
 }
 
@@ -2398,7 +2420,7 @@ function loop(now){
 function hostView(){
   return { p: G.players.map(function(p){return {i:p.id,n:p.name,t:p.team,b:p.bot?1:0,x:p.x,y:p.y,st:Math.round(100*p.stamina/(p.maxStam||STAM_MAX)),lk:p.lock?1:0,fl:(p.flash>0||p.glow)?1:0,kp:(p.keeper&&p.bot)?1:0,sr:p.spr?1:0,kn:(p.kit&&p.kit.num)||0,ks:p.kickN||0,kw:p.kickPow||0};}),
            b:[G.ball.x,G.ball.y], s:G.score, ph:G.phase, m:G.msg, pa:G.paused?1:0,
-           ko:(G.ko && G.phase==='play')?1:0, kt:G.koTeam, ck:Math.round(G.clock), mm:matchMins, gn:G.goalN||0, tc:[TEAM_COL[0],TEAM_COL[1]], ri:Math.max(0, Math.round(G.resumeIn||0)) };
+           ko:(G.ko && G.phase==='play')?1:0, kt:G.koTeam, ck:Math.round(G.clock), mm:matchMins, gn:G.goalN||0, lt:(G.lastTouch?G.lastTouch.id:null), ltt:(G.lastTouch?G.lastTouch.team:-1), tc:[TEAM_COL[0],TEAM_COL[1]], ri:Math.max(0, Math.round(G.resumeIn||0)) };
 }
 
 function kitLum(hex){
@@ -2596,6 +2618,7 @@ function render(v){
   pollGoalSound(v);
   pollKickSounds(v);
   updateCrowdFromState(v);
+  trackMyStats(v);
   updateCamera(v);
   ctx.clearRect(0,0,VIEW_W,VIEW_H);
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -2823,6 +2846,7 @@ function drawGoal(x, dir){
 
 /* ================= CHARACTER STATS ================= */
 var myArch = 'allround', myXpTotal = 0, myLevel = 1, myXp = 0, myXpNeed = 120;
+var myCareer = loadCareer();   // { arketip: {goals,assists,tackles,games} }
 var myStats = loadStats();   // ayrica myArch/myXpTotal'i doldurur + seviye hesaplar
 
 /* Forma: numara + renk. Renk oyuncunun ic dolgusu olur,
@@ -3137,6 +3161,7 @@ function renderProfile(){
   if(typeof drawStatRadar==='function') drawStatRadar();
   if(typeof renderLevelBanner==='function') renderLevelBanner();
   if(typeof renderArchList==='function') renderArchList();
+  if(typeof renderCareer==='function') renderCareer();
 }
 function statsLocked(){ return !!LOBBY.started; }
 
@@ -3232,6 +3257,74 @@ function switchTab(id){
   ['play','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
   if(id==='profil') renderProfile();
   if(id==='arch') renderArchList();
+}
+
+/* ===== KARIYER ISTATISTIKLERI (arketip basina gol/asist/top kesme) ===== */
+function emptyCareer(){ return {goals:0,assists:0,tackles:0,games:0}; }
+function loadCareer(){ try{ var s=localStorage.getItem('bc2d_career'); if(s){ var o=JSON.parse(s); if(o&&typeof o==='object') return o; } }catch(e){} return {}; }
+function saveCareer(){ try{ localStorage.setItem('bc2d_career', JSON.stringify(myCareer)); }catch(e){} }
+function careerAdd(key, n){
+  if(!myCareer[myArch]) myCareer[myArch]=emptyCareer();
+  myCareer[myArch][key]=(myCareer[myArch][key]||0)+n;
+  saveCareer();
+  if(typeof fbUser!=='undefined' && fbUser && fbDB){
+    try{ fbDB.ref('users/'+fbUser.uid+'/career/'+myArch+'/'+key).set(myCareer[myArch][key]); }catch(e){}
+  }
+  if(typeof renderCareer==='function') renderCareer();
+}
+// mac ici olaylari izle: lt (son dokunan) ve gol/skor degisimi
+var ST = { lastLt:null, lastLtTeam:-1, hist:[], gnSeen:null, scorePrev:null };
+function trackMyStats(v){
+  if(!v || !v.p) return;
+  var lt = (typeof v.lt!=='undefined')?v.lt:null, ltt = (typeof v.ltt!=='undefined')?v.ltt:-1;
+  if(lt && lt !== ST.lastLt){
+    // rakipten top kaptim (top kesme/mudahale)
+    if(ST.lastLt && ST.lastLtTeam!==-1 && ltt!==-1 && ST.lastLtTeam!==ltt && lt===myPid){ careerAdd('tackles',1); }
+    ST.hist.push({id:lt, team:ltt}); if(ST.hist.length>5) ST.hist.shift();
+    ST.lastLt=lt; ST.lastLtTeam=ltt;
+  }
+  var gn=v.gn||0;
+  if(ST.gnSeen===null){ ST.gnSeen=gn; ST.scorePrev=(v.s?[v.s[0],v.s[1]]:[0,0]); return; }
+  if(gn>ST.gnSeen){
+    ST.gnSeen=gn;
+    // hangi takim gol atti? (skor artisi)
+    var sc=v.s||[0,0], prev=ST.scorePrev||[0,0];
+    var scoring = (sc[0]>prev[0])?0 : (sc[1]>prev[1])?1 : -1;
+    ST.scorePrev=[sc[0],sc[1]];
+    var h=ST.hist, scorer=h[h.length-1];
+    if(scorer && scoring!==-1){
+      if(scorer.id===myPid && scorer.team===scoring) careerAdd('goals',1);
+      // asist: scorer'dan onceki farkli oyuncu, ayni (gol atan) takim
+      for(var i=h.length-2;i>=0;i--){ if(h[i].id!==scorer.id){ if(h[i].id===myPid && h[i].team===scoring) careerAdd('assists',1); break; } }
+    }
+  } else {
+    ST.scorePrev=(v.s?[v.s[0],v.s[1]]:ST.scorePrev);
+  }
+}
+function trackReset(){ ST={ lastLt:null, lastLtTeam:-1, hist:[], gnSeen:null, scorePrev:null }; }
+function renderCareer(){
+  var host=el('careerList'); if(!host) return;
+  host.innerHTML='';
+  var tot=emptyCareer(), any=false;
+  ARCHETYPES.forEach(function(a){
+    var c=myCareer[a.id]; if(!c) return; any=true;
+    tot.goals+=c.goals||0; tot.assists+=c.assists||0; tot.tackles+=c.tackles||0; tot.games+=c.games||0;
+    var row=document.createElement('div'); row.className='carRow';
+    row.innerHTML='<span class="carName">'+a.name+'</span>'
+      +'<span class="carV" title="Games">'+(c.games||0)+'<small>GP</small></span>'
+      +'<span class="carV" title="Goals">'+(c.goals||0)+'<small>G</small></span>'
+      +'<span class="carV" title="Assists">'+(c.assists||0)+'<small>A</small></span>'
+      +'<span class="carV" title="Tackles/interceptions">'+(c.tackles||0)+'<small>T</small></span>';
+    host.appendChild(row);
+  });
+  if(!any){ host.innerHTML='<div class="onEmpty">No matches yet. Play to build your career.</div>'; return; }
+  var tr=document.createElement('div'); tr.className='carRow carTot';
+  tr.innerHTML='<span class="carName">TOTAL</span>'
+    +'<span class="carV">'+tot.games+'<small>GP</small></span>'
+    +'<span class="carV">'+tot.goals+'<small>G</small></span>'
+    +'<span class="carV">'+tot.assists+'<small>A</small></span>'
+    +'<span class="carV">'+tot.tackles+'<small>T</small></span>';
+  host.appendChild(tr);
 }
 
 
@@ -4411,6 +4504,7 @@ function fbEnterOnline(){
   if(typeof fbProfile.xpTotal==='number'){ myXpTotal=fbProfile.xpTotal; recalcLevel(); }
   else { try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }  // ilk kez: yereli yukle
   if(fbProfile.arch && archetypeById(fbProfile.arch).id===fbProfile.arch){ myArch=fbProfile.arch; myStats=clampToArch(myStats); }
+  if(fbProfile.career && typeof fbProfile.career==='object'){ myCareer=fbProfile.career; saveCareer(); }
   savePlayer(); renderProfile();
   fbStartPresence();
   fbStartPublicWatches();
@@ -5002,9 +5096,9 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
 // oyun basladiginda arka plani durdur / menude tekrar baslat (CPU icin)
 (function(){
   function sync(){
-    var gw = el('gameWrap');
-    var playing = gw && getComputedStyle(gw).display!=='none';
-    document.body.classList.toggle('ingame', !!playing);
+    var gw = el('gameWrap'), lb = el('lobby');
+    var playing = (gw && getComputedStyle(gw).display!=='none') || (lb && getComputedStyle(lb).display!=='none');
+    document.body.classList.toggle('ingame', !!playing);   // lobi/oyunda arka plan demosu gizlenir
   }
   var _sm = showMenu, _sl = showLobby;
   showMenu = function(){ _sm.apply(this, arguments); sync(); };
