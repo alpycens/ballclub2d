@@ -218,8 +218,11 @@
   .onItem .invBtn:hover { background:#3781a8; }
 
   #gameWrap { display:none; flex-direction:column; align-items:center; margin-top:12px; position:relative; }
-  #topRight { display:flex; align-items:center; gap:8px; }
-  .miniBtn { flex:0 0 auto; padding:5px 12px; font-size:12px; }
+  #topRight { display:flex; align-items:center; gap:6px; }
+  .miniBtn { flex:0 0 auto; padding:6px 12px; font-size:12px; width:auto;
+             background:#1C2822; color:#B6C7BD; border:1px solid #2E3D34; border-radius:7px;
+             transition:background .12s, border-color .12s, color .12s; }
+  .miniBtn:hover { background:#26352D; border-color:#3E5244; color:#EAF2EC; }
   #setPanel { display:none; position:absolute; top:44px; right:0; z-index:10; width:250px;
               background:#252E33; border:1px solid #3C4A52; border-radius:8px; padding:14px 16px;
               box-shadow:0 6px 18px rgba(0,0,0,0.45); }
@@ -249,25 +252,32 @@
   #pauseBtn2 { background:#7A5C2E; }
   #pauseBtn2:hover { background:#8F6C36; }
   #topBar { width:1000px; display:flex; align-items:center; justify-content:space-between;
-            background:#252E33; border:1px solid #3C4A52; border-bottom:none;
-            border-radius:8px 8px 0 0; padding:6px 14px; }
-  #scoreBox { font-size:18px; font-weight:700; display:flex; align-items:center; gap:10px; }
-  .tdot { width:12px; height:12px; border-radius:50%; display:inline-block; }
-  #roomInfo { font-size:12px; color:#9FB3BB; user-select:all; }
-  canvas { background:#5E7A4D; display:block; border:1px solid #3C4A52; }
-  #botBar { width:1000px; display:flex; align-items:center; gap:12px;
-            background:#252E33; border:1px solid #3C4A52; border-top:none;
-            border-radius:0 0 8px 8px; padding:7px 12px; }
-  #stamWrap { display:flex; align-items:center; gap:8px; font-size:12px; color:#9FB3BB; }
-  #stamOuter { width:180px; height:12px; background:#1B2125; border:1px solid #3C4A52; border-radius:6px; overflow:hidden; }
-  #stamFill { height:100%; width:100%; background:#E5B356; transition:width .08s linear; }
-  #ctrlHint { flex:1 1 auto; min-width:0; font-size:11px; color:#B9C7CE; line-height:1.6;
+            background:linear-gradient(180deg,#1A241E,#131B16); border:1px solid #2A3A30; border-bottom:none;
+            border-radius:11px 11px 0 0; padding:7px 12px; }
+  #scoreBox { display:flex; align-items:center; gap:9px; background:#0E1511;
+              border:1px solid #28372E; border-radius:9px; padding:3px 12px; }
+  .teamChip { width:8px; height:22px; border-radius:3px; display:inline-block; box-shadow:0 0 10px -1px rgba(0,0,0,0.3); }
+  .scNum { font-size:23px; font-weight:800; font-variant-numeric:tabular-nums; color:#EEF4F0;
+           min-width:18px; text-align:center; letter-spacing:1px; line-height:1; }
+  .scDash { color:#51665B; font-weight:600; }
+  #clock { margin-left:8px; padding-left:11px; border-left:1px solid #28372E;
+           font-size:13px; color:#86A294; font-variant-numeric:tabular-nums; }
+  #roomInfo { font-size:12px; color:#86A294; user-select:all; }
+  canvas { background:#5E7A4D; display:block; border:1px solid #2A3A30; }
+  #botBar { width:1000px; display:flex; align-items:center; gap:14px;
+            background:linear-gradient(180deg,#131B16,#1A241E); border:1px solid #2A3A30; border-top:none;
+            border-radius:0 0 11px 11px; padding:8px 14px; }
+  #stamWrap { display:flex; align-items:center; gap:9px; font-size:10.5px; letter-spacing:1.5px;
+              color:#86A294; font-weight:700; flex:0 0 auto; }
+  #stamOuter { width:150px; height:9px; background:#0E1511; border:1px solid #28372E; border-radius:5px; overflow:hidden; }
+  #stamFill { height:100%; width:100%; background:linear-gradient(90deg,#5B8C3E,#8ED17B); transition:width .08s linear; }
+  #ctrlHint { flex:1 1 auto; min-width:0; font-size:11px; color:#A6B8AE; line-height:1.7;
               text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #ctrlHint b { display:inline-block; min-width:13px; padding:0 4px; margin:0 1px;
-                background:#1B2125; border:1px solid #4C5E68; border-radius:3px;
-                color:#E5B356; font-family:monospace; font-weight:700; font-size:10.5px; }
-  #ctrlHint span { color:#8FA0A8; }
-  #stamWrap { flex:0 0 auto; }
+  #ctrlHint b { display:inline-block; min-width:14px; padding:1px 5px; margin:0 1px 0 3px;
+                background:linear-gradient(180deg,#27362E,#19221C); border:1px solid #3A4C40;
+                border-bottom-width:2px; border-radius:4px;
+                color:#CDE6B4; font-family:inherit; font-weight:700; font-size:10.5px; }
+  #ctrlHint span { color:#7E928A; }
   #chatWrap { width:1000px; margin-top:8px; background:rgba(37,46,51,0.14);
               border:1px solid rgba(60,74,82,0.30); backdrop-filter:blur(1px);
               transition:background .15s, border-color .15s;
@@ -286,8 +296,9 @@
              border:1px solid #3C4A52; border-radius:4px; font-size:13px; outline:none; }
   #chatInp:focus { border-color:#CDE6B4; }
   #chatSend { flex:0 0 auto; width:90px; padding:7px 0; font-size:13px; }
-  #leaveBtn { flex:0 0 auto; width:110px; padding:6px 0; font-size:12px; background:#7A3C3C; }
-  #leaveBtn:hover { background:#914848; }
+  #leaveBtn { flex:0 0 auto; width:auto; padding:6px 16px; font-size:12px; background:#5E2E2E;
+              border:1px solid #7A3C3C; border-radius:7px; color:#E8C8C8; }
+  #leaveBtn:hover { background:#7A3C3C; color:#fff; }
 
   /* olcekleme */
   #gameScale { transform-origin: top center; }
@@ -668,10 +679,12 @@
  <div id="gameScale">
   <div id="topBar">
     <div id="scoreBox">
-      <span class="tdot" id="dotR" style="background:#E56E56"></span><span id="scR">0</span>
-      <span style="color:#6E8089">-</span>
-      <span id="scB">0</span><span class="tdot" id="dotB" style="background:#5689E5"></span>
-      <span id="clock" style="margin-left:14px;font-size:14px;color:#9FB3BB;font-variant-numeric:tabular-nums"></span>
+      <span class="teamChip" id="dotR" style="background:#E56E56"></span>
+      <span class="scNum" id="scR">0</span>
+      <span class="scDash">:</span>
+      <span class="scNum" id="scB">0</span>
+      <span class="teamChip" id="dotB" style="background:#5689E5"></span>
+      <span id="clock"></span>
     </div>
     <div id="topRight">
       <div id="roomInfo"></div>
