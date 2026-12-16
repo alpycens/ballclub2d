@@ -1222,41 +1222,24 @@ function resolveBallPlayers(nearWall){
       if(d < 0.0001){ dx = (Math.random()-0.5); dy = (Math.random()-0.5); d = Math.sqrt(dx*dx+dy*dy)||1; }
       var nx = dx/d, ny = dy/d;
       var overlap = minD - d;
-      var qm = q.mass || 1, mb = BALL_MASS;
-      var wB = qm/(qm+mb);        // topun kutle payi (agir top -> kucuk)
+      var mb = BALL_MASS;                 // top kutlesi (ayarlardan; hafif=firlar, agir=zor itilir)
+      var mp = (q.mass || 1.2) * 2.6;     // oyuncu carpisma kutlesi (toptan agir -> topu surebilir)
 
-      // KONUM: duzeltmenin tamamini TOP alir, oyuncu GERI ITILMEZ.
-      // Boylece topa yaslanip yapisabilir, etrafinda donebilirsin.
+      // KONUM: top kati nesne gibi disari itilir, oyuncu yerinde kalir.
+      // Boylece topu kovalar, surer ve ETRAFINDA DONEBILIRSIN.
       ball.x += nx*overlap;  ball.y += ny*overlap;
 
-      var bspPre = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);   // temas oncesi top hizi
-      var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;
-
-      // 1) SERT GELEN TOP (sut/pas/sekme): oyuncu engel gibi davranir -> top seker.
-      var ballToward = -(ball.vx*nx + ball.vy*ny);
-      if(ballToward > 2.2){
-        var e = 0.55;
-        ball.vx -= (1+e)*rel*nx;  ball.vy -= (1+e)*rel*ny;   // top seker, OYUNCU ETKILENMEZ
+      // GERCEK FIZIK: kutle oranli elastik carpisma impulsu.
+      var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;   // <0: yaklasiyorlar
+      if(rel < 0){
+        var e = 0.50;                                     // esneklik (first touch)
+        var j = -(1+e)*rel / (1/mp + 1/mb);               // carpisma impulsu
+        ball.vx += (j/mb)*nx;  ball.vy += (j/mb)*ny;       // top: hafifse cok, agirsa az hizlanir
+        q.vx   -= (j/mp)*nx*0.08;  q.vy -= (j/mp)*ny*0.08; // oyuncuya kucuk geri tepki (his)
       }
-
-      // 2) YAPISKAN SÜRÜS: top ayaga yapisir, oyuncuyla birlikte gider, etrafinda donulur.
-      //    Oyuncunun hizini yumusakca alir (one dokun, kovala) ve yana kayinca da takip eder.
-      var qsp0 = Math.sqrt(q.vx*q.vx + q.vy*q.vy);
-      var ballFast = bspPre > 3.2;              // hizli giden topu yakalamaya calisma (sut/pas gecsin)
-      if(!ballFast && qsp0 > 0.05){
-        // hedef: oyuncunun hareket yonunde, hemen onunde dursun
-        var ux=q.vx/qsp0, uy=q.vy/qsp0;
-        var hold = PR + BR + 1;                 // ayaga yakin mesafe
-        var tgx = q.x + ux*hold, tgy = q.y + uy*hold;
-        // topu bu noktaya dogru cek (yapiskanlik) -> donerken de ayakta kalir
-        ball.vx += (tgx-ball.x)*0.32;  ball.vy += (tgy-ball.y)*0.32;
-        // oyuncunun hizini buyuk olcude devral (birlikte hareket et)
-        ball.vx += (q.vx-ball.vx)*0.45; ball.vy += (q.vy-ball.vy)*0.45;
-      }
-      // top ayaktayken kontrolden cikmasin: hizi oyuncu hizini cok asmasin
+      // guvenlik siniri (surtunme gerisini halleder)
       var bsp2 = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
-      var capSp = Math.max(qsp0*1.25, 1.4, bspPre);
-      if(bsp2 > capSp && bsp2 > 0.0001){ var kf=capSp/bsp2; ball.vx*=kf; ball.vy*=kf; }
+      if(bsp2 > 15){ var kf=15/bsp2; ball.vx*=kf; ball.vy*=kf; }
       ball.cw = null; ball.ct = 0; ball.cd = null; ball.spin = 0;   // dokunus falsoyu bitirir
       G.lastTouch = { id:q.id, team:q.team, name:q.name };           // gol sahibi icin
       G.ko = false;
@@ -5029,12 +5012,19 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
   var RED='#E56E56', BLU='#5689E5';
   var TS = 0.58;            // demo hiz carpani (dusuk = daha yavas)
   var ball, players;
+  // farkli formasyonlar (varyasyon) — [0] hep kaleci; takim 1 aynalanir
+  var FORMATIONS = [
+    [[0.06,0.5],[0.22,0.26],[0.22,0.5],[0.22,0.74],[0.40,0.34],[0.40,0.66]],
+    [[0.06,0.5],[0.20,0.30],[0.20,0.70],[0.34,0.50],[0.44,0.28],[0.44,0.72]],
+    [[0.06,0.5],[0.24,0.22],[0.24,0.50],[0.24,0.78],[0.42,0.38],[0.42,0.62]],
+    [[0.06,0.5],[0.20,0.24],[0.20,0.52],[0.20,0.78],[0.38,0.40],[0.46,0.55]]
+  ];
   function reset(kickTeam){
     ball = { x:0.5, y:0.5, vx:(Math.random()-0.5)*0.004, vy:(Math.random()-0.5)*0.004 };
     players = [];
-    var form = [[0.06,0.5],[0.26,0.30],[0.26,0.70],[0.45,0.5]];   // [0]=kaleci
+    var form = FORMATIONS[(Math.random()*FORMATIONS.length)|0];
     for(var t=0;t<2;t++){
-      for(var i=0;i<4;i++){
+      for(var i=0;i<form.length;i++){
         var fx=form[i][0], fy=form[i][1];
         var x = t===0 ? fx : (1-fx);
         players.push({ x:x, y:fy, hx:x, hy:fy, team:t, vx:0, vy:0, cd:0, role:i, gk:(i===0) });
@@ -5125,13 +5115,17 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
   function draw(){
     cx.clearRect(0,0,Wc,Hc);
     cx.fillStyle='#3E5A32'; cx.fillRect(0,0,Wc,Hc);          // tribun/dis zemin (koyu)
-    // cim seridi (kameraya gore)
-    var stripes=16;
-    for(var s=0;s<stripes;s++){
-      cx.fillStyle = (s%2===0)?'#4C6B3C':'#49683A';
-      var x0=X(s/stripes), x1=X((s+1)/stripes);
-      cx.fillRect(x0, Y(0), x1-x0, Y(1)-Y(0));
+    // cim: capraz seritler (Haxball tarzi)
+    var fx0=X(0), fy0=Y(0), fw=X(1)-X(0), fh=Y(1)-Y(0);
+    cx.save();
+    cx.beginPath(); cx.rect(fx0,fy0,fw,fh); cx.clip();
+    cx.fillStyle='#4C6B3C'; cx.fillRect(fx0,fy0,fw,fh);
+    var bw=fh/6;                                             // serit genisligi
+    cx.strokeStyle='rgba(255,255,255,0.040)'; cx.lineWidth=bw;
+    for(var o=-fh; o<fw+fh; o+=bw*2){
+      cx.beginPath(); cx.moveTo(fx0+o, fy0); cx.lineTo(fx0+o-fh, fy0+fh); cx.stroke();
     }
+    cx.restore();
     cx.save();
     cx.beginPath(); cx.rect(X(0),Y(0),X(1)-X(0),Y(1)-Y(0)); cx.clip();   // cizgiler sahada kalsin
     cx.strokeStyle='rgba(255,255,255,0.28)'; cx.lineWidth=Math.max(1.5, F.h*0.006*cam.z);
