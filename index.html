@@ -185,6 +185,16 @@
   .archCard .acMins { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:7px; }
   .archCard .acMin { font-size:10.5px; color:#9FB3BB; }
   .archCard .acMin b { color:#CDE6B4; }
+  .archCard .acMin i { color:#7E8C94; font-style:normal; }
+  .archCat { font-size:11px; letter-spacing:2px; color:#6FB7E8; margin:12px 0 6px; font-weight:700; }
+  .archCat:first-child { margin-top:0; }
+  .acTop { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+  .acSet { flex:0 0 auto; padding:4px 10px; font-size:11px; background:#2E4756; width:auto; }
+  .acSet:hover { background:#38586b; }
+  .acSet.on { background:#3C6E4A; cursor:default; }
+  .sbar2 { position:relative; }
+  .scap { position:absolute; top:-1px; width:2px; height:11px; background:rgba(229,179,86,0.8); border-radius:1px; }
+  .sval.capped { color:#E5B356; }
 
   #careerBox { margin-top:14px; padding:10px 12px 12px; background:#1F272C; border:1px solid #3C4A52; border-radius:6px; }
   #careerBox .settitle { font-size:11px; letter-spacing:2px; color:#CDE6B4; display:block; margin-bottom:8px; }
@@ -303,9 +313,11 @@
   /* LOBI */
   #lobby { display:none; margin-top:18px; margin-bottom:18px; width:1020px; }
   #lobby h1 { font-size:24px; letter-spacing:1px; color:#CDE6B4; }
-  #lobHead { display:flex; align-items:center; justify-content:space-between;
+  #lobHead { display:flex; align-items:center; justify-content:space-between; gap:12px;
              background:#252E33; border:1px solid #3C4A52; border-radius:8px 8px 0 0;
              padding:10px 16px; }
+  #lobMenuBtn { flex:0 0 auto; width:auto; padding:7px 16px; font-size:12px; background:#3C4A52; }
+  #lobMenuBtn:hover { background:#4a5a64; }
   #lobCode { font-size:13px; color:#9FB3BB; }
   #lobCode b { color:#E5B356; font-size:16px; letter-spacing:2px; user-select:all; }
   #lobCols { display:flex; gap:0; background:#252E33; border:1px solid #3C4A52; border-top:none; }
@@ -571,6 +583,7 @@
   <div id="lobHead">
     <div class="brand"><span class="logo" role="img" aria-label="BallClub2D"></span><h1>ROOM</h1></div>
     <div id="lobCode"></div>
+    <button id="lobMenuBtn">Main Menu</button>
   </div>
   <div id="lobBody">
    <aside id="lobSide">
@@ -586,8 +599,8 @@
       <div id="lstatRows"></div>
       <button id="lstatReset">Reset to archetype min</button>
     </div>
-    <div class="cfgItem sideItem"><label>My position</label>
-      <select id="posSel"><option value="def">Defender</option><option value="mid" selected>Midfielder</option><option value="fwd">Forward</option><option value="gk">Goalkeeper</option></select>
+    <div class="cfgItem sideItem"><label>My archetype</label>
+      <select id="lobArchSel"></select>
     </div>
    </aside>
    <div id="lobMain">
@@ -831,14 +844,22 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65 
 
 // FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
 var ARCHETYPES = [
-  { id:'allround', name:'All-Rounder',   desc:'Balanced everywhere', min:{shot:65,curve:65,sprint:65,drib:65,power:65,energy:65} },
-  { id:'stoper',   name:'Stopper (CB)',  desc:'Strong, hard to beat', min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74} },
-  { id:'bek',      name:'Full-Back',     desc:'Fast, high stamina',   min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82} },
-  { id:'ortasaha', name:'Playmaker (CM)',desc:'Passing & dribbling',  min:{shot:74,curve:80,sprint:70,drib:80,power:68,energy:76} },
-  { id:'kanat',    name:'Winger (LW/RW)',desc:'Pace & dribbling',     min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74} },
-  { id:'forvet',   name:'Striker (ST)',  desc:'Finishing & pace',     min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70} },
-  { id:'kaleci',   name:'Goalkeeper',    min:{shot:65,curve:65,sprint:66,drib:65,power:80,energy:74}, desc:'Last line' }
+  { id:'allround', name:'All-Rounder',   cat:'MID', desc:'Balanced everywhere',
+    min:{shot:65,curve:65,sprint:65,drib:65,power:65,energy:65}, max:{shot:90,curve:90,sprint:90,drib:90,power:90,energy:90} },
+  { id:'stoper',   name:'Stopper (CB)',  cat:'DEF', desc:'Strong, hard to beat',
+    min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96} },
+  { id:'bek',      name:'Full-Back',     cat:'DEF', desc:'Fast, high stamina',
+    min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100} },
+  { id:'ortasaha', name:'Playmaker (CM)',cat:'MID', desc:'Passing & dribbling',
+    min:{shot:74,curve:80,sprint:70,drib:80,power:68,energy:76}, max:{shot:92,curve:100,sprint:88,drib:100,power:84,energy:94} },
+  { id:'kanat',    name:'Winger (LW/RW)',cat:'FWD', desc:'Pace & dribbling',
+    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92} },
+  { id:'forvet',   name:'Striker (ST)',  cat:'FWD', desc:'Finishing & pace',
+    min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88} },
+  { id:'kaleci',   name:'Goalkeeper',    cat:'GK',  desc:'Last line',
+    min:{shot:65,curve:65,sprint:66,drib:65,power:80,energy:74}, max:{shot:80,curve:80,sprint:84,drib:78,power:100,energy:96} }
 ];
+var ARCH_CATS = [['GK','Goalkeeper'],['DEF','Defenders'],['MID','Midfielders'],['FWD','Forwards']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
 
 // Seviye -> dagitilabilir puan havuzu (arketip minimumlarinin ustune)
@@ -3143,7 +3164,8 @@ function savePlayer(){ try{ localStorage.setItem('bc2d_player', JSON.stringify({
 function saveStats(){ savePlayer(); }
 
 function archMin(k){ var a=archetypeById(myArch); return Math.max(STAT_FLOOR, (a.min&&a.min[k])||STAT_FLOOR); }
-function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(STAT_MAX, (st&&st[k])||archMin(k))); }); return o; }
+function archMax(k){ var a=archetypeById(myArch); var mx=(a.max&&a.max[k])||STAT_MAX; return Math.max(archMin(k), Math.min(STAT_MAX, mx)); }
+function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(archMax(k), (st&&st[k])||archMin(k))); }); return o; }
 function poolTotal(){ return poolForLevel(myLevel); }
 function poolUsed(){ var n=0; STAT_KEYS.forEach(function(k){ n += Math.max(0, (myStats[k]||archMin(k)) - archMin(k)); }); return n; }
 function poolLeft(){ return poolTotal() - poolUsed(); }
@@ -3184,21 +3206,25 @@ function buildStatRows(rowsId, leftId){
     lf.style.color = locked ? '#8FA0A8' : '#E5B356';
   }
   STAT_KEYS.forEach(function(k){
-    var mn = archMin(k);
+    var mn = archMin(k), mx = archMax(k);
     var row = document.createElement('div'); row.className='statRow';
     var nm = document.createElement('span'); nm.className='sname'; nm.textContent = STAT_LABELS[k];
     var minus = document.createElement('button'); minus.textContent='−';
     minus.disabled = locked || myStats[k] <= mn;
     minus.onclick = function(){ if(statsLocked()) return; if(myStats[k]>mn){ myStats[k]--; savePlayer(); renderProfile(); pushMyStats(); } };
     var bar = document.createElement('div'); bar.className='sbar2';
+    // tavan cizgisi
+    var capMark = document.createElement('div'); capMark.className='scap'; capMark.style.left = Math.max(0,Math.min(100,((mx-50)/50)*100))+'%';
     var fill = document.createElement('div'); fill.className='sfill';
     fill.style.width = Math.max(4, Math.round(((myStats[k]-50)/50)*100)) + '%';
     if(myStats[k]>=85) fill.classList.add('hi'); else if(myStats[k]>=75) fill.classList.add('mid');
-    bar.appendChild(fill);
+    bar.appendChild(fill); bar.appendChild(capMark);
     var val = document.createElement('span'); val.className='sval'; val.textContent=myStats[k];
+    if(myStats[k]>=mx) val.classList.add('capped');
     var plus = document.createElement('button'); plus.textContent='+';
-    plus.disabled = locked || (myStats[k] >= STAT_MAX) || (left <= 0);
-    plus.onclick = function(){ if(statsLocked()) return; if(myStats[k]<STAT_MAX && poolLeft()>0){ myStats[k]++; savePlayer(); renderProfile(); pushMyStats(); } };
+    plus.disabled = locked || (myStats[k] >= mx) || (left <= 0);
+    plus.title = 'Cap for this archetype: '+mx;
+    plus.onclick = function(){ if(statsLocked()) return; if(myStats[k]<mx && poolLeft()>0){ myStats[k]++; savePlayer(); renderProfile(); pushMyStats(); } };
     row.appendChild(nm); row.appendChild(minus); row.appendChild(bar); row.appendChild(val); row.appendChild(plus);
     host.appendChild(row);
   });
@@ -3235,12 +3261,24 @@ function renderLevelBanner(){
 function renderArchList(){
   var host=el('archList'); if(!host) return;
   host.innerHTML='';
-  ARCHETYPES.forEach(function(a){
-    var c=document.createElement('div'); c.className='archCard'+(a.id===myArch?' sel':'');
-    var mins = STAT_KEYS.map(function(k){ var v=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR); return '<span class="acMin">'+STAT_SHORT[k]+' <b>'+v+'</b></span>'; }).join('');
-    c.innerHTML = '<div class="acName">'+a.name+'</div><div class="acDesc">'+(a.desc||'')+'</div><div class="acMins">'+mins+'</div>';
-    c.onclick = function(){ if(statsLocked()) return; selectArchetype(a.id); switchTab('profil'); };
-    host.appendChild(c);
+  ARCH_CATS.forEach(function(cat){
+    var inCat = ARCHETYPES.filter(function(a){ return (a.cat||'MID')===cat[0]; });
+    if(!inCat.length) return;
+    var h=document.createElement('div'); h.className='archCat'; h.textContent=cat[1];
+    host.appendChild(h);
+    inCat.forEach(function(a){
+      var sel=(a.id===myArch);
+      var c=document.createElement('div'); c.className='archCard'+(sel?' sel':'');
+      var mins = STAT_KEYS.map(function(k){
+        var mn=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR), mx=(a.max&&a.max[k])||100;
+        return '<span class="acMin">'+STAT_SHORT[k]+' <b>'+mn+'</b><i>–'+mx+'</i></span>';
+      }).join('');
+      c.innerHTML = '<div class="acTop"><span class="acName">'+a.name+'</span>'
+        + '<button class="acSet'+(sel?' on':'')+'">'+(sel?'Active':'Set active')+'</button></div>'
+        + '<div class="acDesc">'+(a.desc||'')+'</div><div class="acMins">'+mins+'</div>';
+      c.querySelector('.acSet').onclick = function(e){ e.stopPropagation(); if(statsLocked()) return; selectArchetype(a.id); switchTab('profil'); };
+      host.appendChild(c);
+    });
   });
 }
 function drawStatRadar(){
@@ -3589,8 +3627,8 @@ function renderLobby(){
   var lsr = el('lstatReset'); if(lsr) lsr.disabled = statsLocked();
   // mevki secici benim slotuma gore
   var ms = mySlot();
-  el('posSel').value = (ms && ms.pos) ? ms.pos : 'mid';
-  el('posSel').disabled = !ms || ms.team===2;
+  fillLobArchSel();
+  var las=el('lobArchSel'); if(las){ las.value=myArch; las.disabled = !ms || ms.team===2 || statsLocked(); }
   // baslat butonu: en az 1 kirmizi ve 1 mavi
   var st = el('lobStart');
   if(st){
@@ -3857,6 +3895,8 @@ function keySet(e, down){
     if(typing && c==='Escape'){ e.target.blur(); return; }
   }
   if(typing) return; // yazi yazarken oyun tuslari devre disi
+  // F -> tam ekran
+  if(down && c==='KeyF' && !listenAction){ var fb=el('fsBtn'); if(fb) fb.onclick(); e.preventDefault(); return; }
   // tus atama modu
   if(listenAction && down){
     e.preventDefault();
@@ -4055,7 +4095,21 @@ el('joinBlueBtn').onclick = function(){ setMyTeam(1); };
 el('joinSpecBtn').onclick = function(){ setMyTeam(2); };
 el('addRedBtn').onclick = function(){ addBot(0); };
 el('addBlueBtn').onclick = function(){ addBot(1); };
-el('posSel').onchange = function(){ setMyPos(this.value); };
+function archCatToPos(cat){ return cat==='GK'?'gk':cat==='DEF'?'def':cat==='FWD'?'fwd':'mid'; }
+function fillLobArchSel(){
+  var sel=el('lobArchSel'); if(!sel) return;
+  if(sel.options.length!==ARCHETYPES.length){
+    sel.innerHTML='';
+    ARCHETYPES.forEach(function(a){ var o=document.createElement('option'); o.value=a.id; o.textContent=a.name; sel.appendChild(o); });
+  }
+  sel.value=myArch;
+}
+el('lobArchSel').onchange = function(){
+  if(statsLocked()) return;
+  selectArchetype(this.value);
+  setMyPos(archCatToPos(archetypeById(this.value).cat||'MID'));
+  fillLobArchSel();
+};
 el('lfieldSel').onchange = function(){ setCfg('field', this.value); };
 el('ldiffSel').onchange = function(){
   var v = parseInt(this.value,10);
@@ -4323,6 +4377,7 @@ el('backToGameBtn').onclick = function(){
 el('endMatchBtn').onclick = endMatch;
 
 el('leaveBtn').onclick = function(){ location.reload(); };
+var lmb=el('lobMenuBtn'); if(lmb) lmb.onclick = function(){ if(fbRoomRef){ try{ fbRoomRef.remove(); }catch(e){} } location.reload(); };
 
 // sayfa acilir acilmaz ortak ayar dosyasini oku
 updateCfgSrcLabel();
