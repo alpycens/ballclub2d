@@ -410,30 +410,32 @@
         </div>
         <div class="onHint">Ranked matches fill with the players found — 3v3 needs 6, 4v4 needs 8.</div>
       </div>
+    </div>
 
-      <div class="onCols">
-        <div class="onCol">
-          <div class="onColHead">Players online <span id="onPlayersN">0</span></div>
-          <div id="onPlayersList" class="onList"></div>
-        </div>
-        <div class="onCol">
-          <div class="onColHead">Open rooms <span id="onRoomsN">0</span></div>
-          <div id="onRoomsList" class="onList"></div>
-        </div>
+    <div id="onGuestNote" class="onHint" style="margin:2px 0 10px;">Browsing works without signing in. Sign in to appear online, chat and play ranked.</div>
+
+    <div class="onCols">
+      <div class="onCol">
+        <div class="onColHead">Players online <span id="onPlayersN">0</span></div>
+        <div id="onPlayersList" class="onList"></div>
       </div>
-
-      <div class="lbBox">
-        <div class="onColHead">🏆 Leaderboard — top ranks</div>
-        <div id="lbList" class="onList"></div>
+      <div class="onCol">
+        <div class="onColHead">Open rooms <span id="onRoomsN">0</span></div>
+        <div id="onRoomsList" class="onList"></div>
       </div>
+    </div>
 
-      <div class="gchatBox">
-        <div class="onColHead">Global chat</div>
-        <div id="gchatLog" class="gchatLog"></div>
-        <div class="gchatRow">
-          <input id="gchatInp" maxlength="140" placeholder="Message everyone...">
-          <button id="gchatSend" class="primary">Send</button>
-        </div>
+    <div class="lbBox">
+      <div class="onColHead">🏆 Leaderboard — top ranks</div>
+      <div id="lbList" class="onList"></div>
+    </div>
+
+    <div class="gchatBox">
+      <div class="onColHead">Global chat</div>
+      <div id="gchatLog" class="gchatLog"></div>
+      <div class="gchatRow">
+        <input id="gchatInp" maxlength="140" placeholder="Message everyone...">
+        <button id="gchatSend" class="primary">Send</button>
       </div>
     </div>
   </div>
@@ -2233,6 +2235,7 @@ function startGameUI(){
   el('gameWrap').style.display='flex';
   updateCtrlHint();
   setTimeout(fitScale, 30);
+  startCrowd();
   if(!running){ running = true; lastT = performance.now(); requestAnimationFrame(loop); }
 }
 
@@ -2371,12 +2374,81 @@ function playGoal(){
 }
 var lastGoalN = null;
 
+/* ================= TARAFTAR SESI (ambient + heyecan + tezahurat) ================= */
+var crowd = null;
+function startCrowd(){
+  if(!sfxOn) return;
+  initAudio();
+  if(!audioCtx || crowd) return;
+  try {
+    // 3 sn dongulu pembe-ish gurultu = kalabalik ugultusu
+    var len = Math.floor(audioCtx.sampleRate*3);
+    var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+    var d = buf.getChannelData(0);
+    var b0=0,b1=0,b2=0;
+    for(var i=0;i<len;i++){
+      var w=Math.random()*2-1;
+      b0=0.99*b0+0.02*w; b1=0.963*b1+0.03*w; b2=0.90*b2+0.05*w;
+      d[i]=(b0+b1+b2)*0.22;
+    }
+    // dikis yerini yumusat (dongu tiklamasini azalt)
+    var cf=Math.floor(audioCtx.sampleRate*0.05);
+    for(var j=0;j<cf;j++){ var a=j/cf; d[j]*=a; d[len-1-j]*=a; }
+    var src=audioCtx.createBufferSource(); src.buffer=buf; src.loop=true;
+    var hp=audioCtx.createBiquadFilter(); hp.type='highpass'; hp.frequency.value=170;
+    var lp=audioCtx.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=850; lp.Q.value=0.4;
+    var g=audioCtx.createGain(); g.gain.value=0.0001;
+    src.connect(hp); hp.connect(lp); lp.connect(g); g.connect(audioCtx.destination);
+    src.start();
+    crowd={src:src, lp:lp, g:g, base:0.045};
+    g.gain.setTargetAtTime(crowd.base, audioCtx.currentTime, 1.6);
+  } catch(e){ crowd=null; }
+}
+function stopCrowd(){
+  if(!crowd) return;
+  try { if(audioCtx) crowd.g.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.4); } catch(e){}
+  var c=crowd; crowd=null;
+  setTimeout(function(){ try{ c.src.stop(); }catch(e){} }, 900);
+}
+function setCrowdExcite(x){           // x: 0..1 heyecan
+  if(!crowd || !audioCtx) return;
+  x = Math.max(0, Math.min(1, x));
+  var t=audioCtx.currentTime;
+  crowd.g.gain.setTargetAtTime(crowd.base + x*0.13, t, 0.18);
+  crowd.lp.frequency.setTargetAtTime(850 + x*1700, t, 0.25);
+}
+function crowdCheer(){                 // golde tezahurat patlamasi
+  if(!sfxOn || !crowd || !audioCtx) return;
+  var t=audioCtx.currentTime;
+  try {
+    crowd.g.gain.cancelScheduledValues(t);
+    crowd.g.gain.setValueAtTime(Math.max(0.045, crowd.g.gain.value||0.045), t);
+    crowd.g.gain.linearRampToValueAtTime(0.5, t+0.14);
+    crowd.g.gain.setTargetAtTime(crowd.base, t+0.5, 1.4);
+    crowd.lp.frequency.cancelScheduledValues(t);
+    crowd.lp.frequency.setValueAtTime(2900, t);
+    crowd.lp.frequency.setTargetAtTime(900, t+0.6, 1.1);
+  } catch(e){}
+}
+
+// ball(top) kaleye ne kadar yakin -> heyecan 0..1 (host/istemci ayni v ile)
+function updateCrowdFromState(v){
+  if(!crowd || !v || !v.b) return;
+  var bx=v.b[0];
+  var span=(PX1-PX0), third=span*0.30;
+  var dmin=Math.min(bx-PX0, PX1-bx);
+  var ex=Math.max(0, 1 - dmin/third);
+  // topun hizi da biraz katkida bulunsun
+  ex = Math.min(1, ex*0.9 + 0.1);
+  setCrowdExcite(ex*ex);     // kaleye cok yakinda keskin yukselis
+}
+
 // Render'da vurus sayaci artan oyuncular icin ses cal (host ve istemci ayni sekilde)
 function pollGoalSound(v){
   if(!v) return;
   var n = v.gn || 0;
   if(lastGoalN === null){ lastGoalN = n; return; }   // ilk karede calma
-  if(n > lastGoalN) playGoal();
+  if(n > lastGoalN){ playGoal(); crowdCheer(); }
   lastGoalN = n;
 }
 
@@ -2406,6 +2478,7 @@ function pollKickSounds(v){
 function render(v){
   pollGoalSound(v);
   pollKickSounds(v);
+  updateCrowdFromState(v);
   updateCamera(v);
   ctx.clearRect(0,0,VIEW_W,VIEW_H);
   ctx.lineJoin='round'; ctx.lineCap='round';
@@ -3043,13 +3116,14 @@ function setTeamColor(team, col){
 }
 
 /* ================= LOBİ ================= */
-function showMenu(){ el('menu').style.display='block'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; }
+function showMenu(){ el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
 function showLobby(){ el('menu').style.display='none'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
   var ho = document.querySelectorAll('.hostOnly');
   for(var i=0;i<ho.length;i++) ho[i].classList.toggle('hidden', role!=='host');
   el('lobCode').innerHTML = roomCode ? ('Room code: <b id="lobCodeVal">'+roomCode+'</b> <button class="miniBtn" id="lobCopyBtn" style="padding:3px 10px">Kopyala</button>') : 'Local game';
   var lc = el('lobCopyBtn'); if(lc) lc.onclick = function(){ copyText(roomCode, lc); };
   syncLobCfg();
+  stopCrowd();
 }
 
 function mySlot(){ return LOBBY.roster.find(function(s){return s.id===myPid;}); }
@@ -3980,8 +4054,18 @@ var FIREBASE_CFG = {
 
 var fbApp=null, fbAuth=null, fbDB=null, fbUser=null, fbProfile=null;
 var fbRoomRef=null, fbPresRef=null;
-var fbListeners=[];                 // {ref, ev} cozmek icin
+var fbListeners=[];                 // auth'a bagli, cikista cozulur
+var fbPubStarted=false;             // public izleyiciler bir kez baslar, kalici
 var mmRef=null, mmMadeRef=null;
+
+function fbStartPublicWatches(){
+  if(fbPubStarted || !fbDB) return;
+  fbPubStarted = true;
+  fbWatchPlayers();
+  fbWatchRooms();
+  fbWatchLeaderboard();
+  fbWatchChat();
+}
 
 function fbClearListeners(){
   for(var i=0;i<fbListeners.length;i++){ try{ fbListeners[i].ref.off(fbListeners[i].ev, fbListeners[i].cb); }catch(e){} }
@@ -4021,6 +4105,8 @@ function fbInit(){
 
   // yonlendirmeyle donusu yakala (popup engellenirse)
   try { fbAuth.getRedirectResult().catch(function(){}); } catch(e){}
+  // giristen bagimsiz: online oyuncular, odalar, liderlik, sohbet
+  fbStartPublicWatches();
   fbAuth.onAuthStateChanged(function(u){ fbOnAuth(u); });
   onStat('Connecting...', false);
 }
@@ -4045,18 +4131,26 @@ el('signOutBtn').onclick = function(){
   if(fbAuth) fbAuth.signOut();
 };
 
+function fbGuestUI(guest){
+  var note=el('onGuestNote'); if(note) note.style.display = guest?'block':'none';
+  var inp=el('gchatInp'), btn=el('gchatSend');
+  if(inp){ inp.disabled=!!guest; inp.placeholder = guest?'Sign in to chat':'Message everyone...'; }
+  if(btn) btn.disabled=!!guest;
+}
 function fbOnAuth(u){
   fbUser = u || null;
   if(!u){
     el('onSignedOut').style.display='';
     el('onClaim').style.display='none';
     el('onSignedIn').style.display='none';
-    onStat('Offline', false);
+    onStat('Browsing', false);
+    fbGuestUI(true);
     fbClearListeners();
     return;
   }
   el('onSignedOut').style.display='none';
   onStat('Online', true);
+  fbGuestUI(false);
   fbDB.ref('users/'+u.uid).once('value').then(function(snap){
     fbProfile = snap.val() || null;
     if(!fbProfile || !fbProfile.username){
@@ -4103,10 +4197,7 @@ function fbEnterOnline(){
   // isim kutusunu kullanici adiyla esitle (oyun ici isim)
   if(el('nameInp')){ el('nameInp').value = fbProfile.username; myName = fbProfile.username; }
   fbStartPresence();
-  fbWatchPlayers();
-  fbWatchRooms();
-  fbWatchLeaderboard();
-  fbWatchChat();
+  fbStartPublicWatches();   // zaten baslamis olabilir; guard var
 }
 
 function fbUpdateRankUI(){
@@ -4149,7 +4240,7 @@ function fbWatchPlayers(){
     el('onPlayersN').textContent = n;
     box.innerHTML = n? html : '<div class="onEmpty">No one else online right now.</div>';
   });
-  fbListeners.push({ref:ref, ev:'value', cb:cb});
+  // kalici public izleyici (cikista cozulmez)
 }
 
 /* ---------- online odalar ---------- */
@@ -4175,7 +4266,7 @@ function fbWatchRooms(){
       items[i].onclick = (function(code){ return function(){ fbJoinRoomByCode(code); }; })(items[i].getAttribute('data-code'));
     }
   });
-  fbListeners.push({ref:ref, ev:'value', cb:cb});
+  // kalici public izleyici (cikista cozulmez)
 }
 function fbJoinRoomByCode(code){
   role='client'; readMenu();
@@ -4198,7 +4289,7 @@ function fbWatchLeaderboard(){
     });
     el('lbList').innerHTML = arr.length? html : '<div class="onEmpty">No ranked players yet.</div>';
   });
-  fbListeners.push({ref:ref, ev:'value', cb:cb});
+  // kalici public izleyici (cikista cozulmez)
 }
 
 /* ---------- genel sohbet ---------- */
@@ -4216,7 +4307,7 @@ function fbWatchChat(){
     log.innerHTML = html || '<div class="gsys">Be the first to say hi.</div>';
     if(atBottom) log.scrollTop = log.scrollHeight;
   });
-  fbListeners.push({ref:ref, ev:'value', cb:cb});
+  // kalici public izleyici (cikista cozulmez)
 }
 function fbSendChat(){
   var inp=el('gchatInp'); if(!inp) return;
@@ -4460,12 +4551,12 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
   function reset(kickTeam){
     ball = { x:0.5, y:0.5, vx:(Math.random()-0.5)*0.004, vy:(Math.random()-0.5)*0.004 };
     players = [];
-    var form = [[0.18,0.5],[0.34,0.28],[0.34,0.72],[0.46,0.5]];
+    var form = [[0.06,0.5],[0.26,0.30],[0.26,0.70],[0.45,0.5]];   // [0]=kaleci
     for(var t=0;t<2;t++){
       for(var i=0;i<4;i++){
         var fx=form[i][0], fy=form[i][1];
         var x = t===0 ? fx : (1-fx);
-        players.push({ x:x, y:fy, hx:x, hy:fy, team:t, vx:0, vy:0, cd:0, role:i });
+        players.push({ x:x, y:fy, hx:x, hy:fy, team:t, vx:0, vy:0, cd:0, role:i, gk:(i===0) });
       }
     }
   }
@@ -4484,17 +4575,23 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
     if((ball.x<=0.025 || ball.x>=0.975) && ball.y>0.38 && ball.y<0.62){
       reset(); return;
     }
-    // her takimdan topa en yakin 2 oyuncu kovalar, digerleri formasyonda
+    // hareket: kaleci kalede, en yakin kovalar, digerleri formasyon
     for(var t=0;t<2;t++){
       var mine = players.filter(function(p){return p.team===t;});
-      mine.sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
+      var outf = mine.filter(function(p){return !p.gk;});
+      outf.sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
       for(var i=0;i<mine.length;i++){
-        var p=mine[i];
-        var tx, ty;
-        if(i<2){ tx=ball.x + (p.team===0?-0.015:0.015); ty=ball.y; }
-        else { tx=p.hx*0.5 + ball.x*0.5; ty=p.hy*0.6 + ball.y*0.4; }
+        var p=mine[i], tx, ty, sp;
+        if(p.gk){
+          tx = (p.team===0 ? 0.05 : 0.95);
+          ty = Math.max(0.40, Math.min(0.60, 0.5 + (ball.y-0.5)*0.55));
+          sp = 0.0022;
+        } else {
+          var rank = outf.indexOf(p);
+          if(rank===0){ tx=ball.x + (p.team===0?-0.012:0.012); ty=ball.y; sp=0.0040; }
+          else { tx = p.hx*0.55 + ball.x*0.45; ty = p.hy*0.60 + ball.y*0.40; sp=0.0024; }
+        }
         var dx=tx-p.x, dy=ty-p.y, l=Math.hypot(dx,dy)||1;
-        var sp=0.0022 + (i<2?0.0016:0);
         p.vx += (dx/l)*sp; p.vy += (dy/l)*sp;
         p.vx*=0.9; p.vy*=0.9;
         p.x+=p.vx*TS; p.y+=p.vy*TS;
@@ -4502,17 +4599,29 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
         if(p.cd>0) p.cd-=dt;
       }
     }
-    // vurus: topa yeterince yakin + cooldown bitmis
+    // vurus / pas / kaleci acma
     var all=players.slice().sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
     var k=all[0];
-    if(k && d2(k,ball) < 0.0007 && k.cd<=0){
-      var gx = k.team===0 ? 1.0 : 0.0;             // rakip kale
-      var gy = 0.5 + (Math.random()-0.5)*0.18;
-      var dx=gx-ball.x, dy=gy-ball.y, l=Math.hypot(dx,dy)||1;
-      var pw = 0.009 + Math.random()*0.006;
-      ball.vx += (dx/l)*pw; ball.vy += (dy/l)*pw;
-      k.cd = 420 + Math.random()*260;
+    if(k && d2(k,ball) < 0.0009 && k.cd<=0){
+      var oppGoalX = k.team===0 ? 1.0 : 0.0;
+      var distGoal = Math.abs(oppGoalX - ball.x);
+      if(k.gk){
+        var cy = 0.5 + (Math.random()-0.5)*0.5;
+        kickToward((k.team===0?0.6:0.4), cy, 0.012+Math.random()*0.004);  // uzaga acis
+      } else if(distGoal < 0.27){
+        kickToward(oppGoalX, 0.5 + (Math.random()-0.5)*0.16, 0.010+Math.random()*0.006);  // sut
+      } else {
+        var mates = players.filter(function(q){ return q.team===k.team && q!==k && !q.gk; });
+        mates.sort(function(a,b){ return Math.abs(oppGoalX-a.x)-Math.abs(oppGoalX-b.x); });
+        var tgt = mates[0] || {x:oppGoalX, y:0.5};
+        kickToward(tgt.x+(Math.random()-0.5)*0.10, tgt.y+(Math.random()-0.5)*0.10, 0.008+Math.random()*0.004);  // pas
+      }
+      k.cd = 360 + Math.random()*260;
     }
+  }
+  function kickToward(tx, ty, pw){
+    var dx=tx-ball.x, dy=ty-ball.y, l=Math.hypot(dx,dy)||1;
+    ball.vx += (dx/l)*pw; ball.vy += (dy/l)*pw;
   }
   function d2(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return dx*dx+dy*dy; }
   function X(nx){ return F.x + nx*F.w; }
