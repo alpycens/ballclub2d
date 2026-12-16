@@ -14,8 +14,15 @@
   * { margin:0; padding:0; box-sizing:border-box; }
   body { background:#1B2125; font-family:'Segoe UI', Arial, sans-serif; color:#E8E8E8;
          display:flex; flex-direction:column; align-items:center; min-height:100vh; }
-  #menu { margin-top:34px; margin-bottom:34px; background:#252E33; border:1px solid #3C4A52;
-          border-radius:10px; padding:26px 32px; width:520px; }
+  /* ==== LAUNCHER arka plan (canli demo mac) ==== */
+  #bgPitch { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; display:block; }
+  #bgShade { position:fixed; inset:0; z-index:1; pointer-events:none;
+             background:radial-gradient(ellipse at 50% 42%, rgba(20,26,30,0.30) 0%, rgba(20,26,30,0.62) 55%, rgba(16,20,23,0.88) 100%); }
+  body.ingame #bgPitch, body.ingame #bgShade { display:none; }
+  #menu { position:relative; z-index:2; margin-top:34px; margin-bottom:34px;
+          background:rgba(31,39,44,0.82); border:1px solid rgba(96,116,128,0.45);
+          backdrop-filter:blur(7px); box-shadow:0 18px 60px rgba(0,0,0,0.55);
+          border-radius:12px; padding:26px 32px; width:520px; }
   #menu h1 { font-size:32px; letter-spacing:1px; margin-bottom:0; color:#CDE6B4; }
   .brand { display:flex; align-items:center; gap:10px; margin-bottom:4px; }
   #statBox { margin-top:16px; padding:10px 12px 12px; background:#1F272C; border:1px solid #3C4A52; border-radius:6px; }
@@ -105,6 +112,21 @@
   .onItem .jbtn { flex:0 0 auto; font-size:10.5px; padding:3px 9px; background:#2E6B3E; }
   .onItem .jbtn:hover { background:#378049; }
   .onEmpty { font-size:11px; color:#687880; font-style:italic; padding:6px 2px; }
+  .lbBox { margin-top:12px; }
+  .lbItem { display:flex; align-items:center; gap:8px; padding:5px 7px; margin-bottom:4px;
+            background:#1B2830; border-radius:5px; font-size:12px; }
+  .lbItem .pos { flex:0 0 22px; color:#6FB7E8; font-weight:700; text-align:center; }
+  .lbItem .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .lbItem .rk { color:#E5B356; font-size:10.5px; }
+  .lbItem.me { outline:1px solid #CDE6B4; }
+  .gchatBox { margin-top:12px; }
+  .gchatLog { height:120px; overflow-y:auto; scrollbar-width:thin; background:#15202A;
+              border:1px solid #2E4756; border-radius:6px; padding:7px 9px; font-size:12px; line-height:1.45; }
+  .gchatLog .gcn { font-weight:700; color:#6FB7E8; }
+  .gchatLog .gsys { color:#8FA0A8; font-style:italic; }
+  .gchatRow { display:flex; gap:8px; margin-top:6px; }
+  .gchatRow input { flex:1; }
+  .gchatRow button { flex:0 0 auto; width:80px; }
 
   #gameWrap { display:none; flex-direction:column; align-items:center; margin-top:12px; position:relative; }
   #topRight { display:flex; align-items:center; gap:8px; }
@@ -298,6 +320,9 @@
 </head>
 <body>
 
+<canvas id="bgPitch"></canvas>
+<div id="bgShade"></div>
+
 <div id="menu">
   <div class="brand"><span class="logo" role="img" aria-label="BallClub2D"></span><h1>BALLCLUB2D</h1></div>
   <div class="sub">2D football with bots · WASD/Arrows to move · X short ball · Space long ball · Shift sprint</div>
@@ -355,6 +380,20 @@
         <div class="onCol">
           <div class="onColHead">Open rooms <span id="onRoomsN">0</span></div>
           <div id="onRoomsList" class="onList"></div>
+        </div>
+      </div>
+
+      <div class="lbBox">
+        <div class="onColHead">🏆 Leaderboard — top ranks</div>
+        <div id="lbList" class="onList"></div>
+      </div>
+
+      <div class="gchatBox">
+        <div class="onColHead">Global chat</div>
+        <div id="gchatLog" class="gchatLog"></div>
+        <div class="gchatRow">
+          <input id="gchatInp" maxlength="140" placeholder="Message everyone...">
+          <button id="gchatSend" class="primary">Send</button>
         </div>
       </div>
     </div>
@@ -3918,10 +3957,13 @@ loadRemoteCfg();
       }
    ======================================================================= */
 var FIREBASE_CFG = {
-  apiKey:      "PASTE_API_KEY",
-  authDomain:  "cdchecks.firebaseapp.com",
-  databaseURL: "https://cdchecks-default-rtdb.europe-west1.firebasedatabase.app",
-  projectId:   "cdchecks"
+  apiKey:            "AIzaSyDcC4QuUrnEK8uS4P6v4u_7Wlcfl_QEGV0",
+  authDomain:        "ballclub2d.firebaseapp.com",
+  databaseURL:       "https://ballclub2d-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId:         "ballclub2d",
+  storageBucket:     "ballclub2d.firebasestorage.app",
+  messagingSenderId: "726045606061",
+  appId:             "1:726045606061:web:37132db9b6654032a48624"
 };
 
 var fbApp=null, fbAuth=null, fbDB=null, fbUser=null, fbProfile=null;
@@ -4051,7 +4093,8 @@ function fbEnterOnline(){
   fbStartPresence();
   fbWatchPlayers();
   fbWatchRooms();
-  fbWatchMyMatch();
+  fbWatchLeaderboard();
+  fbWatchChat();
 }
 
 function fbUpdateRankUI(){
@@ -4128,6 +4171,49 @@ function fbJoinRoomByCode(code){
   menuMsg('Connecting to '+code+'...');
   startClient(code);
 }
+
+/* ---------- liderlik tablosu (rank'a gore ilk 10) ---------- */
+function fbWatchLeaderboard(){
+  var ref = fbDB.ref('users').orderByChild('rank').limitToLast(10);
+  var cb = ref.on('value', function(snap){
+    var arr=[]; snap.forEach(function(ch){ var u=ch.val(); if(u && u.username) arr.push({uid:ch.key, name:u.username, rank:u.rank||1000}); });
+    arr.sort(function(a,b){ return b.rank-a.rank; });
+    var me=fbUid(), html='';
+    arr.forEach(function(u,i){
+      html += '<div class="lbItem'+(u.uid===me?' me':'')+'"><span class="pos">#'+(i+1)+'</span>'
+            + '<span class="nm">'+esc(u.name)+'</span>'
+            + '<span class="rk">'+rankTitle(u.rank)+' '+u.rank+'</span></div>';
+    });
+    el('lbList').innerHTML = arr.length? html : '<div class="onEmpty">No ranked players yet.</div>';
+  });
+  fbListeners.push({ref:ref, ev:'value', cb:cb});
+}
+
+/* ---------- genel sohbet ---------- */
+function fbWatchChat(){
+  var ref = fbDB.ref('chat').limitToLast(40);
+  var cb = ref.on('value', function(snap){
+    var log = el('gchatLog'); if(!log) return;
+    var atBottom = (log.scrollHeight - log.scrollTop - log.clientHeight) < 30;
+    var html='';
+    snap.forEach(function(ch){
+      var m=ch.val(); if(!m) return;
+      if(m.sys){ html += '<div class="gsys">'+esc(m.text)+'</div>'; }
+      else { html += '<div><span class="gcn">'+esc(m.name)+':</span> '+esc(m.text)+'</div>'; }
+    });
+    log.innerHTML = html || '<div class="gsys">Be the first to say hi.</div>';
+    if(atBottom) log.scrollTop = log.scrollHeight;
+  });
+  fbListeners.push({ref:ref, ev:'value', cb:cb});
+}
+function fbSendChat(){
+  var inp=el('gchatInp'); if(!inp) return;
+  var text=inp.value.trim().slice(0,140); inp.value='';
+  if(!text || !fbUser || !fbProfile) return;
+  fbDB.ref('chat').push({ name:fbProfile.username, uid:fbUid(), text:text, ts:SV() });
+}
+el('gchatSend').onclick = fbSendChat;
+el('gchatInp').addEventListener('keydown', function(e){ if(e.key==='Enter') fbSendChat(); });
 
 /* ---------- oda kaydi (casual oda kurunca Firebase'e yaz) ---------- */
 function fbRegisterRoom(code){
@@ -4331,6 +4417,148 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
   // kadroya ranked durumu bitti; bir sonraki mac casual gibi lobide
   setTimeout(function(){ RANKED.active=false; RANKED.joined=false; fbSetStatus('idle'); }, 5000);
 }
+
+/* ================= LAUNCHER ARKA PLAN: CANLI DEMO MAC ================= */
+(function(){
+  var cv = el('bgPitch'); if(!cv) return;
+  var cx = cv.getContext('2d');
+  var Wc=0, Hc=0, dpr=1;
+  function resize(){
+    dpr = Math.min(2, window.devicePixelRatio||1);
+    Wc = window.innerWidth; Hc = window.innerHeight;
+    cv.width = Math.round(Wc*dpr); cv.height = Math.round(Hc*dpr);
+    cv.style.width=Wc+'px'; cv.style.height=Hc+'px';
+    cx.setTransform(dpr,0,0,dpr,0,0);
+    layout();
+  }
+  // saha alani (ekrani kaplar, kenarlardan bosluk)
+  var F = {x:0,y:0,w:0,h:0};
+  function layout(){
+    var m = Math.max(0, Math.min(Wc,Hc)*0.04);
+    // oyun sahasi oranini koru (genis)
+    var availW = Wc - m*2, availH = Hc - m*2;
+    var ratio = 2.0; // saha en/boy
+    var w = availW, h = w/ratio;
+    if(h > availH){ h = availH; w = h*ratio; }
+    F.w=w; F.h=h; F.x=(Wc-w)/2; F.y=(Hc-h)/2;
+  }
+  var RED='#E56E56', BLU='#5689E5';
+  var ball, players;
+  function reset(kickTeam){
+    ball = { x:0.5, y:0.5, vx:(Math.random()-0.5)*0.004, vy:(Math.random()-0.5)*0.004 };
+    players = [];
+    var form = [[0.18,0.5],[0.34,0.28],[0.34,0.72],[0.46,0.5]];
+    for(var t=0;t<2;t++){
+      for(var i=0;i<4;i++){
+        var fx=form[i][0], fy=form[i][1];
+        var x = t===0 ? fx : (1-fx);
+        players.push({ x:x, y:fy, hx:x, hy:fy, team:t, vx:0, vy:0, cd:0, role:i });
+      }
+    }
+  }
+  reset(0);
+  var last=0;
+  function step(dt){
+    // top surtunme
+    ball.vx*=0.986; ball.vy*=0.986;
+    ball.x+=ball.vx; ball.y+=ball.vy;
+    // duvar sekmesi (0..1 normalize)
+    if(ball.x<0.02){ ball.x=0.02; ball.vx=Math.abs(ball.vx)*0.7; }
+    if(ball.x>0.98){ ball.x=0.98; ball.vx=-Math.abs(ball.vx)*0.7; }
+    if(ball.y<0.03){ ball.y=0.03; ball.vy=Math.abs(ball.vy)*0.7; }
+    if(ball.y>0.97){ ball.y=0.97; ball.vy=-Math.abs(ball.vy)*0.7; }
+    // gol bolgeleri (orta yukseklik)
+    if((ball.x<=0.025 || ball.x>=0.975) && ball.y>0.38 && ball.y<0.62){
+      reset(); return;
+    }
+    // her takimdan topa en yakin 2 oyuncu kovalar, digerleri formasyonda
+    for(var t=0;t<2;t++){
+      var mine = players.filter(function(p){return p.team===t;});
+      mine.sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
+      for(var i=0;i<mine.length;i++){
+        var p=mine[i];
+        var tx, ty;
+        if(i<2){ tx=ball.x + (p.team===0?-0.015:0.015); ty=ball.y; }
+        else { tx=p.hx*0.5 + ball.x*0.5; ty=p.hy*0.6 + ball.y*0.4; }
+        var dx=tx-p.x, dy=ty-p.y, l=Math.hypot(dx,dy)||1;
+        var sp=0.0022 + (i<2?0.0016:0);
+        p.vx += (dx/l)*sp; p.vy += (dy/l)*sp;
+        p.vx*=0.9; p.vy*=0.9;
+        p.x+=p.vx; p.y+=p.vy;
+        p.x=Math.max(0.02,Math.min(0.98,p.x)); p.y=Math.max(0.03,Math.min(0.97,p.y));
+        if(p.cd>0) p.cd-=dt;
+      }
+    }
+    // vurus: topa yeterince yakin + cooldown bitmis
+    var all=players.slice().sort(function(a,b){ return d2(a,ball)-d2(b,ball); });
+    var k=all[0];
+    if(k && d2(k,ball) < 0.0007 && k.cd<=0){
+      var gx = k.team===0 ? 1.0 : 0.0;             // rakip kale
+      var gy = 0.5 + (Math.random()-0.5)*0.18;
+      var dx=gx-ball.x, dy=gy-ball.y, l=Math.hypot(dx,dy)||1;
+      var pw = 0.009 + Math.random()*0.006;
+      ball.vx += (dx/l)*pw; ball.vy += (dy/l)*pw;
+      k.cd = 420 + Math.random()*260;
+    }
+  }
+  function d2(a,b){ var dx=a.x-b.x, dy=a.y-b.y; return dx*dx+dy*dy; }
+  function X(nx){ return F.x + nx*F.w; }
+  function Y(ny){ return F.y + ny*F.h; }
+  function draw(){
+    cx.clearRect(0,0,Wc,Hc);
+    // zemin
+    cx.fillStyle='#4C6B3C'; cx.fillRect(0,0,Wc,Hc);
+    // cizgili cim
+    cx.fillStyle='rgba(255,255,255,0.03)';
+    var stripes=14, sw=F.w/stripes;
+    for(var s=0;s<stripes;s+=2) cx.fillRect(F.x+s*sw, F.y, sw, F.h);
+    // saha cizgileri
+    cx.strokeStyle='rgba(255,255,255,0.22)'; cx.lineWidth=Math.max(1.5, F.h*0.006);
+    cx.strokeRect(F.x, F.y, F.w, F.h);
+    cx.beginPath(); cx.moveTo(X(0.5),Y(0)); cx.lineTo(X(0.5),Y(1)); cx.stroke();
+    cx.beginPath(); cx.arc(X(0.5),Y(0.5), F.h*0.14, 0, Math.PI*2); cx.stroke();
+    // kaleler
+    cx.strokeRect(F.x, Y(0.38), F.w*0.06, F.h*0.24);
+    cx.strokeRect(F.x+F.w-F.w*0.06, Y(0.38), F.w*0.06, F.h*0.24);
+    // oyuncular
+    var pr = Math.max(5, F.h*0.022);
+    for(var i=0;i<players.length;i++){
+      var p=players[i];
+      cx.beginPath(); cx.arc(X(p.x),Y(p.y), pr, 0, Math.PI*2);
+      cx.fillStyle = p.team===0?RED:BLU; cx.fill();
+      cx.lineWidth=Math.max(1.5,pr*0.22); cx.strokeStyle='rgba(0,0,0,0.5)'; cx.stroke();
+    }
+    // top
+    cx.beginPath(); cx.arc(X(ball.x),Y(ball.y), Math.max(3.5,pr*0.5), 0, Math.PI*2);
+    cx.fillStyle='#fff'; cx.fill();
+    cx.lineWidth=1.5; cx.strokeStyle='rgba(0,0,0,0.4)'; cx.stroke();
+  }
+  function frame(ts){
+    requestAnimationFrame(frame);
+    if(document.body.classList.contains('ingame')) return;   // gercek oyunda dur
+    if(el('menu').style.display==='none' && el('lobby').style.display==='none'){ /* yine de ciz */ }
+    var dt = last? Math.min(50, ts-last) : 16; last=ts;
+    // birkac alt-adim: akicilik
+    var subs=2; for(var s=0;s<subs;s++) step(dt/subs*0.9);
+    draw();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(frame);
+})();
+
+// oyun basladiginda arka plani durdur / menude tekrar baslat (CPU icin)
+(function(){
+  function sync(){
+    var gw = el('gameWrap');
+    var playing = gw && getComputedStyle(gw).display!=='none';
+    document.body.classList.toggle('ingame', !!playing);
+  }
+  var _sm = showMenu, _sl = showLobby;
+  showMenu = function(){ _sm.apply(this, arguments); sync(); };
+  showLobby = function(){ _sl.apply(this, arguments); sync(); };
+  setInterval(sync, 1200);
+})();
 
 // sayfa hazir: Firebase baslat
 fbInit();
