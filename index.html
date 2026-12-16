@@ -138,6 +138,52 @@
   .gchatRow input { flex:1; }
   .gchatRow button { flex:0 0 auto; width:80px; }
 
+  /* ===== OYUNCU BANNER + SEKMELER + PROFIL ===== */
+  #pbanner { display:flex; align-items:center; gap:12px; padding:10px 12px; margin-bottom:12px;
+             background:linear-gradient(90deg, rgba(42,71,86,0.6), rgba(24,30,35,0.2));
+             border:1px solid rgba(96,116,128,0.35); border-radius:10px; }
+  .pbLogo { width:44px; height:44px; flex:0 0 auto; }
+  .pbInfo { flex:1; min-width:0; }
+  .pbTop { display:flex; align-items:baseline; gap:8px; }
+  #pbName { font-size:17px; font-weight:800; color:#CDE6B4; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pbArch { font-size:11px; color:#6FB7E8; }
+  .pbXp { display:flex; align-items:center; gap:8px; margin-top:6px; }
+  .pbLvl { font-size:12px; font-weight:700; color:#E5B356; flex:0 0 auto; }
+  .pbBar { flex:1; height:7px; background:#121a1f; border-radius:4px; overflow:hidden; }
+  #pbXpFill { height:100%; width:0%; background:linear-gradient(90deg,#5B8C3E,#8ED17B); transition:width .3s; }
+  .pbXpT { font-size:10px; color:#8FA0A8; flex:0 0 auto; }
+
+  #menuTabs { display:flex; gap:4px; margin-bottom:14px; background:#121a1f; padding:4px; border-radius:9px; }
+  .mtab { flex:1; padding:8px 4px; font-size:12px; background:transparent; color:#9FB3BB; border-radius:6px; }
+  .mtab:hover { background:rgba(96,116,128,0.15); }
+  .mtab.active { background:#2E4756; color:#fff; font-weight:700; }
+  .mtabc { animation:fadeIn .15s; }
+  @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+
+  .radarWrap { position:relative; display:flex; justify-content:center; margin:4px 0 14px; }
+  #statRadar { width:248px; height:248px; max-width:100%; }
+  .ovrBadge { position:absolute; top:6px; right:6px; width:52px; height:52px; border-radius:50%;
+              background:#15202A; border:2px solid #E5B356; display:flex; flex-direction:column;
+              align-items:center; justify-content:center; }
+  .ovrBadge span { font-size:20px; font-weight:800; color:#E5B356; line-height:1; }
+  .ovrBadge small { font-size:8px; letter-spacing:1px; color:#8FA0A8; }
+
+  .sbar2 { flex:1; height:9px; background:#121a1f; border-radius:5px; overflow:hidden; margin:0 2px; }
+  .sfill { height:100%; width:0%; background:#5E7A8A; border-radius:5px; transition:width .18s; }
+  .sfill.mid { background:#5B8C3E; }
+  .sfill.hi  { background:#E5B356; }
+
+  #archList { display:flex; flex-direction:column; gap:8px; }
+  .archCard { padding:10px 12px; background:#1B2830; border:1px solid #2E4756; border-radius:8px; cursor:pointer;
+              transition:background .12s, border-color .12s; }
+  .archCard:hover { background:#24343D; }
+  .archCard.sel { border-color:#E5B356; background:#232e26; }
+  .archCard .acName { font-size:14px; font-weight:700; color:#E8E8E8; }
+  .archCard .acDesc { font-size:11px; color:#8FA0A8; margin-top:2px; }
+  .archCard .acMins { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:7px; }
+  .archCard .acMin { font-size:10.5px; color:#9FB3BB; }
+  .archCard .acMin b { color:#CDE6B4; }
+
   #gameWrap { display:none; flex-direction:column; align-items:center; margin-top:12px; position:relative; }
   #topRight { display:flex; align-items:center; gap:8px; }
   .miniBtn { flex:0 0 auto; padding:5px 12px; font-size:12px; }
@@ -335,35 +381,82 @@
 
 <div id="menu">
  <div id="menuLeft">
-  <div class="brand"><span class="logo" role="img" aria-label="BallClub2D"></span><h1>BALLCLUB2D</h1></div>
-  <div class="sub">2D football with bots · WASD/Arrows to move · X short ball · Space long ball · Shift sprint</div>
-
-  <label>Your nickname</label>
-  <input id="nameInp" maxlength="14" placeholder="Player">
-  <div id="statBox">
-    <div class="sttop"><span class="settitle">CHARACTER STATS</span><span id="statLeft"></span></div>
-    <div id="statRows"></div>
-    <button id="statReset">Reset to default (all 5)</button>
-  </div>
-  <div id="kitBox">
-    <div class="settitle">MY SHIRT NUMBER</div>
-    <div class="kitRow">
-      <label>Number</label>
-      <input id="kitNum" type="number" min="1" max="99" value="10">
+  <div id="pbanner">
+    <span class="logo pbLogo" role="img" aria-label="BallClub2D"></span>
+    <div class="pbInfo">
+      <div class="pbTop"><span id="pbName">BALLCLUB2D</span><span id="pbArch" class="pbArch"></span></div>
+      <div class="pbXp">
+        <span class="pbLvl" id="pbLvl">Lv 1</span>
+        <div class="pbBar"><div id="pbXpFill"></div></div>
+        <span class="pbXpT" id="pbXpT"></span>
+      </div>
     </div>
   </div>
-  <div class="btnrow">
-    <button class="primary" id="soloBtn">Solo</button>
-    <button class="primary" id="hostBtn">Create Room</button>
-    <button id="joinBtn">Join Room</button>
+
+  <div id="menuTabs">
+    <button class="mtab active" data-tab="play">New Game</button>
+    <button class="mtab" data-tab="ranked">Ranked</button>
+    <button class="mtab" data-tab="profil">Profile</button>
+    <button class="mtab" data-tab="arch">Archetypes</button>
   </div>
-  <div class="sub" style="margin-top:10px">Create a room, then once friends join you pick teams/positions, set up bots and start the match.</div>
-  <div id="joinRow">
-    <label>Room code</label>
-    <input id="codeInp" maxlength="5" placeholder="ABC12">
-    <div class="btnrow"><button class="primary" id="joinGoBtn">Connect</button></div>
+
+  <div class="mtabc" id="tab-play">
+    <label>Your nickname</label>
+    <input id="nameInp" maxlength="14" placeholder="Player">
+    <div class="btnrow" style="margin-top:12px">
+      <button class="primary" id="soloBtn">Solo</button>
+      <button class="primary" id="hostBtn">Create Room</button>
+      <button id="joinBtn">Join Room</button>
+    </div>
+    <div class="sub" style="margin-top:10px">Create a room, then once friends join you pick teams/positions, set up bots and start the match.</div>
+    <div id="joinRow">
+      <label>Room code</label>
+      <input id="codeInp" maxlength="5" placeholder="ABC12">
+      <div class="btnrow"><button class="primary" id="joinGoBtn">Connect</button></div>
+    </div>
+    <div id="menuMsg"></div>
   </div>
-  <div id="menuMsg"></div>
+
+  <div class="mtabc" id="tab-ranked" style="display:none">
+    <div class="rankedBox">
+      <div class="settitle">RANKED MATCHMAKING</div>
+      <div id="rankedGuard" class="onHint" style="display:none; color:#E5B356;">Sign in on the right to play ranked.</div>
+      <div class="rankedBtns">
+        <button class="primary" id="find3Btn">Find 3v3</button>
+        <button class="primary" id="find4Btn">Find 4v4</button>
+      </div>
+      <div id="mmStatus" class="mmStat" style="display:none">
+        <span id="mmText">Searching...</span>
+        <button id="mmCancel" class="tiny">Cancel</button>
+      </div>
+      <div class="onHint">3v3 needs 6 players, 4v4 needs 8. Teams are balanced by rank; winning raises your rank and earns XP.</div>
+    </div>
+  </div>
+
+  <div class="mtabc" id="tab-profil" style="display:none">
+    <div class="radarWrap">
+      <canvas id="statRadar" width="248" height="248"></canvas>
+      <div class="ovrBadge"><span id="ovrVal">—</span><small>OVR</small></div>
+    </div>
+    <div id="statBox">
+      <div class="sttop"><span class="settitle">ATTRIBUTES</span><span id="statLeft"></span></div>
+      <div id="statRows"></div>
+      <button id="statReset">Reset to archetype minimums</button>
+    </div>
+    <div id="kitBox">
+      <div class="settitle">MY SHIRT NUMBER</div>
+      <div class="kitRow">
+        <label>Number</label>
+        <input id="kitNum" type="number" min="1" max="99" value="10">
+      </div>
+    </div>
+  </div>
+
+  <div class="mtabc" id="tab-arch" style="display:none">
+    <div class="settitle" style="margin-bottom:6px">PICK AN ARCHETYPE</div>
+    <div class="onHint" style="margin-bottom:10px">Each archetype sets minimum attributes (min 65). Spend level points on top, FC Clubs style.</div>
+    <div id="archList"></div>
+  </div>
  </div>
  <div id="menuRight">
   <div id="onlineBox">
@@ -397,22 +490,18 @@
         <button id="signOutBtn" class="tiny">Sign out</button>
       </div>
       <div class="onRec" id="onRec"></div>
-
-      <div class="rankedBox">
-        <div class="settitle">RANKED MATCHMAKING</div>
-        <div class="rankedBtns">
-          <button class="primary" id="find3Btn">Find 3v3</button>
-          <button class="primary" id="find4Btn">Find 4v4</button>
-        </div>
-        <div id="mmStatus" class="mmStat" style="display:none">
-          <span id="mmText">Searching...</span>
-          <button id="mmCancel" class="tiny">Cancel</button>
-        </div>
-        <div class="onHint">Ranked matches fill with the players found — 3v3 needs 6, 4v4 needs 8.</div>
-      </div>
     </div>
 
     <div id="onGuestNote" class="onHint" style="margin:2px 0 10px;">Browsing works without signing in. Sign in to appear online, chat and play ranked.</div>
+
+    <div class="gchatBox">
+      <div class="onColHead">💬 Global chat</div>
+      <div id="gchatLog" class="gchatLog"></div>
+      <div class="gchatRow">
+        <input id="gchatInp" maxlength="140" placeholder="Message everyone...">
+        <button id="gchatSend" class="primary">Send</button>
+      </div>
+    </div>
 
     <div class="onCols">
       <div class="onCol">
@@ -426,17 +515,8 @@
     </div>
 
     <div class="lbBox">
-      <div class="onColHead">🏆 Leaderboard — top ranks</div>
+      <div class="onColHead">🏆 Rank leaderboard</div>
       <div id="lbList" class="onList"></div>
-    </div>
-
-    <div class="gchatBox">
-      <div class="onColHead">Global chat</div>
-      <div id="gchatLog" class="gchatLog"></div>
-      <div class="gchatRow">
-        <input id="gchatInp" maxlength="140" placeholder="Message everyone...">
-        <button id="gchatSend" class="primary">Send</button>
-      </div>
     </div>
   </div>
  </div>
@@ -695,30 +775,53 @@ function cleanBotStatsTable(t){
 }
 var STAT_KEYS = ['shot','curve','sprint','drib','power','energy'];
 var STAT_LABELS = { shot:'Long ball power', curve:'Curve', sprint:'Sprint speed', drib:'Dribbling speed', power:'Strength (push/resist)', energy:'Max energy (sprint time)' };
-var STAT_MIN = 1, STAT_MAX = 10, STAT_TOTAL = 40;
+// ---- STAT OLCEGI: ekran/ag/depo 0-100 (min 65), motor ici 1-10 (0-100 / 10) ----
+var STAT_MIN = 10, STAT_MAX = 100;         // ekran olcegi genel sinir
+var STAT_FLOOR = 65;                        // arketipsiz taban
+var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65 };
+
+// FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
+var ARCHETYPES = [
+  { id:'allround', name:'All-Rounder',   desc:'Balanced everywhere', min:{shot:65,curve:65,sprint:65,drib:65,power:65,energy:65} },
+  { id:'stoper',   name:'Stopper (CB)',  desc:'Strong, hard to beat', min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74} },
+  { id:'bek',      name:'Full-Back',     desc:'Fast, high stamina',   min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82} },
+  { id:'ortasaha', name:'Playmaker (CM)',desc:'Passing & dribbling',  min:{shot:74,curve:80,sprint:70,drib:80,power:68,energy:76} },
+  { id:'kanat',    name:'Winger (LW/RW)',desc:'Pace & dribbling',     min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74} },
+  { id:'forvet',   name:'Striker (ST)',  desc:'Finishing & pace',     min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70} },
+  { id:'kaleci',   name:'Goalkeeper',    min:{shot:65,curve:65,sprint:66,drib:65,power:80,energy:74}, desc:'Last line' }
+];
+function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
+
+// Seviye -> dagitilabilir puan havuzu (arketip minimumlarinin ustune)
+var LVL_MAX = 100, BASE_POOL = 24, PTS_PER_LEVEL = 5;
+function poolForLevel(lv){ lv = Math.max(1, Math.min(LVL_MAX, lv||1)); return BASE_POOL + (lv-1)*PTS_PER_LEVEL; }
+function xpForNext(lv){ return 120 + (lv-1)*35; }   // bir sonraki seviye icin gereken XP
+
 function cleanStats(s){
-  var o = {}, sum = 0;
+  var o = {};
   for(var i=0;i<STAT_KEYS.length;i++){
     var k = STAT_KEYS[i];
-    var v = (s && typeof s[k]==='number') ? Math.round(s[k]) : DEF_STATS[k];
+    var v = (s && typeof s[k]==='number') ? Math.round(s[k]) : DEF_STATS100[k];
+    // eski 1-10 kayitlari gelirse 100 olcegine tasi (geriye donuk)
+    if(v > 0 && v <= 10) v = v*10;
     v = Math.max(STAT_MIN, Math.min(STAT_MAX, v));
-    o[k] = v; sum += v;
+    o[k] = v;
   }
-  // toplam asilirsa standarda don (hile korumasi)
-  if(sum > STAT_TOTAL) return { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5 };
   return o;
 }
-function statF(v, per){ return 1 + (v-5)*per; }   // 5 = standart
+function statF(v, per){ return 1 + (v-5)*per; }   // 5 = standart (1-10 olceginde)
 function applyStats(p, s, raw){
   var st = raw ? cleanBotStat(s) : cleanStats(s);
-  p.stats   = st;
-  p.fShot   = statF(st.shot,   0.050);   // 1 -> 0.80 | 10 -> 1.25
-  p.fCurve  = statF(st.curve,  0.100);   // 1 -> 0.60 | 10 -> 1.50
-  p.fSprint = statF(st.sprint, 0.038);   // 1 -> 0.85 | 10 -> 1.19
-  p.fDrib   = statF(st.drib,   0.038);
-  p.mass    = 1 + (st.power-5)*0.11;     // 1 -> 0.56 | 10 -> 1.55
-  p.maxStam = STAM_MAX * statF(st.energy, 0.11);   // 1 -> %56 | 10 -> %155 sprint suresi
-  p.stamina = p.maxStam;                            // tam enerjiyle basla
+  p.stats = st;
+  // motor 1-10 bekliyor: oyuncu statlari 0-100 ise /10 ile donustur
+  var e = raw ? st : { shot:st.shot/10, curve:st.curve/10, sprint:st.sprint/10, drib:st.drib/10, power:st.power/10, energy:st.energy/10 };
+  p.fShot   = statF(e.shot,   0.050);
+  p.fCurve  = statF(e.curve,  0.100);
+  p.fSprint = statF(e.sprint, 0.038);
+  p.fDrib   = statF(e.drib,   0.038);
+  p.mass    = 1 + (e.power-5)*0.11;
+  p.maxStam = STAM_MAX * statF(e.energy, 0.11);
+  p.stamina = p.maxStam;
   p.lock = false;
 }
 var BDAMP = 0.992, BOUNCE = 0.82;
@@ -2705,7 +2808,8 @@ function drawGoal(x, dir){
 }
 
 /* ================= CHARACTER STATS ================= */
-var myStats = loadStats();
+var myArch = 'allround', myXpTotal = 0, myLevel = 1, myXp = 0, myXpNeed = 120;
+var myStats = loadStats();   // ayrica myArch/myXpTotal'i doldurur + seviye hesaplar
 
 /* Forma: numara + renk. Renk oyuncunun ic dolgusu olur,
    takim rengi kalin cerceve olarak kalir (takimlar karismaz). */
@@ -2963,63 +3067,90 @@ function saveGameCfg(){
     }));
   } catch(e){}
 }
-var STATS_VER = 2;   // stat semasi degisince artir -> eski kayitlar sifirlanir
+var STATS_VER = 3;   // 100-olcek + arketip + seviye
+function levelFromTotalXp(tot){
+  tot = Math.max(0, tot||0); var lv=1, acc=0;
+  while(lv<LVL_MAX){ var need=xpForNext(lv); if(tot >= acc+need){ acc+=need; lv++; } else break; }
+  return { level:lv, into:tot-acc, need:xpForNext(lv) };
+}
+function recalcLevel(){ var r=levelFromTotalXp(myXpTotal); myLevel=r.level; myXp=r.into; myXpNeed=r.need; }
 function loadStats(){
   try {
-    var s = localStorage.getItem('bc2d_stats');
+    var s = localStorage.getItem('bc2d_player');
     if(s){
       var o = JSON.parse(s);
-      if(o && o.v === STATS_VER && o.s) return cleanStats(o.s);   // yeni sema
-      // eski sema (5 stat / 20 puan) -> varsayilana don
+      if(o && o.v === STATS_VER){
+        myXpTotal = Math.max(0, o.xpTotal||0);
+        myArch = (o.arch && archetypeById(o.arch).id===o.arch) ? o.arch : 'allround';
+        recalcLevel();
+        return clampToArch(cleanStats(o.s||DEF_STATS100));
+      }
     }
+    var old = localStorage.getItem('bc2d_stats');   // eski 1-10 kaydini tasi
+    if(old){ var oo=JSON.parse(old); if(oo && oo.s){ myArch='allround'; myXpTotal=0; recalcLevel(); return clampToArch(cleanStats(oo.s)); } }
   } catch(e){}
-  return JSON.parse(JSON.stringify(DEF_STATS));
+  myArch='allround'; myXpTotal=0; recalcLevel();
+  return JSON.parse(JSON.stringify(DEF_STATS100));
 }
-function saveStats(){ try{ localStorage.setItem('bc2d_stats', JSON.stringify({v:STATS_VER, s:myStats})); }catch(e){} }
-function statsUsed(){
-  var n=0;
-  for(var i=0;i<STAT_KEYS.length;i++){
-    var v = myStats[STAT_KEYS[i]];
-    if(typeof v !== 'number' || isNaN(v)){ v = DEF_STATS[STAT_KEYS[i]]; myStats[STAT_KEYS[i]] = v; }
-    n += v;
-  }
-  return n;
+function savePlayer(){ try{ localStorage.setItem('bc2d_player', JSON.stringify({v:STATS_VER, xpTotal:myXpTotal, arch:myArch, s:myStats})); }catch(e){} }
+function saveStats(){ savePlayer(); }
+
+function archMin(k){ var a=archetypeById(myArch); return Math.max(STAT_FLOOR, (a.min&&a.min[k])||STAT_FLOOR); }
+function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(STAT_MAX, (st&&st[k])||archMin(k))); }); return o; }
+function poolTotal(){ return poolForLevel(myLevel); }
+function poolUsed(){ var n=0; STAT_KEYS.forEach(function(k){ n += Math.max(0, (myStats[k]||archMin(k)) - archMin(k)); }); return n; }
+function poolLeft(){ return poolTotal() - poolUsed(); }
+
+function selectArchetype(id){
+  if(statsLocked()) return;
+  var a=archetypeById(id); if(!a) return;
+  myArch = a.id;
+  var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR); });
+  myStats = o;                     // arketip minimumlarina sifirla, puanlar yeniden dagitilir
+  savePlayer(); renderProfile(); pushMyStats();
 }
 
-function renderStatRows(){
-  buildStatRows('statRows', 'statLeft');
-  buildStatRows('lstatRows', 'lstatLeft');
+function addXp(n){
+  myXpTotal = Math.max(0, myXpTotal + n);
+  recalcLevel(); savePlayer();
+  if(fbUser && fbDB){ try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }
+  renderProfile();
 }
 
+function renderStatRows(){ buildStatRows('statRows', 'statLeft'); buildStatRows('lstatRows', 'lstatLeft'); }
+function renderProfile(){
+  renderStatRows();
+  if(typeof drawStatRadar==='function') drawStatRadar();
+  if(typeof renderLevelBanner==='function') renderLevelBanner();
+  if(typeof renderArchList==='function') renderArchList();
+}
 function statsLocked(){ return !!LOBBY.started; }
 
 function buildStatRows(rowsId, leftId){
   var host = el(rowsId); if(!host) return;
   host.innerHTML = '';
-  var used = statsUsed(), left = STAT_TOTAL - used;
-  var locked = statsLocked();
+  var left = poolLeft(), locked = statsLocked();
   var lf = el(leftId);
   if(lf){
-    lf.textContent = locked ? 'Locked during the match'
-                            : (left + ' points left  (' + used + '/' + STAT_TOTAL + ')');
+    lf.textContent = locked ? 'Locked during the match' : (left + ' pts left · Lv ' + myLevel);
     lf.style.color = locked ? '#8FA0A8' : '#E5B356';
   }
   STAT_KEYS.forEach(function(k){
+    var mn = archMin(k);
     var row = document.createElement('div'); row.className='statRow';
     var nm = document.createElement('span'); nm.className='sname'; nm.textContent = STAT_LABELS[k];
     var minus = document.createElement('button'); minus.textContent='−';
-    minus.disabled = locked || myStats[k] <= STAT_MIN;
-    minus.onclick = function(){ if(statsLocked()) return; if(myStats[k]>STAT_MIN){ myStats[k]--; saveStats(); renderStatRows(); pushMyStats(); } };
-    var bar = document.createElement('div'); bar.className='sbar';
-    for(var i=1;i<=STAT_MAX;i++){
-      var sg=document.createElement('div');
-      sg.className='seg' + (i<=myStats[k] ? (i>3?' hi':' on') : '');
-      bar.appendChild(sg);
-    }
+    minus.disabled = locked || myStats[k] <= mn;
+    minus.onclick = function(){ if(statsLocked()) return; if(myStats[k]>mn){ myStats[k]--; savePlayer(); renderProfile(); pushMyStats(); } };
+    var bar = document.createElement('div'); bar.className='sbar2';
+    var fill = document.createElement('div'); fill.className='sfill';
+    fill.style.width = Math.max(4, Math.round(((myStats[k]-50)/50)*100)) + '%';
+    if(myStats[k]>=85) fill.classList.add('hi'); else if(myStats[k]>=75) fill.classList.add('mid');
+    bar.appendChild(fill);
     var val = document.createElement('span'); val.className='sval'; val.textContent=myStats[k];
     var plus = document.createElement('button'); plus.textContent='+';
     plus.disabled = locked || (myStats[k] >= STAT_MAX) || (left <= 0);
-    plus.onclick = function(){ if(statsLocked()) return; if(myStats[k]<STAT_MAX && (STAT_TOTAL-statsUsed())>0){ myStats[k]++; saveStats(); renderStatRows(); pushMyStats(); } };
+    plus.onclick = function(){ if(statsLocked()) return; if(myStats[k]<STAT_MAX && poolLeft()>0){ myStats[k]++; savePlayer(); renderProfile(); pushMyStats(); } };
     row.appendChild(nm); row.appendChild(minus); row.appendChild(bar); row.appendChild(val); row.appendChild(plus);
     host.appendChild(row);
   });
@@ -3038,6 +3169,55 @@ function pushMyStats(){
   } else if(hostConn && hostConn.open){
     hostConn.send({t:'lreq', a:'stats', stats:cleanStats(myStats)});
   }
+}
+
+/* ===== PROFIL UI: banner, radar, arketip, sekmeler ===== */
+var STAT_SHORT = { shot:'SHO', curve:'CUR', sprint:'PAC', drib:'DRI', power:'STR', energy:'STA' };
+function ovr(){ var s=0; STAT_KEYS.forEach(function(k){ s+=(myStats[k]||65); }); return Math.round(s/STAT_KEYS.length); }
+function renderLevelBanner(){
+  var nm = (fbProfile&&fbProfile.username) ? fbProfile.username : ((el('nameInp')&&el('nameInp').value)||'BALLCLUB2D');
+  if(el('pbName')) el('pbName').textContent = nm || 'Player';
+  if(el('pbArch')) el('pbArch').textContent = archetypeById(myArch).name;
+  if(el('pbLvl')) el('pbLvl').textContent = 'Lv ' + myLevel;
+  var pct = myLevel>=LVL_MAX ? 100 : Math.round((myXp/myXpNeed)*100);
+  if(el('pbXpFill')) el('pbXpFill').style.width = Math.max(0,Math.min(100,pct))+'%';
+  if(el('pbXpT')) el('pbXpT').textContent = myLevel>=LVL_MAX ? 'MAX' : (myXp+'/'+myXpNeed+' XP');
+  if(el('ovrVal')) el('ovrVal').textContent = ovr();
+}
+function renderArchList(){
+  var host=el('archList'); if(!host) return;
+  host.innerHTML='';
+  ARCHETYPES.forEach(function(a){
+    var c=document.createElement('div'); c.className='archCard'+(a.id===myArch?' sel':'');
+    var mins = STAT_KEYS.map(function(k){ var v=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR); return '<span class="acMin">'+STAT_SHORT[k]+' <b>'+v+'</b></span>'; }).join('');
+    c.innerHTML = '<div class="acName">'+a.name+'</div><div class="acDesc">'+(a.desc||'')+'</div><div class="acMins">'+mins+'</div>';
+    c.onclick = function(){ if(statsLocked()) return; selectArchetype(a.id); switchTab('profil'); };
+    host.appendChild(c);
+  });
+}
+function drawStatRadar(){
+  var cv=el('statRadar'); if(!cv) return;
+  var cx=cv.getContext('2d'), W=cv.width, H=cv.height, cxp=W/2, cyp=H/2, R=Math.min(W,H)*0.36;
+  cx.clearRect(0,0,W,H);
+  var n=STAT_KEYS.length;
+  function pt(i,r){ var a=-Math.PI/2 + i*2*Math.PI/n; return [cxp+Math.cos(a)*r, cyp+Math.sin(a)*r]; }
+  cx.strokeStyle='rgba(255,255,255,0.10)'; cx.lineWidth=1;
+  [0.25,0.5,0.75,1].forEach(function(f){ cx.beginPath(); for(var i=0;i<=n;i++){ var p=pt(i%n,R*f); if(i===0)cx.moveTo(p[0],p[1]); else cx.lineTo(p[0],p[1]); } cx.stroke(); });
+  cx.fillStyle='#9FB3BB'; cx.font='10px Segoe UI'; cx.textAlign='center'; cx.textBaseline='middle';
+  for(var i=0;i<n;i++){ var pe=pt(i,R); cx.strokeStyle='rgba(255,255,255,0.08)'; cx.beginPath(); cx.moveTo(cxp,cyp); cx.lineTo(pe[0],pe[1]); cx.stroke();
+    var pl=pt(i,R+15); cx.fillText(STAT_SHORT[STAT_KEYS[i]], pl[0], pl[1]); }
+  cx.beginPath();
+  for(var i=0;i<=n;i++){ var k=STAT_KEYS[i%n]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/50)); var p=pt(i%n,R*f); if(i===0)cx.moveTo(p[0],p[1]); else cx.lineTo(p[0],p[1]); }
+  cx.closePath(); cx.fillStyle='rgba(142,209,123,0.26)'; cx.fill();
+  cx.strokeStyle='#8ED17B'; cx.lineWidth=2; cx.stroke();
+  for(var i=0;i<n;i++){ var k=STAT_KEYS[i]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/50)); var p=pt(i,R*f); cx.fillStyle='#CDE6B4'; cx.beginPath(); cx.arc(p[0],p[1],3,0,Math.PI*2); cx.fill(); }
+}
+function switchTab(id){
+  var tabs=document.querySelectorAll('.mtab');
+  for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
+  ['play','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
+  if(id==='profil') renderProfile();
+  if(id==='arch') renderArchList();
 }
 
 
@@ -3703,10 +3883,16 @@ function initLobbyHost(){
   applyCfgLocal();
 }
 
-renderStatRows();
+// sekme butonlari
+(function(){
+  var tabs=document.querySelectorAll('.mtab');
+  for(var i=0;i<tabs.length;i++){ tabs[i].onclick=(function(t){ return function(){ switchTab(t); }; })(tabs[i].getAttribute('data-tab')); }
+})();
+renderProfile();
+el('nameInp').addEventListener('input', function(){ renderLevelBanner(); });
 el('statReset').onclick = function(){
-  myStats = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5 };
-  saveStats(); renderStatRows(); pushMyStats();
+  if(statsLocked()) return;
+  selectArchetype(myArch);   // arketip minimumlarina sifirla
 };
 
 el('soloBtn').onclick = function(){
@@ -3762,8 +3948,7 @@ el('lminSel').onchange = function(){ setCfg('mins', parseInt(this.value,10)); };
 el('lobStart').onclick = startMatch;
 el('lstatReset').onclick = function(){
   if(statsLocked()) return;
-  myStats = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5 };
-  saveStats(); renderStatRows(); pushMyStats();
+  selectArchetype(myArch);
 };
 el('lchatSend').onclick = sendLchat;
 el('lchatInp').addEventListener('keydown', function(e){ if(e.key==='Enter'){ sendLchat(); } e.stopPropagation(); });
@@ -4136,6 +4321,9 @@ function fbGuestUI(guest){
   var inp=el('gchatInp'), btn=el('gchatSend');
   if(inp){ inp.disabled=!!guest; inp.placeholder = guest?'Sign in to chat':'Message everyone...'; }
   if(btn) btn.disabled=!!guest;
+  var rg=el('rankedGuard'); if(rg) rg.style.display = guest?'block':'none';
+  var f3=el('find3Btn'), f4=el('find4Btn');
+  if(f3) f3.disabled=!!guest; if(f4) f4.disabled=!!guest;
 }
 function fbOnAuth(u){
   fbUser = u || null;
@@ -4181,8 +4369,8 @@ function claimUsername(name){
   }, function(err, committed){
     if(err){ msg.textContent='Error: '+err.message; return; }
     if(!committed){ msg.textContent='"'+name+'" is taken, try another.'; return; }
-    fbProfile = { username:name, rank:1000, wins:0, losses:0, games:0 };
-    fbDB.ref('users/'+uid).update({ username:name, rank:1000, wins:0, losses:0, games:0, uname_low:low }).then(function(){
+    fbProfile = { username:name, rank:1000, wins:0, losses:0, games:0, xpTotal:myXpTotal, arch:myArch };
+    fbDB.ref('users/'+uid).update({ username:name, rank:1000, wins:0, losses:0, games:0, uname_low:low, xpTotal:myXpTotal, arch:myArch }).then(function(){
       el('onClaim').style.display='none';
       fbEnterOnline();
     });
@@ -4194,10 +4382,26 @@ function fbEnterOnline(){
   el('onSignedIn').style.display='block';
   el('onUname').textContent = fbProfile.username;
   fbUpdateRankUI();
-  // isim kutusunu kullanici adiyla esitle (oyun ici isim)
   if(el('nameInp')){ el('nameInp').value = fbProfile.username; myName = fbProfile.username; }
+  // bulut profilden seviye/arketip al (cihazlar arasi kalici)
+  if(typeof fbProfile.xpTotal==='number'){ myXpTotal=fbProfile.xpTotal; recalcLevel(); }
+  else { try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }  // ilk kez: yereli yukle
+  if(fbProfile.arch && archetypeById(fbProfile.arch).id===fbProfile.arch){ myArch=fbProfile.arch; myStats=clampToArch(myStats); }
+  savePlayer(); renderProfile();
   fbStartPresence();
-  fbStartPublicWatches();   // zaten baslamis olabilir; guard var
+  fbStartPublicWatches();
+  fbWatchMyProfile();
+}
+// kendi profilimi canli izle (host XP/rank yazinca aninda guncellenir)
+function fbWatchMyProfile(){
+  if(!fbUser) return;
+  var ref = fbDB.ref('users/'+fbUser.uid);
+  ref.on('value', function(snap){
+    var v=snap.val(); if(!v) return;
+    fbProfile = v;
+    if(typeof v.xpTotal==='number' && v.xpTotal!==myXpTotal){ myXpTotal=v.xpTotal; recalcLevel(); savePlayer(); }
+    fbUpdateRankUI(); renderProfile();
+  });
 }
 
 function fbUpdateRankUI(){
@@ -4506,6 +4710,9 @@ function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (beraber
     var d = eloDelta(c.rank||1000, opp, res);
     var nr = Math.max(100, (c.rank||1000)+d);
     updates['users/'+u+'/rank'] = nr;
+    // XP: kazanan +80, berabere +50, kaybeden +30 (herkes seviye kazanir)
+    var xpG = (res===1)?80:(res===0.5?50:30);
+    updates['users/'+u+'/xpTotal'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(xpG) : undefined;
     updates['users/'+u+'/games'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : (c.games||0)+1;
     if(res===1) updates['users/'+u+'/wins'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : undefined;
     else if(res===0) updates['users/'+u+'/losses'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : undefined;
