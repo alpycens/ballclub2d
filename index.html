@@ -3070,8 +3070,16 @@ function render(v){
   updateCamera(v);
   ctx.clearRect(0,0,VIEW_W,VIEW_H);
   ctx.lineJoin='round'; ctx.lineCap='round';
-  // saha disi zemin
+  // saha disi zemin + stadyum projektor isiklari
   var PT=pitchTheme(); ctx.fillStyle=PT.out; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+  (function(){
+    var pts=[[VIEW_W*0.5,-10],[VIEW_W*0.16,-10],[VIEW_W*0.84,-10]];
+    for(var li=0;li<pts.length;li++){
+      var rg=ctx.createRadialGradient(pts[li][0],pts[li][1],12,pts[li][0],pts[li][1],VIEW_H*0.95);
+      rg.addColorStop(0,'rgba(180,205,245,0.14)'); rg.addColorStop(0.5,'rgba(150,180,230,0.05)'); rg.addColorStop(1,'rgba(0,0,0,0)');
+      ctx.fillStyle=rg; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+    }
+  })();
   // ---- DUNYA KATMANI (kamera) ----
   ctx.save();
   ctx.translate(VIEW_W/2, VIEW_H/2);
@@ -3082,6 +3090,12 @@ function render(v){
   // koyu şerit doku
   if(PT.stripe){ ctx.fillStyle=PT.stripe;
     for(var s=0;s<10;s+=2) ctx.fillRect(PX0 + s*(PX1-PX0)/10, PY0, (PX1-PX0)/10, PY1-PY0); }
+  // floodlit parlama (ust merkez isik havuzu)
+  (function(){
+    var sg=ctx.createRadialGradient(W/2,H*0.3,20,W/2,H*0.55,H*1.1);
+    sg.addColorStop(0,'rgba(255,255,255,0.10)'); sg.addColorStop(0.5,'rgba(255,255,255,0.03)'); sg.addColorStop(1,'rgba(0,0,0,0)');
+    ctx.fillStyle=sg; ctx.fillRect(0,0,W,H);
+  })();
   // çizgiler
   ctx.strokeStyle=PT.line; ctx.lineWidth=3;
   ctx.strokeRect(PX0,PY0,PX1-PX0,PY1-PY0);
@@ -3095,12 +3109,16 @@ function render(v){
   ctx.strokeRect(PX1-PEN_W, GY0-PEN_EXT, PEN_W, GOAL_H+2*PEN_EXT);
   // kaleler
   drawGoal(PX0, -1); drawGoal(PX1, 1);
-  // top gölgesi + top
+  // top gölgesi + parlak top
   var bx=v.b[0], by=v.b[1];
-  ctx.fillStyle='rgba(0,0,0,0.18)';
-  ctx.beginPath(); ctx.ellipse(bx+2,by+3,BR,BR*0.7,0,0,Math.PI*2); ctx.fill();
-  ctx.fillStyle='#FFFFFF'; ctx.strokeStyle='#1B2125'; ctx.lineWidth=2;
+  ctx.fillStyle='rgba(0,0,0,0.26)';
+  ctx.beginPath(); ctx.ellipse(bx+2,by+4,BR*1.15,BR*0.78,0,0,Math.PI*2); ctx.fill();
+  var bgr=ctx.createRadialGradient(bx-BR*0.32,by-BR*0.36,BR*0.12,bx,by,BR);
+  bgr.addColorStop(0,'#ffffff'); bgr.addColorStop(1,'#C6CCDA');
+  ctx.fillStyle=bgr; ctx.strokeStyle='#1B2125'; ctx.lineWidth=2;
   ctx.beginPath(); ctx.arc(bx,by,BR,0,Math.PI*2); ctx.fill(); ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.85)';
+  ctx.beginPath(); ctx.arc(bx-BR*0.3,by-BR*0.32,BR*0.26,0,Math.PI*2); ctx.fill();
   // oyuncular
   for(var i=0;i<v.p.length;i++){
     var p=v.p[i];
@@ -3115,12 +3133,25 @@ function render(v){
       ctx.beginPath(); ctx.arc(p.x,p.y,KICK_RANGE,0,Math.PI*2); ctx.stroke();
     }
     var teamCol = (v.tc && v.tc[p.t]) ? v.tc[p.t] : TEAM_COL[p.t];
-    // forma rengi (takim rengi) tum daireyi kaplar
+    // zemin golgesi (3D-chip)
+    ctx.fillStyle='rgba(0,0,0,0.3)';
+    ctx.beginPath(); ctx.ellipse(p.x+1, p.y+PR*0.5, PR*0.98, PR*0.6, 0, 0, Math.PI*2); ctx.fill();
+    // taban: takim rengi
     ctx.fillStyle = teamCol;
     ctx.beginPath(); ctx.arc(p.x,p.y,PR,0,Math.PI*2); ctx.fill();
-    // dis kontur
-    ctx.strokeStyle = flash ? '#FFFFFF' : '#1B2125';
-    ctx.lineWidth = flash ? 3 : 1.6;
+    // 3D bevel: ust-sol parlama -> alt-sag koyu kenar
+    var pg = ctx.createRadialGradient(p.x-PR*0.38, p.y-PR*0.42, PR*0.1, p.x, p.y, PR*1.12);
+    pg.addColorStop(0,'rgba(255,255,255,0.5)');
+    pg.addColorStop(0.42,'rgba(255,255,255,0.08)');
+    pg.addColorStop(0.72,'rgba(0,0,0,0)');
+    pg.addColorStop(1,'rgba(0,0,0,0.34)');
+    ctx.fillStyle = pg;
+    ctx.beginPath(); ctx.arc(p.x,p.y,PR,0,Math.PI*2); ctx.fill();
+    // ic parlak halka (bevel) + dis koyu kontur
+    ctx.lineWidth=1.3; ctx.strokeStyle='rgba(255,255,255,0.35)';
+    ctx.beginPath(); ctx.arc(p.x,p.y,PR-2,0,Math.PI*2); ctx.stroke();
+    ctx.strokeStyle = flash ? '#FFFFFF' : 'rgba(10,14,20,0.92)';
+    ctx.lineWidth = flash ? 3 : 2;
     ctx.beginPath(); ctx.arc(p.x,p.y,PR+0.2,0,Math.PI*2); ctx.stroke();
     // forma numarasi
     if(p.kn){
@@ -3177,6 +3208,12 @@ function render(v){
     ctx.restore();
   }
   ctx.restore();   // ---- EKRAN KATMANI (HUD) ----
+  // stadyum vignette (kenarlar koyu)
+  (function(){
+    var vg=ctx.createRadialGradient(VIEW_W/2,VIEW_H*0.46,VIEW_H*0.35,VIEW_W/2,VIEW_H*0.5,VIEW_H*0.95);
+    vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.34)');
+    ctx.fillStyle=vg; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+  })();
 
   // duraklatma / geri sayim
   if(v.pa){
