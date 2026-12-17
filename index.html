@@ -880,6 +880,22 @@
     border-radius:16px; padding:22px; box-shadow:0 18px 60px rgba(0,0,0,0.55); scrollbar-width:thin; }
   .csInner .mtabc { display:block; }
   @media (max-width:860px){ #centerStage { width:100%; } .csInner { max-width:100%; max-height:none; } }
+  /* ranked matchmaking one plani */
+  .rankedHero { background:linear-gradient(135deg,rgba(124,58,237,0.30),rgba(37,99,235,0.22)) , rgba(18,24,40,0.9);
+    border:1px solid rgba(150,130,255,0.40); border-radius:16px; padding:18px 18px 16px; margin-bottom:16px;
+    box-shadow:0 14px 40px rgba(60,30,140,0.35); }
+  .rankedHeroTop { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+  .rankedHeroTitle { font-weight:900; letter-spacing:1px; font-size:16px; color:#fff; font-style:italic; }
+  .rankedHeroSub { font-size:12px; color:rgba(220,220,255,0.82); margin-top:3px; }
+  .rankedHero .rankedBtns { display:flex; gap:12px; }
+  .rankedHero .rankedBtns .primary { flex:1 1 0; font-size:15px; padding:13px 10px; font-weight:800; }
+  .mmSpin { width:15px; height:15px; border-radius:50%; border:2.5px solid rgba(255,255,255,0.25);
+    border-top-color:#9b7bff; display:inline-block; vertical-align:middle; margin-right:8px; animation:mmspin 0.8s linear infinite; }
+  @keyframes mmspin { to { transform:rotate(360deg); } }
+  /* lobi: ust menu gorunur kalsin, lobi ortada acilsin */
+  body.lobbyMode #menuLeft, body.lobbyMode #menuRight, body.lobbyMode #centerStage,
+  body.lobbyMode #homeStatus, body.lobbyMode #pbanner { display:none !important; }
+  body.lobbyMode #lobby { margin-top:82px; position:relative; z-index:4; }
 </style>
 </head>
 <body>
@@ -1007,23 +1023,29 @@
   </div>
 
   <div class="mtabc" id="tab-ranked" style="display:none">
-    <div id="rankLadder">
-      <div class="rlHead">RANKED LEAGUES<span>CLIMB THE RANKS</span></div>
-      <div id="rlYou" class="rlYou"></div>
-      <div id="rlList" class="rlList"></div>
-    </div>
-    <div class="rankedBox">
-      <div class="settitle">RANKED MATCHMAKING</div>
+    <div class="rankedBox rankedHero">
+      <div class="rankedHeroTop">
+        <div>
+          <div class="rankedHeroTitle">RANKED MATCHMAKING</div>
+          <div class="rankedHeroSub">Teams balanced by rank. Win to climb &amp; earn XP.</div>
+        </div>
+      </div>
       <div id="rankedGuard" class="onHint" style="display:none; color:#E5B356;">Sign in on the right to play ranked.</div>
       <div class="rankedBtns">
         <button class="primary" id="find3Btn">Find 3v3</button>
         <button class="primary" id="find4Btn">Find 4v4</button>
       </div>
       <div id="mmStatus" class="mmStat" style="display:none">
+        <span class="mmSpin" aria-hidden="true"></span>
         <span id="mmText">Searching...</span>
         <button id="mmCancel" class="tiny">Cancel</button>
       </div>
-      <div class="onHint">3v3 needs 6 players, 4v4 needs 8. Teams are balanced by rank; winning raises your rank and earns XP.</div>
+      <div class="onHint">3v3 needs 6 players, 4v4 needs 8.</div>
+    </div>
+    <div id="rankLadder">
+      <div class="rlHead">RANKED LEAGUES<span>CLIMB THE RANKS</span></div>
+      <div id="rlYou" class="rlYou"></div>
+      <div id="rlList" class="rlList"></div>
     </div>
   </div>
 
@@ -4054,19 +4076,24 @@ function drawStatRadar(){
 }
 function switchTab(id){
   if(typeof closeArchDetail==='function') closeArchDetail();
+  if(document.body.classList.contains('lobbyMode')){ document.body.classList.remove('lobbyMode'); var _lb=el('lobby'); if(_lb) _lb.style.display='none'; }
   var tabs=document.querySelectorAll('.mtab');
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
-  ['home','play','team','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
+  // SOL hero (tab-home) HER ZAMAN gorunur; ORTA sekmeler secime gore acilir
+  var th=el('tab-home'); if(th) th.style.display='';
+  ['play','team','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
   var isHome=(id==='home');
+  var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
   var _hr=el('homeRight'), _ob=el('onlineBox'), _pb=el('pbanner'), _hs=el('homeStatus'),
-      _ml=el('menuLeft'), _cs=el('centerStage');
-  if(_hr) _hr.style.display=isHome?'':'none';
-  if(_ob) _ob.style.display=isHome?'none':'';
-  if(_pb) _pb.style.display=isHome?'none':'';
-  if(_hs) _hs.style.display=isHome?'':'none';
-  if(_ml) _ml.style.display=isHome?'':'none';
-  if(_cs) _cs.style.display=isHome?'none':'flex';
-  if(id==='home' && typeof renderHome==='function') renderHome();
+      _ml=el('menuLeft'), _cs=el('centerStage'), _ci=el('csInner');
+  if(_ml) _ml.style.display='';                 // sol panel sabit
+  if(_cs) _cs.style.display='flex';              // orta alan her zaman acik
+  if(_ci) _ci.style.display= isHome ? 'none' : '';   // home'da orta bos, aksi halde secilen icerik
+  if(_hr) _hr.style.display= ready ? '' : 'none'; // sag panel sabit: kulup paneli (giris+kullanici adi varsa)
+  if(_ob) _ob.style.display= ready ? 'none' : ''; // giris/claim yoksa sign-in kutusu
+  if(_pb) _pb.style.display='none';
+  if(_hs) _hs.style.display='';
+  if(typeof renderHome==='function') renderHome();   // sol+sag home panelleri daima guncel
   if(id==='profil') renderProfile();
   if(id==='arch') renderArchList();
   if(id==='ranked') renderRankLadder();
@@ -4257,8 +4284,8 @@ function setTeamColor(team, col){
 }
 
 /* ================= LOBİ ================= */
-function showMenu(){ el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
-function showLobby(){ el('menu').style.display='none'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
+function showMenu(){ document.body.classList.remove('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
+function showLobby(){ document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
   var ho = document.querySelectorAll('.hostOnly');
   for(var i=0;i<ho.length;i++) ho[i].classList.toggle('hidden', role!=='host');
   el('lobCode').innerHTML = roomCode ? ('Room code: <b id="lobCodeVal">'+roomCode+'</b> <button class="miniBtn" id="lobCopyBtn" style="padding:3px 10px">Copy</button>') : 'Local game';
@@ -5469,6 +5496,14 @@ function fbGuestUI(guest){
   var f3=el('find3Btn'), f4=el('find4Btn');
   if(f3) f3.disabled=!!guest; if(f4) f4.disabled=!!guest;
 }
+function syncSidePanels(){
+  if(document.body.classList.contains('lobbyMode')) return; // lobi acikken CSS yonetir
+  var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
+  var _hr=el('homeRight'), _ob=el('onlineBox');
+  if(_hr) _hr.style.display= ready ? '' : 'none';
+  if(_ob) _ob.style.display= ready ? 'none' : '';
+  if(typeof renderHome==='function') renderHome();
+}
 function fbOnAuth(u){
   fbUser = u || null;
   if(!u){
@@ -5478,6 +5513,7 @@ function fbOnAuth(u){
     onStat('Browsing', false);
     fbGuestUI(true);
     fbClearListeners();
+    syncSidePanels();
     return;
   }
   el('onSignedOut').style.display='none';
@@ -5538,6 +5574,7 @@ function fbEnterOnline(){
   fbWatchMyProfile();
   fbWatchInvites();
   fbStartTeam();
+  syncSidePanels();
 }
 // kendi profilimi canli izle (host XP/rank yazinca aninda guncellenir)
 function fbWatchMyProfile(){
