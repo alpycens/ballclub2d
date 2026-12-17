@@ -621,6 +621,33 @@
   #lobStart, #lchatSend, #joinRedBtn, #joinBlueBtn, #menu button.primary {
     box-shadow: 0 6px 16px rgba(0,0,0,0.28) !important;
   }
+  /* ===== TAKIM (kulup) sekmesi ===== */
+  #tab-team .teamRow2 { display:flex; gap:10px; align-items:flex-end; margin-top:8px; }
+  #tab-team .teamColorRow { display:flex; flex-wrap:wrap; gap:7px; }
+  #tab-team .tcSw { width:26px; height:26px; border-radius:50%; cursor:pointer;
+    border:2px solid rgba(255,255,255,0.25); box-shadow:0 2px 6px rgba(0,0,0,0.3); }
+  #tab-team .tcSw.sel { border-color:#D8BE73; transform:scale(1.12); }
+  .teamBrowseBox, #teamMembersBox, #teamReqBox, #teamInviteBox { margin-top:16px; }
+  .teamHeader { display:flex; align-items:center; gap:12px; padding:14px;
+    background:linear-gradient(180deg,#2A3160,#1A1F3E); border:1px solid #3D4473;
+    border-radius:14px; box-shadow:0 10px 26px rgba(0,0,0,0.34), inset 0 1px 0 rgba(255,255,255,0.055); }
+  .teamHeader .thCrest { flex:0 0 auto; width:46px; height:46px; border-radius:12px;
+    display:flex; align-items:center; justify-content:center; font-weight:800; font-size:15px;
+    color:#fff; border:2px solid rgba(255,255,255,0.25); }
+  .teamHeader .thName { font-size:17px; font-weight:800; color:#fff; font-style:italic; }
+  .teamHeader .thSub { font-size:11px; color:#D8BE73; margin-top:2px; }
+  .teamItem { display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:8px 10px; margin:5px 0; background:rgba(255,255,255,0.07);
+    border:1px solid rgba(255,255,255,0.12); border-radius:9px; }
+  .teamItem .tiL { display:flex; align-items:center; gap:9px; min-width:0; }
+  .teamItem .tiDot { flex:0 0 auto; width:14px; height:14px; border-radius:4px; border:1px solid rgba(255,255,255,0.3); }
+  .teamItem .tiN { color:#fff; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .teamItem .tiTag { color:#D8BE73; font-size:11px; font-weight:700; margin-left:4px; }
+  .teamItem .tiMeta { color:rgba(255,255,255,0.6); font-size:10.5px; flex:0 0 auto; }
+  .teamItem .tiCap { color:#D8BE73; font-size:10px; font-weight:700; }
+  .teamItem button { flex:0 0 auto; font-size:11px; padding:4px 10px; border-radius:8px; font-weight:700; }
+  .teamItem .tOk { background:linear-gradient(180deg,#6FB667,#478B3E); color:#09300A; border:none; }
+  .teamItem .tNo { background:rgba(255,255,255,0.16); color:#fff; border:none; }
   /* select acilir liste (arketip vb.) — beyaz zemin sorunu */
   #lobby select option, #menu select option { background-color:#242B54; color:#fff; }
   #lobby select, #menu select { color:#fff; }
@@ -658,6 +685,7 @@
 
   <div id="menuTabs">
     <button class="mtab active" data-tab="play">New Game</button>
+    <button class="mtab" data-tab="team">Teams</button>
     <button class="mtab" data-tab="ranked">Ranked</button>
     <button class="mtab" data-tab="profil">Profile</button>
     <button class="mtab" data-tab="arch">Archetypes</button>
@@ -739,6 +767,61 @@
     <div class="settitle" style="margin-bottom:6px">PICK AN ARCHETYPE</div>
     <div class="onHint" style="margin-bottom:10px">Each archetype sets minimum attributes (min 65). Spend level points on top, FC Clubs style.</div>
     <div id="archList"></div>
+  </div>
+
+  <div class="mtabc" id="tab-team" style="display:none">
+    <div id="teamSignedOut" class="onHint" style="display:none">Sign in with Google on the right to create or join a team.</div>
+
+    <!-- takimim yokken -->
+    <div id="teamNone" style="display:none">
+      <div id="teamInvitesBox" style="display:none; margin-bottom:16px">
+        <div class="onColHead">Team invites <span id="teamInvitesN">0</span></div>
+        <div id="teamInvitesList" class="onList"></div>
+      </div>
+      <div id="teamCreateBox">
+        <div class="settitle" style="margin-bottom:8px">CREATE A TEAM</div>
+        <label>Team name</label>
+        <input id="teamNameInp" maxlength="22" placeholder="Istanbul FC">
+        <div class="teamRow2">
+          <div style="flex:0 0 96px">
+            <label>Tag</label>
+            <input id="teamTagInp" maxlength="4" placeholder="IST" style="text-transform:uppercase">
+          </div>
+          <div style="flex:1 1 auto">
+            <label>Colour</label>
+            <div id="teamColorRow" class="teamColorRow"></div>
+          </div>
+        </div>
+        <div class="btnrow" style="margin-top:12px"><button class="primary" id="teamCreateBtn">Create team</button></div>
+        <div id="teamCreateMsg" class="onHint"></div>
+      </div>
+      <div class="teamBrowseBox">
+        <div class="onColHead">Browse teams <span id="teamBrowseN">0</span></div>
+        <div id="teamBrowseList" class="onList"></div>
+      </div>
+    </div>
+
+    <!-- takimim varken -->
+    <div id="teamMine" style="display:none">
+      <div id="teamHeader" class="teamHeader"></div>
+      <div id="teamMembersBox">
+        <div class="onColHead">Members <span id="teamMembersN">0</span></div>
+        <div id="teamMembersList" class="onList"></div>
+      </div>
+      <div id="teamReqBox" class="hostOnlyT" style="display:none">
+        <div class="onColHead">Join requests <span id="teamReqN">0</span></div>
+        <div id="teamReqList" class="onList"></div>
+      </div>
+      <div id="teamInviteBox" class="hostOnlyT" style="display:none">
+        <div class="onColHead">Invite online players</div>
+        <div id="teamInviteList" class="onList"></div>
+      </div>
+      <div class="btnrow" style="margin-top:12px">
+        <button id="teamLeaveBtn">Leave team</button>
+        <button id="teamDisbandBtn" class="hostOnlyT" style="display:none; background:#7A3C3C">Disband</button>
+      </div>
+      <div id="teamMineMsg" class="onHint"></div>
+    </div>
   </div>
  </div>
  <div id="menuRight">
@@ -3530,10 +3613,11 @@ function drawStatRadar(){
 function switchTab(id){
   var tabs=document.querySelectorAll('.mtab');
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
-  ['play','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
+  ['play','team','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
   if(id==='profil') renderProfile();
   if(id==='arch') renderArchList();
   if(id==='ranked') renderRankLadder();
+  if(id==='team' && typeof renderTeamTab==='function') renderTeamTab();
 }
 
 /* ===== RANKED LEAGUES merdiveni (Tennis Clash tarzi) ===== */
@@ -4856,6 +4940,7 @@ function fbEnterOnline(){
   fbStartPublicWatches();
   fbWatchMyProfile();
   fbWatchInvites();
+  fbStartTeam();
 }
 // kendi profilimi canli izle (host XP/rank yazinca aninda guncellenir)
 function fbWatchMyProfile(){
@@ -4866,6 +4951,7 @@ function fbWatchMyProfile(){
     fbProfile = v;
     if(typeof v.xpTotal==='number' && v.xpTotal!==myXpTotal){ myXpTotal=v.xpTotal; recalcLevel(); savePlayer(); }
     fbUpdateRankUI(); renderProfile();
+    if(typeof fbSyncMyTeam==='function') fbSyncMyTeam();
   });
 }
 
@@ -4932,6 +5018,7 @@ function fbRenderPlayers(){
   if(!n) box.innerHTML='<div class="onEmpty">No one else online right now.</div>';
   var ia=el('inviteAllBtn'); if(ia) ia.style.display = (canInvite && n>0)?'block':'none';
   fbRenderLobbyInvite();
+  if(typeof renderTeamTab==='function') renderTeamTab();
 }
 function fbInviteAll(){
   if(!amHostingRoom()) return;
@@ -4983,6 +5070,215 @@ function fbWatchInvites(){
   });
 }
 function fbClearInvite(){ try{ fbDB.ref('invites/'+fbUid()).remove(); }catch(e){} }
+
+/* ================= TAKIM (kulup) sistemi ================= */
+var TEAM_COLORS=['#E56E56','#5689E5','#6FB667','#D8BE73','#B86BD6','#E59B56','#4FC2C2','#D45A7A'];
+var fbMyTeamId=null, fbMyTeam=null, fbTeamRef=null, fbAllTeams={}, fbTeamSel=TEAM_COLORS[0], fbMyTeamInvites={};
+
+function iAmTeamCaptain(){ return !!(fbMyTeam && fbUser && fbMyTeam.owner===fbUid()); }
+function teamMsg(id,txt){ var e=el(id); if(!e) return; e.textContent=txt||''; if(txt){ setTimeout(function(){ if(e.textContent===txt) e.textContent=''; },4000); } }
+
+function fbStartTeam(){
+  // statik butonlari bir kez bagla
+  var cb=el('teamCreateBtn'); if(cb) cb.onclick=createTeam;
+  var lb=el('teamLeaveBtn'); if(lb) lb.onclick=teamLeave;
+  var db=el('teamDisbandBtn'); if(db) db.onclick=teamDisband;
+  fbWatchAllTeams();
+  fbWatchTeamInvites();
+  fbSyncMyTeam();
+}
+function fbWatchAllTeams(){
+  var ref=fbDB.ref('teams');
+  ref.on('value', function(snap){ fbAllTeams=snap.val()||{}; renderTeamTab(); });
+}
+function fbWatchTeamInvites(){
+  if(!fbUser) return;
+  var ref=fbDB.ref('teamInvites/'+fbUid());
+  ref.on('value', function(snap){ fbMyTeamInvites=snap.val()||{}; renderTeamTab(); });
+}
+function fbSyncMyTeam(){
+  if(!fbUser){ fbMyTeamId=null; fbMyTeam=null; return; }
+  var tid=(fbProfile&&fbProfile.team)||null;
+  if(tid===fbMyTeamId) return;
+  if(fbTeamRef){ try{ fbTeamRef.off(); }catch(e){} fbTeamRef=null; }
+  fbMyTeamId=tid; fbMyTeam=null;
+  if(tid){
+    fbTeamRef=fbDB.ref('teams/'+tid);
+    fbTeamRef.on('value', function(snap){
+      fbMyTeam=snap.val();
+      if(!fbMyTeam){ fbMyTeamId=null; try{ fbDB.ref('users/'+fbUid()+'/team').remove(); }catch(e){} }
+      renderTeamTab();
+    });
+  }
+  renderTeamTab();
+}
+
+function createTeam(){
+  if(!fbUser||!fbProfile){ teamMsg('teamCreateMsg','Sign in first.'); return; }
+  if(fbMyTeamId){ teamMsg('teamCreateMsg','You are already in a team.'); return; }
+  var name=((el('teamNameInp')||{}).value||'').trim();
+  var tag=((el('teamTagInp')||{}).value||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(name.length<2){ teamMsg('teamCreateMsg','Enter a team name (2+ chars).'); return; }
+  if(tag.length<2){ teamMsg('teamCreateMsg','Enter a 2-4 letter tag.'); return; }
+  var uid=fbUid(), uname=(fbProfile.username||myName);
+  var ref=fbDB.ref('teams').push(), tid=ref.key;
+  var data={ name:name, tag:tag, color:fbTeamSel, owner:uid, createdAt:SV(), members:{} };
+  data.members[uid]={ username:uname, role:'captain', joinedAt:SV() };
+  ref.set(data).then(function(){ return fbDB.ref('users/'+uid+'/team').set(tid); })
+    .catch(function(){ teamMsg('teamCreateMsg','Could not create (check DB rules).'); });
+}
+function teamRequestJoin(tid){
+  if(!fbUser||fbMyTeamId) return;
+  var uid=fbUid(), uname=(fbProfile.username||myName);
+  fbDB.ref('teams/'+tid+'/requests/'+uid).set({ username:uname, at:SV() });
+}
+function teamApprove(uid,uname){
+  if(!iAmTeamCaptain()) return; var tid=fbMyTeamId;
+  fbDB.ref('teams/'+tid+'/members/'+uid).set({ username:uname, role:'member', joinedAt:SV() });
+  fbDB.ref('teams/'+tid+'/requests/'+uid).remove();
+  fbDB.ref('users/'+uid+'/team').set(tid);
+}
+function teamReject(uid){ if(!iAmTeamCaptain()) return; fbDB.ref('teams/'+fbMyTeamId+'/requests/'+uid).remove(); }
+function teamInvitePlayer(uid,uname,btn){
+  if(!iAmTeamCaptain()) return; var tid=fbMyTeamId, t=fbMyTeam;
+  fbDB.ref('teamInvites/'+uid+'/'+tid).set({ teamId:tid, name:t.name, tag:t.tag, color:t.color||'#888', from:fbUid(), fromName:(fbProfile.username||myName), at:SV() });
+  if(btn){ var o=btn.textContent; btn.textContent='Sent'; btn.disabled=true; setTimeout(function(){ btn.textContent=o; btn.disabled=false; },2500); }
+}
+function teamAcceptInvite(tid){
+  if(!fbUser||fbMyTeamId) return;
+  var uid=fbUid(), uname=(fbProfile.username||myName);
+  fbDB.ref('teams/'+tid+'/members/'+uid).set({ username:uname, role:'member', joinedAt:SV() });
+  fbDB.ref('users/'+uid+'/team').set(tid);
+  fbDB.ref('teamInvites/'+uid).remove();
+  fbDB.ref('teams/'+tid+'/requests/'+uid).remove();
+}
+function teamDeclineInvite(tid){ fbDB.ref('teamInvites/'+fbUid()+'/'+tid).remove(); }
+function teamLeave(){
+  if(!fbMyTeamId) return; var tid=fbMyTeamId, uid=fbUid(), t=fbMyTeam||{};
+  var members=t.members||{}, others=Object.keys(members).filter(function(k){return k!==uid;});
+  if(iAmTeamCaptain() && others.length){
+    var nc=others[0];
+    fbDB.ref('teams/'+tid+'/owner').set(nc);
+    fbDB.ref('teams/'+tid+'/members/'+nc+'/role').set('captain');
+  }
+  fbDB.ref('teams/'+tid+'/members/'+uid).remove();
+  fbDB.ref('users/'+uid+'/team').remove();
+  if(!others.length){ fbDB.ref('teams/'+tid).remove(); }
+}
+function teamDisband(){ if(!iAmTeamCaptain()) return; var tid=fbMyTeamId; fbDB.ref('teams/'+tid).remove(); fbDB.ref('users/'+fbUid()+'/team').remove(); }
+
+function buildTeamColorRow(){
+  var row=el('teamColorRow'); if(!row) return;
+  if(row.childElementCount===0){
+    TEAM_COLORS.forEach(function(c){
+      var sw=document.createElement('div'); sw.className='tcSw'+(c===fbTeamSel?' sel':''); sw.style.background=c;
+      sw.onclick=function(){ fbTeamSel=c; buildTeamColorRow(); };
+      row.appendChild(sw);
+    });
+  } else {
+    Array.prototype.forEach.call(row.children, function(sw,i){ sw.classList.toggle('sel', TEAM_COLORS[i]===fbTeamSel); });
+  }
+}
+function renderTeamTab(){
+  var so=el('teamSignedOut'), none=el('teamNone'), mine=el('teamMine');
+  if(!so||!none||!mine) return;
+  if(!fbUser||!fbProfile){ so.style.display='block'; none.style.display='none'; mine.style.display='none'; return; }
+  so.style.display='none';
+  buildTeamColorRow();
+  if(fbMyTeamId && fbMyTeam){ none.style.display='none'; mine.style.display='block'; renderMyTeam(); }
+  else { none.style.display='block'; mine.style.display='none'; renderTeamBrowse(); }
+}
+function renderTeamBrowse(){
+  // gelen davetler
+  var ib=el('teamInvitesBox'), il=el('teamInvitesList');
+  var inv=fbMyTeamInvites||{}, ik=Object.keys(inv);
+  if(ib){
+    ib.style.display = ik.length?'block':'none';
+    if(il){ il.innerHTML='';
+      ik.forEach(function(tid){ var v=inv[tid];
+        var row=document.createElement('div'); row.className='teamItem';
+        row.innerHTML='<span class="tiL"><span class="tiDot" style="background:'+esc(v.color||'#888')+'"></span>'
+          +'<span class="tiN">'+esc(v.name||'Team')+'<span class="tiTag">['+esc(v.tag||'')+']</span></span></span>';
+        var wrap=document.createElement('span'); wrap.style.cssText='display:flex;gap:6px;flex:0 0 auto';
+        var ok=document.createElement('button'); ok.className='tOk'; ok.textContent='Join';
+        ok.onclick=(function(t){return function(){ teamAcceptInvite(t); };})(tid);
+        var no=document.createElement('button'); no.className='tNo'; no.textContent='Decline';
+        no.onclick=(function(t){return function(){ teamDeclineInvite(t); };})(tid);
+        wrap.appendChild(ok); wrap.appendChild(no); row.appendChild(wrap); il.appendChild(row);
+      });
+      el('teamInvitesN').textContent=ik.length;
+    }
+  }
+  // acik liste
+  var box=el('teamBrowseList'); if(!box) return;
+  var ids=Object.keys(fbAllTeams), uid=fbUid(), n=0; box.innerHTML='';
+  ids.forEach(function(tid){
+    var t=fbAllTeams[tid]; if(!t) return; n++;
+    var mc=t.members?Object.keys(t.members).length:0;
+    var requested=t.requests && t.requests[uid];
+    var row=document.createElement('div'); row.className='teamItem';
+    row.innerHTML='<span class="tiL"><span class="tiDot" style="background:'+esc(t.color||'#888')+'"></span>'
+      +'<span class="tiN">'+esc(t.name||'Team')+'<span class="tiTag">['+esc(t.tag||'')+']</span></span></span>'
+      +'<span class="tiMeta">'+mc+' members</span>';
+    var b=document.createElement('button');
+    if(requested){ b.className='tNo'; b.textContent='Requested'; b.disabled=true; }
+    else { b.className='tOk'; b.textContent='Request'; b.onclick=(function(t){return function(){ teamRequestJoin(t); this.textContent='Requested'; this.disabled=true; };})(tid); }
+    row.appendChild(b); box.appendChild(row);
+  });
+  var bn=el('teamBrowseN'); if(bn) bn.textContent=n;
+  if(!n) box.innerHTML='<div class="onEmpty">No teams yet. Create the first one!</div>';
+}
+function renderMyTeam(){
+  var t=fbMyTeam, uid=fbUid(), cap=iAmTeamCaptain();
+  var members=t.members||{}, mk=Object.keys(members);
+  var h=el('teamHeader');
+  if(h){ h.innerHTML='<span class="thCrest" style="background:'+esc(t.color||'#444')+'">'+esc((t.tag||'T').slice(0,3))+'</span>'
+    +'<div><div class="thName">'+esc(t.name||'Team')+'</div>'
+    +'<div class="thSub">['+esc(t.tag||'')+'] &middot; '+mk.length+' members &middot; '+(cap?'You are captain':'Member')+'</div></div>'; }
+  var mb=el('teamMembersList');
+  if(mb){ mb.innerHTML='';
+    mk.forEach(function(k){ var m=members[k];
+      var row=document.createElement('div'); row.className='teamItem';
+      row.innerHTML='<span class="tiL"><span class="tiN">'+esc(m.username||'?')+(k===uid?' (you)':'')+'</span></span>'
+        +'<span class="'+(m.role==='captain'?'tiCap':'tiMeta')+'">'+(m.role==='captain'?'Captain':'Member')+'</span>';
+      mb.appendChild(row);
+    });
+    el('teamMembersN').textContent=mk.length;
+  }
+  // istekler (kaptan)
+  var rb=el('teamReqBox'), rl=el('teamReqList');
+  if(cap && rb && rl){
+    var reqs=t.requests||{}, rks=Object.keys(reqs);
+    rb.style.display = rks.length?'block':'none'; rl.innerHTML='';
+    rks.forEach(function(k){ var r=reqs[k];
+      var row=document.createElement('div'); row.className='teamItem';
+      row.innerHTML='<span class="tiL"><span class="tiN">'+esc(r.username||'?')+'</span></span>';
+      var wrap=document.createElement('span'); wrap.style.cssText='display:flex;gap:6px;flex:0 0 auto';
+      var ok=document.createElement('button'); ok.className='tOk'; ok.textContent='Approve';
+      ok.onclick=(function(u,un){return function(){ teamApprove(u,un); };})(k, r.username);
+      var no=document.createElement('button'); no.className='tNo'; no.textContent='Reject';
+      no.onclick=(function(u){return function(){ teamReject(u); };})(k);
+      wrap.appendChild(ok); wrap.appendChild(no); row.appendChild(wrap); rl.appendChild(row);
+    });
+    el('teamReqN').textContent=rks.length;
+  } else if(rb){ rb.style.display='none'; }
+  // online davet (kaptan)
+  var ivb=el('teamInviteBox'), ivl=el('teamInviteList');
+  if(cap && ivb && ivl){
+    ivb.style.display='block';
+    var v=fbLastPresence||{}, cnt=0; ivl.innerHTML='';
+    Object.keys(v).forEach(function(pu){
+      if(pu===uid || members[pu]) return; var p=v[pu]; cnt++;
+      var row=document.createElement('div'); row.className='teamItem';
+      row.innerHTML='<span class="tiL"><span class="tiN">'+esc(p.username)+'</span></span>';
+      var b=document.createElement('button'); b.className='tOk'; b.textContent='Invite';
+      b.onclick=(function(u,un){return function(){ teamInvitePlayer(u,un,this); };})(pu,p.username);
+      row.appendChild(b); ivl.appendChild(row);
+    });
+    if(!cnt) ivl.innerHTML='<div class="onEmpty">No one else online.</div>';
+  } else if(ivb){ ivb.style.display='none'; }
+  var db=el('teamDisbandBtn'); if(db) db.style.display = cap?'inline-block':'none';
+}
 
 /* ---------- online odalar ---------- */
 function fbWatchRooms(){
