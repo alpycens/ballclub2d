@@ -169,8 +169,11 @@
   #pbXpFill { height:100%; width:0%; background:linear-gradient(90deg,#5B8C3E,#8ED17B); transition:width .3s; }
   .pbXpT { font-size:10px; color:#8FA0A8; flex:0 0 auto; }
 
-  #menuTabs { display:flex; gap:4px; margin-bottom:14px; background:#121a1f; padding:4px; border-radius:9px; }
-  .mtab { flex:1; padding:8px 4px; font-size:12px; background:transparent; color:#9FB3BB; border-radius:6px; }
+  #menuTabs { display:flex; flex-direction:column; gap:4px; margin-bottom:14px; background:#121a1f; padding:5px; border-radius:9px; }
+  .mtab { width:100%; padding:11px 14px; font-size:13px; text-align:left; background:transparent; color:#9FB3BB; border-radius:7px;
+    display:flex; align-items:center; gap:11px; }
+  .mti { flex:0 0 auto; width:18px; height:18px; display:inline-flex; opacity:0.92; }
+  .mti svg { width:18px; height:18px; display:block; }
   .mtab:hover { background:rgba(96,116,128,0.15); }
   .mtab.active { background:#2E4756; color:#fff; font-weight:700; }
   .mtabc { animation:fadeIn .15s; }
@@ -694,11 +697,11 @@
   </div>
 
   <div id="menuTabs">
-    <button class="mtab active" data-tab="play">New Game</button>
-    <button class="mtab" data-tab="team">Teams</button>
-    <button class="mtab" data-tab="ranked">Ranked</button>
-    <button class="mtab" data-tab="profil">Profile</button>
-    <button class="mtab" data-tab="arch">Archetypes</button>
+    <button class="mtab active" data-tab="play"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="currentColor" stroke="none"/></svg></span>New Game</button>
+    <button class="mtab" data-tab="team"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 11a3 3 0 0 0 0-6"/><path d="M21 20c0-2.5-1.5-4-4-4.6"/></svg></span>Teams</button>
+    <button class="mtab" data-tab="ranked"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M10 15h4M9 20h6M12 15v5"/></svg></span>Ranked</button>
+    <button class="mtab" data-tab="profil"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>Profile</button>
+    <button class="mtab" data-tab="arch"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M12 8.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4L12 13.9l-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor" stroke="none"/></svg></span>Archetypes</button>
   </div>
 
   <div class="mtabc" id="tab-play">
