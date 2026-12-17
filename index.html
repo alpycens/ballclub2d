@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BallClub2D</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%2773%202%20154%20184%27%3E%3Cdefs%3E%3ClinearGradient%20id%3D%27goldG%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23FFE07A%27%2F%3E%3Cstop%20offset%3D%270.5%27%20stop-color%3D%27%23F4C024%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23D89412%27%2F%3E%3C%2FlinearGradient%3E%3ClinearGradient%20id%3D%27orangeG%27%20x1%3D%270%27%20y1%3D%270%27%20x2%3D%270%27%20y2%3D%271%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23F7B13A%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23E8740F%27%2F%3E%3C%2FlinearGradient%3E%3CradialGradient%20id%3D%27greenG%27%20cx%3D%270.5%27%20cy%3D%270.38%27%20r%3D%270.72%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%2352A842%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%232C7A2A%27%2F%3E%3C%2FradialGradient%3E%3CradialGradient%20id%3D%27ballG%27%20cx%3D%270.38%27%20cy%3D%270.3%27%20r%3D%270.85%27%3E%3Cstop%20offset%3D%270%27%20stop-color%3D%27%23ffffff%27%2F%3E%3Cstop%20offset%3D%271%27%20stop-color%3D%27%23D2D8E6%27%2F%3E%3C%2FradialGradient%3E%3CclipPath%20id%3D%27pitchClip%27%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27108%27%20r%3D%2764%27%2F%3E%3C%2FclipPath%3E%3C%2Fdefs%3E%3Cpath%20d%3D%27M112%2C42%20L119%2C18%20L134%2C33%20L150%2C8%20L166%2C33%20L181%2C18%20L188%2C42%20Z%27%20fill%3D%27url%28%23goldG%29%27%20stroke%3D%27%238a5e0e%27%20stroke-width%3D%273%27%20stroke-linejoin%3D%27round%27%2F%3E%3Ccircle%20cx%3D%27119%27%20cy%3D%2716%27%20r%3D%274.2%27%20fill%3D%27url%28%23goldG%29%27%20stroke%3D%27%238a5e0e%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%276%27%20r%3D%274.2%27%20fill%3D%27url%28%23goldG%29%27%20stroke%3D%27%238a5e0e%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27181%27%20cy%3D%2716%27%20r%3D%274.2%27%20fill%3D%27url%28%23goldG%29%27%20stroke%3D%27%238a5e0e%27%20stroke-width%3D%272%27%2F%3E%3Crect%20x%3D%27111%27%20y%3D%2740%27%20width%3D%2778%27%20height%3D%277%27%20rx%3D%273.5%27%20fill%3D%27url%28%23goldG%29%27%20stroke%3D%27%238a5e0e%27%20stroke-width%3D%272%27%2F%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27108%27%20r%3D%2772%27%20fill%3D%27%23161d33%27%20stroke%3D%27%23C9D2DA%27%20stroke-width%3D%275%27%2F%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27108%27%20r%3D%2764%27%20fill%3D%27url%28%23greenG%29%27%2F%3E%3Cg%20clip-path%3D%27url%28%23pitchClip%29%27%20stroke%3D%27rgba%28255%2C255%2C255%2C0.72%29%27%20stroke-width%3D%272%27%20fill%3D%27none%27%3E%3Cline%20x1%3D%27150%27%20y1%3D%2740%27%20x2%3D%27150%27%20y2%3D%27176%27%2F%3E%3Ccircle%20cx%3D%27150%27%20cy%3D%27108%27%20r%3D%2718%27%2F%3E%3Crect%20x%3D%2774%27%20y%3D%2786%27%20width%3D%2718%27%20height%3D%2744%27%2F%3E%3Crect%20x%3D%27208%27%20y%3D%2786%27%20width%3D%2718%27%20height%3D%2744%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%2796%27%20cy%3D%27120%27%20r%3D%275%27%20fill%3D%27%233B82F6%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.5%27%2F%3E%3Ccircle%20cx%3D%27204%27%20cy%3D%27120%27%20r%3D%275%27%20fill%3D%27%23EF4444%27%20stroke%3D%27%23fff%27%20stroke-width%3D%271.5%27%2F%3E%3Cg%20fill%3D%27%23eaf6ff%27%20opacity%3D%270.8%27%3E%3Cpolygon%20points%3D%27118%2C94%20150%2C90%20150%2C97%27%2F%3E%3Cpolygon%20points%3D%27110%2C101%20150%2C100%20150%2C106%27%2F%3E%3Cpolygon%20points%3D%27118%2C109%20150%2C108%20150%2C114%27%2F%3E%3C%2Fg%3E%3Ccircle%20cx%3D%27154.0%27%20cy%3D%27101.0%27%20r%3D%2729.0%27%20fill%3D%27url%28%23ballG%29%27%20stroke%3D%27%2313192e%27%20stroke-width%3D%272.6%27%2F%3E%3CclipPath%20id%3D%27bc1%27%3E%3Ccircle%20cx%3D%27154.0%27%20cy%3D%27101.0%27%20r%3D%2728.1%27%2F%3E%3C%2FclipPath%3E%3Cg%20clip-path%3D%27url%28%23bc1%29%27%3E%3Cg%20fill%3D%27%2317203C%27%3E%3Cpolygon%20points%3D%27154.0%2C89.4%20165.0%2C97.4%20160.8%2C110.4%20147.2%2C110.4%20143.0%2C97.4%27%2F%3E%3Cpolygon%20points%3D%27154.0%2C85.3%20146.8%2C80.1%20149.6%2C71.7%20158.4%2C71.7%20161.2%2C80.1%27%2F%3E%3Cpolygon%20points%3D%27168.9%2C96.2%20171.6%2C87.7%20180.5%2C87.7%20183.2%2C96.2%20176.1%2C101.4%27%2F%3E%3Cpolygon%20points%3D%27163.2%2C113.7%20172.1%2C113.7%20174.8%2C122.1%20167.6%2C127.3%20160.5%2C122.1%27%2F%3E%3Cpolygon%20points%3D%27144.8%2C113.7%20147.5%2C122.1%20140.4%2C127.3%20133.2%2C122.1%20135.9%2C113.7%27%2F%3E%3Cpolygon%20points%3D%27139.1%2C96.2%20131.9%2C101.4%20124.8%2C96.2%20127.5%2C87.7%20136.4%2C87.7%27%2F%3E%3C%2Fg%3E%3Cg%20stroke%3D%27%2317203C%27%20stroke-width%3D%272.0%27%20fill%3D%27none%27%20stroke-linecap%3D%27round%27%3E%3Cline%20x1%3D%27154.0%27%20y1%3D%2789.4%27%20x2%3D%27154.0%27%20y2%3D%2777.2%27%2F%3E%3Cline%20x1%3D%27165.0%27%20y1%3D%2797.4%27%20x2%3D%27176.6%27%20y2%3D%2793.7%27%2F%3E%3Cline%20x1%3D%27160.8%27%20y1%3D%27110.4%27%20x2%3D%27168.0%27%20y2%3D%27120.2%27%2F%3E%3Cline%20x1%3D%27147.2%27%20y1%3D%27110.4%27%20x2%3D%27140.0%27%20y2%3D%27120.2%27%2F%3E%3Cline%20x1%3D%27143.0%27%20y1%3D%2797.4%27%20x2%3D%27131.4%27%20y2%3D%2793.7%27%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.2/peerjs.min.js"></script>
 <!-- Firebase (online hesap, kullanici adi, rank, online liste, ranked eslestirme) -->
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
@@ -12,7 +15,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <style>
   * { margin:0; padding:0; box-sizing:border-box; }
-  body { background:#1B2125; font-family:'Segoe UI', Arial, sans-serif; color:#E8E8E8;
+  body { background:#1B2125; font-family:'Rubik','Segoe UI', Arial, sans-serif; color:#E8E8E8;
          display:flex; flex-direction:column; align-items:center; min-height:100vh; }
   /* ==== LAUNCHER arka plan (canli demo mac) ==== */
   #bgPitch { position:fixed; inset:0; width:100vw; height:100vh; z-index:0; display:block; }
@@ -380,6 +383,11 @@
                 border-bottom-width:2px; border-radius:4px;
                 color:#CDE6B4; font-family:inherit; font-weight:700; font-size:10.5px; }
   #ctrlHint span { color:#7E928A; }
+  #hintToggle { flex:0 0 auto; width:auto; padding:5px 12px; font-size:11px; font-weight:700;
+                background:#27362E; border:1px solid #3A4C40; border-radius:7px; color:#CDE6B4; }
+  #hintToggle:hover { background:#324539; }
+  #botBar.hintHidden #ctrlHint { display:none; }
+  #botBar.hintHidden #stamWrap { flex:1 1 auto; }
   #chatWrap { width:1000px; margin-top:8px; background:rgba(37,46,51,0.14);
               border:1px solid rgba(60,74,82,0.30); backdrop-filter:blur(1px);
               transition:background .15s, border-color .15s;
@@ -1154,8 +1162,9 @@
     </div>
   </div>
   <canvas id="cv" width="1000" height="520"></canvas>
-  <div id="botBar">
+  <div id="botBar" class="hintHidden">
     <div id="stamWrap">SPRINT <div id="stamOuter"><div id="stamFill"></div></div></div>
+    <button id="hintToggle" title="Show/hide controls">Controls</button>
     <div id="ctrlHint"></div>
     <button id="leaveBtn">Back to Menu</button>
   </div>
@@ -2910,29 +2919,43 @@ function playGoal(){
   if(!audioCtx) return;
   var t = audioCtx.currentTime;
   try {
-    var notes = [523.25, 659.25, 783.99, 1046.5];   // C E G C
+    // hakem duldugu (kisa)
+    var wo=audioCtx.createOscillator(), wg=audioCtx.createGain();
+    wo.type='square'; wo.frequency.setValueAtTime(2300,t); wo.frequency.setValueAtTime(2550,t+0.09);
+    wg.gain.setValueAtTime(0.0001,t); wg.gain.exponentialRampToValueAtTime(0.055,t+0.02);
+    wg.gain.exponentialRampToValueAtTime(0.0001,t+0.22);
+    wo.connect(wg); wg.connect(audioCtx.destination); wo.start(t); wo.stop(t+0.24);
+    // zafer akoru (hafif, kukremenin altinda)
+    var notes = [523.25, 659.25, 783.99, 1046.5];
     notes.forEach(function(f, i){
       var o = audioCtx.createOscillator(), g = audioCtx.createGain();
       o.type = 'triangle';
-      o.frequency.setValueAtTime(f, t + i*0.10);
-      g.gain.setValueAtTime(0.0001, t + i*0.10);
-      g.gain.exponentialRampToValueAtTime(0.20, t + i*0.10 + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + i*0.10 + 0.34);
+      o.frequency.setValueAtTime(f, t + 0.15 + i*0.09);
+      g.gain.setValueAtTime(0.0001, t + 0.15 + i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.12, t + 0.17 + i*0.09);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + 0.15 + i*0.09 + 0.32);
       o.connect(g); g.connect(audioCtx.destination);
-      o.start(t + i*0.10); o.stop(t + i*0.10 + 0.36);
+      o.start(t + 0.15 + i*0.09); o.stop(t + 0.15 + i*0.09 + 0.34);
     });
-    // alkis/ugultu: filtrelenmis gurultu kabarip soner
-    var len = Math.floor(audioCtx.sampleRate * 1.1);
+    // KALABALIK KUKREMESI — formant filtreli gurultu "AAAHH -> OOOH" (gol diye bagirma hissi)
+    var dur = 2.6, len = Math.floor(audioCtx.sampleRate * dur);
     var buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
     var d = buf.getChannelData(0);
     for(var i=0;i<len;i++){
-      var env = Math.min(1, i/(audioCtx.sampleRate*0.18)) * Math.pow(1 - i/len, 1.6);
-      d[i] = (Math.random()*2-1) * env;
+      var env = Math.min(1, i/(audioCtx.sampleRate*0.12)) * Math.pow(1 - i/len, 1.3);
+      var trem = 0.85 + 0.15*Math.sin(i/audioCtx.sampleRate*2*Math.PI*6);  // bagirma dalgalanmasi
+      d[i] = (Math.random()*2-1) * env * trem;
     }
     var src = audioCtx.createBufferSource(); src.buffer = buf;
-    var f2 = audioCtx.createBiquadFilter(); f2.type='bandpass'; f2.frequency.value=900; f2.Q.value=0.6;
-    var ng = audioCtx.createGain(); ng.gain.value = 0.16;
-    src.connect(f2); f2.connect(ng); ng.connect(audioCtx.destination);
+    var f1 = audioCtx.createBiquadFilter(); f1.type='bandpass'; f1.Q.value=4;
+    f1.frequency.setValueAtTime(720,t); f1.frequency.linearRampToValueAtTime(520,t+1.4);
+    var fF2 = audioCtx.createBiquadFilter(); fF2.type='bandpass'; fF2.Q.value=5;
+    fF2.frequency.setValueAtTime(1150,t); fF2.frequency.linearRampToValueAtTime(900,t+1.4);
+    var body = audioCtx.createBiquadFilter(); body.type='lowpass'; body.frequency.value=2000;
+    var rg = audioCtx.createGain(); rg.gain.value = 0.42;
+    src.connect(f1); src.connect(fF2); src.connect(body);
+    f1.connect(rg); fF2.connect(rg); body.connect(rg);
+    rg.connect(audioCtx.destination);
     src.start(t);
   } catch(e){}
 }
@@ -2987,8 +3010,8 @@ function crowdCheer(){                 // golde tezahurat patlamasi
   try {
     crowd.g.gain.cancelScheduledValues(t);
     crowd.g.gain.setValueAtTime(Math.max(0.045, crowd.g.gain.value||0.045), t);
-    crowd.g.gain.linearRampToValueAtTime(0.5, t+0.14);
-    crowd.g.gain.setTargetAtTime(crowd.base, t+0.5, 1.4);
+    crowd.g.gain.linearRampToValueAtTime(0.72, t+0.12);
+    crowd.g.gain.setTargetAtTime(crowd.base, t+1.0, 1.8);
     crowd.lp.frequency.cancelScheduledValues(t);
     crowd.lp.frequency.setValueAtTime(2900, t);
     crowd.lp.frequency.setTargetAtTime(900, t+0.6, 1.1);
@@ -4127,7 +4150,7 @@ function setMyPos(pos){
   else if(hostConn && hostConn.open){ hostConn.send({t:'lreq', a:'pos', pos:pos}); }
 }
 var botCounter = 0;
-var BOT_NAMES = ['Kaya','Demir','Aslan','Yildiz','Celik','Sahin','Kurt','Kartal','Toprak','Deniz'];
+var BOT_NAMES = ['Alex','Leo','Max','Kai','Rio','Zane','Cole','Finn','Theo','Luca','Marco','Jay','Nico','Rudy','Sven','Dino'];
 var ROLE_CYCLE = ['def','mid','fwd','mid'];
 function addBot(team){
   if(role!=='host') return;
@@ -4325,7 +4348,7 @@ el('chatSend').onclick = sendChat;
 
 /* ================= GİRİŞ ================= */
 var DEF_BINDS = { u:'KeyW', d:'KeyS', l:'KeyA', r:'KeyD', s:'ShiftLeft', pass:'KeyX', shoot:'Space', cpass:'KeyZ', cshoot:'KeyC', through:'AltLeft', press:'KeyV', gkout:'ControlLeft', lobby:'Escape', pause:'KeyP' };
-var BIND_LABELS = { u:'Up', d:'Down', l:'Left', r:'Right', s:'Sprint', pass:'Short Ball', shoot:'Long Ball', cpass:'Curve Pass', cshoot:'Curve Long Ball', through:'Call to Ball (team)', press:'Press (team)', gkout:'Keeper Rush', lobby:'Lobby (toggle)', pause:'Pause Match' };
+var BIND_LABELS = { u:'Up', d:'Down', l:'Left', r:'Right', s:'Sprint', pass:'Short Ball', shoot:'Long Ball', cpass:'Curve Pass', cshoot:'Curve Long Ball', through:'Call bot to ball', press:'Make bots press', gkout:'Keeper Rush', lobby:'Lobby (toggle)', pause:'Pause Match' };
 var binds = loadBinds();
 var listenAction = null; // su an tus bekleyen eylem
 
@@ -4459,8 +4482,8 @@ function updateCtrlHint(){
     ' &nbsp;<span>Long ball</span> ' + K('shoot') +
     ' &nbsp;<span>Curve long ball</span> ' + K('cshoot') +
     ' &nbsp;<span>Sprint</span> ' + K('s') +
-    ' &nbsp;<span>Call ball</span> ' + K('through') +
-    ' &nbsp;<span>Press</span> ' + K('press') +
+    ' &nbsp;<span>Call bot</span> ' + K('through') +
+    ' &nbsp;<span>Bots press</span> ' + K('press') +
     ' &nbsp;<span>Goalkeeper</span> ' + K('gkout') +
     ' &nbsp;<span>Lobby</span> ' + K('lobby') +
     ' &nbsp;<span>Pause</span> ' + K('pause') +
@@ -4884,6 +4907,17 @@ el('backToGameBtn').onclick = function(){
 el('endMatchBtn').onclick = endMatch;
 
 el('leaveBtn').onclick = function(){ location.reload(); };
+(function(){
+  var bar=el('botBar'), tg=el('hintToggle'); if(!bar||!tg) return;
+  function apply(hidden){ bar.classList.toggle('hintHidden', hidden); tg.textContent = hidden ? 'Controls' : 'Hide controls'; }
+  var saved; try{ saved = localStorage.getItem('bc2d_hint'); }catch(e){}
+  apply(saved !== 'show');   // varsayilan: gizli (sahayi kapatmasin)
+  tg.onclick = function(){
+    var hidden = !bar.classList.contains('hintHidden');
+    apply(hidden);
+    try{ localStorage.setItem('bc2d_hint', hidden ? 'hide' : 'show'); }catch(e){}
+  };
+})();
 var lmb=el('lobMenuBtn'); if(lmb) lmb.onclick = function(){ if(fbRoomRef){ try{ fbRoomRef.remove(); }catch(e){} } location.reload(); };
 
 // sayfa acilir acilmaz ortak ayar dosyasini oku
