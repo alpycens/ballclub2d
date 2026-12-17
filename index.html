@@ -186,21 +186,20 @@
   .sfill.mid { background:#5B8C3E; }
   .sfill.hi  { background:#E5B356; }
 
-  #archList { display:flex; flex-direction:column; gap:8px; }
-  .archCard { padding:10px 12px; background:#1B2830; border:1px solid #2E4756; border-radius:8px; cursor:pointer;
+  #archList { display:flex; flex-direction:row; gap:8px; align-items:flex-start; }
+  .archCol { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:7px; }
+  .archCard { padding:8px 9px; background:#1B2830; border:1px solid #2E4756; border-radius:8px; cursor:pointer;
               transition:background .12s, border-color .12s; }
   .archCard:hover { background:#24343D; }
   .archCard.sel { border-color:#E5B356; background:#232e26; }
-  .archCard .acName { font-size:14px; font-weight:700; color:#E8E8E8; }
-  .archCard .acDesc { font-size:11px; color:#8FA0A8; margin-top:2px; }
-  .archCard .acMins { display:flex; flex-wrap:wrap; gap:4px 10px; margin-top:7px; }
-  .archCard .acMin { font-size:10.5px; color:#9FB3BB; }
+  .archCard .acName { font-size:13px; font-weight:800; color:#E8E8E8; }
+  .archCard .acDesc { font-size:10px; color:#8FA0A8; margin-top:2px; line-height:1.25; }
+  .archCard .acMins { display:flex; flex-wrap:wrap; gap:2px 7px; margin-top:6px; }
+  .archCard .acMin { font-size:9.5px; color:#9FB3BB; }
   .archCard .acMin b { color:#CDE6B4; }
   .archCard .acMin i { color:#7E8C94; font-style:normal; }
-  .archCat { font-size:11px; letter-spacing:2px; color:#6FB7E8; margin:12px 0 6px; font-weight:700; }
-  .archCat:first-child { margin-top:0; }
-  .acTop { display:flex; align-items:center; justify-content:space-between; gap:8px; }
-  .acSet { flex:0 0 auto; padding:4px 10px; font-size:11px; background:#2E4756; width:auto; }
+  .archCat { font-size:11px; letter-spacing:1.5px; color:#6FB7E8; margin:0 0 5px; font-weight:800; text-align:center; }
+  .acSet { width:100%; margin-top:7px; padding:5px 0; font-size:11px; background:#2E4756; }
   .acSet:hover { background:#38586b; }
   .acSet.on { background:#3C6E4A; cursor:default; }
   .sbar2 { position:relative; }
@@ -1174,22 +1173,22 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65 
 
 // FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
 var ARCHETYPES = [
-  { id:'allround', name:'All-Rounder',   cat:'MID', desc:'Balanced everywhere',
-    min:{shot:65,curve:65,sprint:65,drib:65,power:65,energy:65}, max:{shot:90,curve:90,sprint:90,drib:90,power:90,energy:90} },
-  { id:'stoper',   name:'Stopper (CB)',  cat:'DEF', desc:'Strong, hard to beat',
+  { id:'cm',     name:'CM',          cat:'MID', desc:'Box-to-box, balanced',
+    min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96} },
+  { id:'stoper', name:'Stoper (CB)', cat:'DEF', desc:'Strong, hard to beat',
     min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96} },
-  { id:'bek',      name:'Full-Back',     cat:'DEF', desc:'Fast, high stamina',
+  { id:'sagbek', name:'Sag Bek (RB)',cat:'DEF', desc:'Fast, high stamina',
     min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100} },
-  { id:'ortasaha', name:'Playmaker (CM)',cat:'MID', desc:'Passing & dribbling',
-    min:{shot:74,curve:80,sprint:70,drib:80,power:68,energy:76}, max:{shot:92,curve:100,sprint:88,drib:100,power:84,energy:94} },
-  { id:'kanat',    name:'Winger (LW/RW)',cat:'FWD', desc:'Pace & dribbling',
-    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92} },
-  { id:'forvet',   name:'Striker (ST)',  cat:'FWD', desc:'Finishing & pace',
+  { id:'cdm',    name:'CDM',         cat:'MID', desc:'Shields defence, engine',
+    min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100} },
+  { id:'cam',    name:'CAM',         cat:'MID', desc:'Creative, final pass',
+    min:{shot:78,curve:82,sprint:74,drib:84,power:66,energy:74}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92} },
+  { id:'st',     name:'ST',          cat:'FWD', desc:'Finishing & pace',
     min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88} },
-  { id:'kaleci',   name:'Goalkeeper',    cat:'GK',  desc:'Last line',
-    min:{shot:65,curve:65,sprint:66,drib:65,power:80,energy:74}, max:{shot:80,curve:80,sprint:84,drib:78,power:100,energy:96} }
+  { id:'kanat',  name:'Kanat Forvet',cat:'FWD', desc:'Pace & dribbling',
+    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92} }
 ];
-var ARCH_CATS = [['GK','Goalkeeper'],['DEF','Defenders'],['MID','Midfielders'],['FWD','Forwards']];
+var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
 
 // Seviye -> dagitilabilir puan havuzu (arketip minimumlarinin ustune)
@@ -3218,7 +3217,7 @@ function drawGoal(x, dir){
 }
 
 /* ================= CHARACTER STATS ================= */
-var myArch = 'allround', myXpTotal = 0, myLevel = 1, myXp = 0, myXpNeed = 120;
+var myArch = 'cm', myXpTotal = 0, myLevel = 1, myXp = 0, myXpNeed = 120;
 var myCareer = loadCareer();   // { arketip: {goals,assists,tackles,games} }
 var myStats = loadStats();   // ayrica myArch/myXpTotal'i doldurur + seviye hesaplar
 
@@ -3492,15 +3491,15 @@ function loadStats(){
       var o = JSON.parse(s);
       if(o && o.v === STATS_VER){
         myXpTotal = Math.max(0, o.xpTotal||0);
-        myArch = (o.arch && archetypeById(o.arch).id===o.arch) ? o.arch : 'allround';
+        myArch = (o.arch && archetypeById(o.arch).id===o.arch) ? o.arch : 'cm';
         recalcLevel();
         return clampToArch(cleanStats(o.s||DEF_STATS100));
       }
     }
     var old = localStorage.getItem('bc2d_stats');   // eski 1-10 kaydini tasi
-    if(old){ var oo=JSON.parse(old); if(oo && oo.s){ myArch='allround'; myXpTotal=0; recalcLevel(); return clampToArch(cleanStats(oo.s)); } }
+    if(old){ var oo=JSON.parse(old); if(oo && oo.s){ myArch='cm'; myXpTotal=0; recalcLevel(); return clampToArch(cleanStats(oo.s)); } }
   } catch(e){}
-  myArch='allround'; myXpTotal=0; recalcLevel();
+  myArch='cm'; myXpTotal=0; recalcLevel();
   return JSON.parse(JSON.stringify(DEF_STATS100));
 }
 function savePlayer(){ try{ localStorage.setItem('bc2d_player', JSON.stringify({v:STATS_VER, xpTotal:myXpTotal, arch:myArch, s:myStats})); }catch(e){} }
@@ -3607,8 +3606,9 @@ function renderArchList(){
   ARCH_CATS.forEach(function(cat){
     var inCat = ARCHETYPES.filter(function(a){ return (a.cat||'MID')===cat[0]; });
     if(!inCat.length) return;
+    var col=document.createElement('div'); col.className='archCol';
     var h=document.createElement('div'); h.className='archCat'; h.textContent=cat[1];
-    host.appendChild(h);
+    col.appendChild(h);
     inCat.forEach(function(a){
       var sel=(a.id===myArch);
       var c=document.createElement('div'); c.className='archCard'+(sel?' sel':'');
@@ -3616,12 +3616,14 @@ function renderArchList(){
         var mn=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR), mx=(a.max&&a.max[k])||100;
         return '<span class="acMin">'+STAT_SHORT[k]+' <b>'+mn+'</b><i>–'+mx+'</i></span>';
       }).join('');
-      c.innerHTML = '<div class="acTop"><span class="acName">'+a.name+'</span>'
-        + '<button class="acSet'+(sel?' on':'')+'">'+(sel?'Active':'Set active')+'</button></div>'
-        + '<div class="acDesc">'+(a.desc||'')+'</div><div class="acMins">'+mins+'</div>';
+      c.innerHTML = '<div class="acName">'+a.name+'</div>'
+        + '<div class="acDesc">'+(a.desc||'')+'</div>'
+        + '<div class="acMins">'+mins+'</div>'
+        + '<button class="acSet'+(sel?' on':'')+'">'+(sel?'Active':'Set')+'</button>';
       c.querySelector('.acSet').onclick = function(e){ e.stopPropagation(); if(statsLocked()) return; selectArchetype(a.id); switchTab('profil'); };
-      host.appendChild(c);
+      col.appendChild(c);
     });
+    host.appendChild(col);
   });
 }
 function drawStatRadar(){
