@@ -3986,14 +3986,9 @@ function renderArchList(){
     inCat.forEach(function(a){
       var sel=(a.id===myArch);
       var c=document.createElement('div'); c.className='archCard'+(sel?' sel':'');
-      var mins = STAT_KEYS.map(function(k){
-        var mn=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR), mx=(a.max&&a.max[k])||100;
-        return '<span class="acMin">'+STAT_SHORT[k]+' <b>'+mn+'</b><i>–'+mx+'</i></span>';
-      }).join('');
       c.innerHTML = '<div class="acName">'+a.name+'</div>'
         + '<div class="acDesc">'+(a.desc||'')+'</div>'
-        + '<div class="acMins">'+mins+'</div>'
-        + '<div class="acView'+(sel?' on':'')+'">'+(sel?'ACTIVE · View':'View details')+'</div>';
+        + '<div class="acView'+(sel?' on':'')+'">'+(sel?'ACTIVE':'View')+'</div>';
       c.onclick = function(){ openArchDetail(a.id); };
       col.appendChild(c);
     });
@@ -4029,6 +4024,9 @@ function openArchDetail(id){
   if(sb) sb.onclick=function(){ if(locked) return; if(!sel) selectArchetype(id); closeArchDetail(); switchTab('profil'); };
 }
 function closeArchDetail(){ var ov=el('archDetail'); if(ov){ ov.style.display='none'; ov.innerHTML=''; } }
+document.addEventListener('keydown', function(e){
+  if(e.key==='Escape'){ var ov=el('archDetail'); if(ov && ov.style.display!=='none') closeArchDetail(); }
+});
 function drawStatRadar(){
   var cv=el('statRadar'); if(!cv) return;
   var cx=cv.getContext('2d'), W=cv.width, H=cv.height, cxp=W/2, cyp=H/2, R=Math.min(W,H)*0.36;
@@ -4047,6 +4045,7 @@ function drawStatRadar(){
   for(var i=0;i<n;i++){ var k=STAT_KEYS[i]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/50)); var p=pt(i,R*f); cx.fillStyle='#CDE6B4'; cx.beginPath(); cx.arc(p[0],p[1],3,0,Math.PI*2); cx.fill(); }
 }
 function switchTab(id){
+  if(typeof closeArchDetail==='function') closeArchDetail();
   var tabs=document.querySelectorAll('.mtab');
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
   ['home','play','team','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
