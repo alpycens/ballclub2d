@@ -896,6 +896,36 @@
   body.lobbyMode #menuLeft, body.lobbyMode #menuRight, body.lobbyMode #centerStage,
   body.lobbyMode #homeStatus, body.lobbyMode #pbanner { display:none !important; }
   body.lobbyMode #lobby { margin-top:82px; position:relative; z-index:4; }
+  /* sol hero: CREATE LOBBY butonu */
+  .heroLobby { background:rgba(74,222,128,0.14); color:#6EE7A0; border-color:#3C9D63 !important; }
+  .heroLobby:hover { background:rgba(74,222,128,0.26); }
+  /* saha uzerinden mevki secimi */
+  .hmZones { position:absolute; inset:0; display:flex; z-index:2; }
+  .hmZone { flex:1 1 0; background:transparent; border:none; border-right:1px dashed rgba(255,255,255,0.18);
+    cursor:pointer; display:flex; align-items:flex-start; justify-content:center; padding-top:8px;
+    transition:background .12s; }
+  .hmZone:last-child { border-right:none; }
+  .hmZone:hover { background:rgba(255,255,255,0.12); }
+  .hmZone .hzL { font-size:11px; font-weight:900; letter-spacing:1px; color:#fff; background:rgba(8,14,28,0.72);
+    padding:3px 8px; border-radius:6px; opacity:0; transform:translateY(-3px); transition:opacity .12s, transform .12s; }
+  .hmZone:hover .hzL { opacity:1; transform:translateY(0); }
+  /* arketip sutununa odak vurgusu */
+  .archCol.focus { outline:2px solid #D8BE73; outline-offset:4px; border-radius:10px; }
+  .archCol.focus .archCat { color:#F0E4C4; }
+  /* PLAY paneli kompakt: kaydirma cubugu cikmasin */
+  #tab-play label { margin-bottom:4px; }
+  #tab-play #nameInp { padding:9px 12px; }
+  #tab-play .modeHdr { margin:10px 0 6px; }
+  #tab-play .modeGrid { gap:7px; }
+  #tab-play .modeCard { min-height:62px; padding:7px 6px; border-radius:11px; }
+  #tab-play .mcName { font-size:18px; }
+  #tab-play .mcSub { font-size:9.5px; }
+  #tab-play .actList { gap:7px; margin-top:10px !important; }
+  #tab-play .actCard { padding:9px 12px; border-radius:11px; }
+  #tab-play .acBadge { width:34px; height:34px; border-radius:9px; }
+  #tab-play .acTitle { font-size:14px; }
+  #tab-play .acSub { font-size:9.5px; }
+  #tab-play .acArrow { font-size:18px; }
 </style>
 </head>
 <body>
@@ -966,9 +996,14 @@
       <div class="heroBtns">
         <button class="heroPlay" id="heroRanked"><span class="hpIcon"><svg viewBox="0 0 24 24" fill="#06310f" stroke="none"><path d="M8 5v14l11-7z"/></svg></span><span class="hpTxt"><b>PLAY RANKED</b><small>2v2 / 3v3 searching</small></span></button>
         <button class="heroCreate" id="heroCreate">CREATE A CLUB</button>
+        <button class="heroCreate heroLobby" id="heroLobby">CREATE LOBBY</button>
       </div>
     </div>
-    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><g stroke='rgba(255,255,255,0.55)' stroke-width='1.4' stroke-dasharray='4 4' fill='none'><path d='M70 45 L150 72'/><path d='M70 105 L150 78'/><path d='M250 45 L172 72'/><path d='M250 105 L172 78'/></g><g><circle cx='70' cy='45' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='68' cy='43' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='70' cy='105' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='68' cy='103' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='100' cy='75' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='98' cy='73' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='250' cy='45' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='248' cy='43' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='250' cy='105' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='248' cy='103' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='220' cy='75' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='218' cy='73' r='2.4' fill='rgba(255,255,255,0.5)'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.35)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmPitchLbl"><span class="liveDot"></span> LIVE MATCHMAKING PREVIEW</div></div>
+    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><g stroke='rgba(255,255,255,0.55)' stroke-width='1.4' stroke-dasharray='4 4' fill='none'><path d='M70 45 L150 72'/><path d='M70 105 L150 78'/><path d='M250 45 L172 72'/><path d='M250 105 L172 78'/></g><g><circle cx='70' cy='45' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='68' cy='43' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='70' cy='105' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='68' cy='103' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='100' cy='75' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='98' cy='73' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='250' cy='45' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='248' cy='43' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='250' cy='105' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='248' cy='103' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='220' cy='75' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='218' cy='73' r='2.4' fill='rgba(255,255,255,0.5)'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.35)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmZones">
+      <button class="hmZone" data-cat="DEF"><span class="hzL">DEF</span></button>
+      <button class="hmZone" data-cat="MID"><span class="hzL">MID</span></button>
+      <button class="hmZone" data-cat="FWD"><span class="hzL">FWD</span></button>
+    </div><div class="hmPitchLbl"><span class="liveDot"></span> PICK YOUR POSITION</div></div>
     <div class="divHdr">COMPETITIVE DIVISIONS</div>
     <div class="divRow" id="divRow"></div>
     <div class="divCard" id="divCard"></div>
@@ -1511,7 +1546,7 @@ var ARCHETYPES = [
     min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96} },
   { id:'stoper', name:'Stopper (CB)', cat:'DEF', desc:'Strong, hard to beat',
     min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96} },
-  { id:'sagbek', name:'Full Back (FB)',cat:'DEF', desc:'Fast, high stamina',
+  { id:'sagbek', name:'Wing Back (WB)',cat:'DEF', desc:'Fast, high stamina',
     min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100} },
   { id:'cdm',    name:'CDM',         cat:'MID', desc:'Shields defence, engine',
     min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100} },
@@ -4010,7 +4045,8 @@ function renderArchList(){
   ARCH_CATS.forEach(function(cat){
     var inCat = ARCHETYPES.filter(function(a){ return (a.cat||'MID')===cat[0]; });
     if(!inCat.length) return;
-    var col=document.createElement('div'); col.className='archCol';
+    var col=document.createElement('div'); col.className='archCol'+((window.archFocusCat===cat[0])?' focus':'');
+    col.setAttribute('data-cat',cat[0]);
     var h=document.createElement('div'); h.className='archCat'; h.textContent=cat[1];
     col.appendChild(h);
     inCat.forEach(function(a){
@@ -4941,6 +4977,13 @@ function setNavActive(tab){
   var links=document.querySelectorAll('.hnLink');
   Array.prototype.forEach.call(links,function(l){ l.classList.toggle('active', l.getAttribute('data-nav')===tab); });
 }
+// sahadan secilen mevki -> arketip sekmesi acilir, o hat vurgulanir
+function focusArchCat(cat){
+  window.archFocusCat=cat;
+  setNavActive('arch'); switchTab('arch');
+  var c=document.querySelector('.archCol[data-cat="'+cat+'"]');
+  if(c && c.scrollIntoView){ try{ c.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
+}
 (function(){
   var links=document.querySelectorAll('.hnLink');
   Array.prototype.forEach.call(links,function(l){
@@ -4954,6 +4997,11 @@ function setNavActive(tab){
   var ha=el('hnArch'); if(ha) ha.onclick=function(){ setNavActive(''); switchTab('arch'); };
   var hr=el('heroRanked'); if(hr) hr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
   var hc=el('heroCreate'); if(hc) hc.onclick=function(){ setNavActive('team'); switchTab('team'); };
+  var hl=el('heroLobby'); if(hl) hl.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
+  // saha uzerinden mevki secimi -> arketip listesi o hatta odaklanir
+  Array.prototype.forEach.call(document.querySelectorAll('.hmZone'),function(z){
+    z.onclick=function(){ focusArchCat(this.getAttribute('data-cat')); };
+  });
 })();
 
 // ===== HOME dashboard render (Asama 2-4) =====
