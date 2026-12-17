@@ -250,6 +250,36 @@
   .rt-diamond{ background:linear-gradient(180deg,#4F7BF0,#2E52C0); }
   .rt-master { background:linear-gradient(180deg,#A64BE0,#7A2EC0); }
 
+  /* ===== fancy aksiyon kartlari (New Game) — ladder tarzi ===== */
+  .actList { display:flex; flex-direction:column; gap:9px; }
+  .actCard { position:relative; display:flex; align-items:center; gap:12px; width:100%;
+    padding:12px 14px; border:none; border-radius:13px; cursor:pointer; text-align:left; color:#fff;
+    box-shadow:0 4px 14px rgba(0,0,0,0.3); overflow:hidden; transition:filter .12s, transform .06s; }
+  .actCard::after { content:''; position:absolute; left:-24px; top:0; bottom:0; width:42%;
+    background:linear-gradient(100deg,rgba(255,255,255,0.18),transparent); pointer-events:none; }
+  .actCard:hover { filter:brightness(1.07); }
+  .actCard:active { transform:translateY(1px); }
+  .actCard.acSmall { padding:10px 14px; }
+  .acBadge { width:42px; height:42px; flex:0 0 auto; border-radius:11px; background:rgba(255,255,255,0.2);
+    display:flex; align-items:center; justify-content:center; box-shadow:inset 0 0 0 2px rgba(255,255,255,0.3); }
+  .acSmall .acBadge { width:36px; height:36px; }
+  .acBadge svg { width:22px; height:22px; display:block; }
+  .acSmall .acBadge svg { width:19px; height:19px; }
+  .acInfo { flex:1; min-width:0; display:flex; flex-direction:column; }
+  .acTitle { font-style:italic; font-weight:800; font-size:16px; letter-spacing:.3px; text-shadow:0 1px 2px rgba(0,0,0,0.35); line-height:1.12; }
+  .acSmall .acTitle { font-size:14px; }
+  .acSub { font-size:10.5px; color:rgba(255,255,255,0.84); margin-top:1px; }
+  .acArrow { flex:0 0 auto; font-size:22px; font-weight:800; opacity:0.75; }
+  #createChoice { display:flex; flex-direction:column; gap:9px; margin-left:16px; }
+  #menu .actCard.ac-ranked { background:linear-gradient(180deg,#A64BE0,#7A2EC0) !important; }
+  #menu .actCard.ac-create { background:linear-gradient(180deg,#54B24C,#2E8A3E) !important; }
+  #menu .actCard.ac-solo   { background:linear-gradient(180deg,#4F7BF0,#2E52C0) !important; }
+  #menu .actCard.ac-join   { background:linear-gradient(180deg,#7E93B0,#55657E) !important; }
+  #menu .actCard.ac-pub    { background:linear-gradient(180deg,#2FB7A8,#1C8C86) !important; }
+  #menu .actCard.ac-priv   { background:linear-gradient(180deg,#E8902A,#C06A12) !important; }
+  #menu .actCard { color:#fff !important; border:none !important; }
+  #createRoomBtn.open #crArrow { transform:rotate(90deg); display:inline-block; }
+
   #careerBox { margin-top:14px; padding:10px 12px 12px; background:#1F272C; border:1px solid #3C4A52; border-radius:6px; }
   #careerBox .settitle { font-size:11px; letter-spacing:2px; color:#CDE6B4; display:block; margin-bottom:8px; }
   .carHead, .carRow { display:flex; align-items:center; gap:4px; }
@@ -697,7 +727,7 @@
   <div id="menuTabs">
     <button class="mtab active" data-tab="play"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z" fill="currentColor" stroke="none"/></svg></span>New Game</button>
     <button class="mtab" data-tab="team"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3 20c0-3.3 2.7-5 6-5s6 1.7 6 5"/><path d="M16 11a3 3 0 0 0 0-6"/><path d="M21 20c0-2.5-1.5-4-4-4.6"/></svg></span>Teams</button>
-    <button class="mtab" data-tab="ranked"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M10 15h4M9 20h6M12 15v5"/></svg></span>Ranked</button>
+    <button class="mtab" data-tab="ranked"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M10 15h4M9 20h6M12 15v5"/></svg></span>Rank</button>
     <button class="mtab" data-tab="profil"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.5-6 8-6s8 2 8 6"/></svg></span>Profile</button>
     <button class="mtab" data-tab="arch"><span class="mti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l7 3v5c0 5-3.5 8-7 9-3.5-1-7-4-7-9V6z"/><path d="M12 8.5l1.1 2.2 2.4.3-1.8 1.7.5 2.4L12 13.9l-2.2 1.2.5-2.4-1.8-1.7 2.4-.3z" fill="currentColor" stroke="none"/></svg></span>Archetypes</button>
   </div>
@@ -705,15 +735,34 @@
   <div class="mtabc" id="tab-play">
     <label>Your nickname</label>
     <input id="nameInp" maxlength="14" placeholder="Player">
-    <div class="btnrow" style="margin-top:12px">
-      <button class="primary" id="soloBtn">Solo</button>
-      <button class="primary" id="hostBtn">Create Room</button>
+    <div class="actList" style="margin-top:12px">
+      <button class="actCard ac-ranked" id="playRankedBtn">
+        <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M10 15h4M9 20h6M12 15v5"/></svg></span>
+        <span class="acInfo"><span class="acTitle">Play Ranked</span><span class="acSub">Climb the ranks · 3v3 / 4v4</span></span><span class="acArrow">›</span>
+      </button>
+      <button class="actCard ac-create" id="createRoomBtn">
+        <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
+        <span class="acInfo"><span class="acTitle">Create Room</span><span class="acSub">Host a match · invite & bots</span></span><span class="acArrow" id="crArrow">›</span>
+      </button>
+      <div id="createChoice" style="display:none">
+        <button class="actCard ac-pub acSmall" id="hostBtn">
+          <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
+          <span class="acInfo"><span class="acTitle">Public Room</span><span class="acSub">Listed · anyone can join</span></span>
+        </button>
+        <button class="actCard ac-priv acSmall" id="hostPrivBtn">
+          <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+          <span class="acInfo"><span class="acTitle">Private Room</span><span class="acSub">Unlisted · code or invite only</span></span>
+        </button>
+      </div>
+      <button class="actCard ac-solo" id="soloBtn">
+        <span class="acBadge"><svg viewBox="0 0 24 24" fill="#fff" stroke="none"><path d="M8 5v14l11-7z"/></svg></span>
+        <span class="acInfo"><span class="acTitle">Solo</span><span class="acSub">Practice vs bots</span></span><span class="acArrow">›</span>
+      </button>
+      <button class="actCard ac-join" id="joinBtn">
+        <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><path d="M11 11l8 8M16 16l2-2M19 19l2-2"/></svg></span>
+        <span class="acInfo"><span class="acTitle">Join by code</span><span class="acSub">Enter a 5-char room code</span></span><span class="acArrow">›</span>
+      </button>
     </div>
-    <div class="btnrow" style="margin-top:8px">
-      <button id="hostPrivBtn">Private Room</button>
-      <button id="joinBtn">Join by code</button>
-    </div>
-    <div class="sub" style="margin-top:10px">Create a room, invite online players from the right, add bots to empty slots, then start. Private rooms aren't listed — join by code or invite only.</div>
     <div id="joinRow">
       <label>Room code</label>
       <input id="codeInp" maxlength="5" placeholder="ABC12">
@@ -4483,11 +4532,20 @@ function doCreateRoom(priv){
   };
   startHost(true);
 }
+var prb=el('playRankedBtn'); if(prb) prb.onclick = function(){ switchTab('ranked'); };
+var crb=el('createRoomBtn'); if(crb) crb.onclick = function(){
+  var ch=el('createChoice'); if(!ch) return;
+  var open = ch.style.display==='none' || !ch.style.display;
+  ch.style.display = open ? 'flex' : 'none';
+  this.classList.toggle('open', open);
+  var jr=el('joinRow'); if(jr) jr.style.display='none';
+};
 el('hostBtn').onclick = function(){ doCreateRoom(false); };
 var hpb=el('hostPrivBtn'); if(hpb) hpb.onclick = function(){ doCreateRoom(true); };
 var iab=el('inviteAllBtn'); if(iab) iab.onclick = function(){ if(typeof fbInviteAll==='function') fbInviteAll(); };
 
 el('joinBtn').onclick = function(){
+  var ch=el('createChoice'); if(ch){ ch.style.display='none'; var c=el('createRoomBtn'); if(c) c.classList.remove('open'); }
   el('joinRow').style.display='block';
   el('codeInp').focus();
 };
