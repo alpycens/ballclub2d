@@ -926,6 +926,31 @@
   #tab-play .acTitle { font-size:14px; }
   #tab-play .acSub { font-size:9.5px; }
   #tab-play .acArrow { font-size:18px; }
+  /* ===== HOME orta alan: Quick Match ===== */
+  #homeCenter { display:none; width:100%; max-width:600px; pointer-events:auto; }
+  .hcHero { position:relative; overflow:hidden; border-radius:16px; padding:22px 24px; margin-bottom:14px;
+    background:linear-gradient(135deg,rgba(74,222,128,0.22),rgba(37,99,235,0.18)), rgba(14,24,48,0.92);
+    border:1px solid rgba(110,150,210,0.32); box-shadow:0 14px 40px rgba(0,0,0,0.4); }
+  .hcKicker { font-size:11px; letter-spacing:2px; font-weight:800; color:#6EE7A0; }
+  .hcHeadline { font-size:24px; font-weight:900; font-style:italic; color:#fff; margin:6px 0 4px; line-height:1.08; }
+  .hcSub2 { font-size:12.5px; color:rgba(210,224,255,0.82); }
+  .qpGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; margin-bottom:12px; }
+  .qpCard { position:relative; display:flex; flex-direction:column; align-items:center; justify-content:center;
+    min-height:70px; padding:10px 6px; border:2px solid transparent; border-radius:12px; cursor:pointer; color:#fff;
+    box-shadow:0 5px 14px rgba(0,0,0,0.32); transition:transform .08s, filter .12s; }
+  .qpCard:hover { transform:translateY(-2px); filter:brightness(1.08); }
+  .qpN { font-size:19px; font-weight:900; font-style:italic; text-shadow:0 1px 3px rgba(0,0,0,0.4); }
+  .qpS { font-size:10px; color:rgba(255,255,255,0.86); margin-top:2px; }
+  .qpRow { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .qpBig { display:flex; flex-direction:column; align-items:flex-start; justify-content:center; gap:2px;
+    padding:14px 16px; border-radius:13px; cursor:pointer; color:#fff; text-align:left; border:none;
+    box-shadow:0 6px 16px rgba(0,0,0,0.32); transition:transform .08s, filter .12s; }
+  .qpBig:hover { transform:translateY(-2px); filter:brightness(1.07); }
+  .qpRanked { background:linear-gradient(135deg,#7C3AED,#5B21B6); }
+  .qpRoom { background:linear-gradient(135deg,#2E8A3E,#1E5A28); }
+  .qpBigT { font-size:15px; font-weight:900; font-style:italic; letter-spacing:.3px; }
+  .qpBigS { font-size:10.5px; color:rgba(255,255,255,0.85); }
+  @media (max-width:860px){ #homeCenter { max-width:100%; } }
 </style>
 </head>
 <body>
@@ -1171,7 +1196,28 @@
     </div>
   </div>
  </div>
- <div id="centerStage"><div class="csInner" id="csInner"></div></div>
+ <div id="centerStage">
+   <div id="homeCenter">
+     <div class="hcHero">
+       <div class="hcKicker">QUICK MATCH</div>
+       <div class="hcHeadline">Pick a mode. Jump straight in.</div>
+       <div class="hcSub2">Play instantly against bots, or climb the ranked ladder.</div>
+     </div>
+     <div class="qpGrid">
+       <button class="qpCard m-solo" data-a="1" data-b="2" data-fs="small"><span class="qpN">Solo</span><span class="qpS">Quick vs bots</span></button>
+       <button class="qpCard m-1" data-a="0" data-b="1" data-fs="small"><span class="qpN">1v1</span><span class="qpS">Duel</span></button>
+       <button class="qpCard m-2" data-a="1" data-b="2" data-fs="big"><span class="qpN">2v2</span><span class="qpS">Two a side</span></button>
+       <button class="qpCard m-3" data-a="2" data-b="3" data-fs="big"><span class="qpN">3v3</span><span class="qpS">Three a side</span></button>
+       <button class="qpCard m-4" data-a="3" data-b="4" data-fs="huge"><span class="qpN">4v4</span><span class="qpS">Four a side</span></button>
+       <button class="qpCard m-5" data-a="4" data-b="5" data-fs="massive"><span class="qpN">5v5</span><span class="qpS">Five a side</span></button>
+     </div>
+     <div class="qpRow">
+       <button class="qpBig qpRanked" id="qpRanked"><span class="qpBigT">PLAY RANKED</span><span class="qpBigS">Climb the ladder &middot; 3v3 / 4v4</span></button>
+       <button class="qpBig qpRoom" id="qpRoom"><span class="qpBigT">CREATE LOBBY</span><span class="qpBigS">Host &middot; invite &amp; bots</span></button>
+     </div>
+   </div>
+   <div class="csInner" id="csInner"></div>
+ </div>
  <div id="menuRight">
   <div id="homeRight">
     <div class="hcPanel">
@@ -4122,9 +4168,11 @@ function switchTab(id){
   var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
   var _hr=el('homeRight'), _ob=el('onlineBox'), _pb=el('pbanner'), _hs=el('homeStatus'),
       _ml=el('menuLeft'), _cs=el('centerStage'), _ci=el('csInner');
+  var _hc=el('homeCenter');
   if(_ml) _ml.style.display='';                 // sol panel sabit
   if(_cs) _cs.style.display='flex';              // orta alan her zaman acik
-  if(_ci) _ci.style.display= isHome ? 'none' : '';   // home'da orta bos, aksi halde secilen icerik
+  if(_ci) _ci.style.display= isHome ? 'none' : '';   // home'da csInner gizli
+  if(_hc) _hc.style.display= isHome ? 'block' : 'none'; // home'da Quick Match paneli
   if(_hr) _hr.style.display= ready ? '' : 'none'; // sag panel sabit: kulup paneli (giris+kullanici adi varsa)
   if(_ob) _ob.style.display= ready ? 'none' : ''; // giris/claim yoksa sign-in kutusu
   if(_pb) _pb.style.display='none';
@@ -4998,6 +5046,15 @@ function focusArchCat(cat){
   var hr=el('heroRanked'); if(hr) hr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
   var hc=el('heroCreate'); if(hc) hc.onclick=function(){ setNavActive('team'); switchTab('team'); };
   var hl=el('heroLobby'); if(hl) hl.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
+  // HOME Quick Match: mod kartlari dogrudan bot lobisi acar
+  Array.prototype.forEach.call(document.querySelectorAll('.qpCard'),function(q){
+    q.onclick=function(){
+      if(typeof createMode==='function')
+        createMode(parseInt(this.getAttribute('data-a'),10), parseInt(this.getAttribute('data-b'),10), this.getAttribute('data-fs'));
+    };
+  });
+  var qr=el('qpRanked'); if(qr) qr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
+  var qm=el('qpRoom'); if(qm) qm.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
   // saha uzerinden mevki secimi -> arketip listesi o hatta odaklanir
   Array.prototype.forEach.call(document.querySelectorAll('.hmZone'),function(z){
     z.onclick=function(){ focusArchCat(this.getAttribute('data-cat')); };
