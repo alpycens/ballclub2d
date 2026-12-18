@@ -293,13 +293,19 @@
   .modeCard:hover { filter:brightness(1.09); transform:translateY(-2px); border-color:#D8BE73; }
   .modeCard .mcName { font-style:italic; font-weight:900; font-size:20px; letter-spacing:.5px; text-shadow:0 1px 3px rgba(0,0,0,0.45); line-height:1; }
   .modeCard .mcSub { font-size:9px; color:rgba(255,255,255,0.88); margin-top:4px; letter-spacing:.3px; text-align:center; }
-  #menu .m-solo { background:linear-gradient(180deg,#A64BE0,#7A2EC0) !important; }
-  #menu .m-1 { background:linear-gradient(180deg,#4F7BF0,#2E52C0) !important; }
-  #menu .m-2 { background:linear-gradient(180deg,#2FB7A8,#1C8C86) !important; }
-  #menu .m-3 { background:linear-gradient(180deg,#54B24C,#2E8A3E) !important; }
-  #menu .m-4 { background:linear-gradient(180deg,#F2B637,#D8932A) !important; }
-  #menu .m-5 { background:linear-gradient(180deg,#E8740F,#C0560A) !important; }
-  #menu .modeCard { color:#fff !important; }
+  /* kadife-cam mod kartlari: ortak taban + alttan renk isiltisi (premium, butunluklu) */
+  #menu .m-solo { background:radial-gradient(130% 92% at 50% 120%, rgba(176,92,232,0.60), transparent 66%), linear-gradient(162deg,#2b3360,#191e3a) !important; }
+  #menu .m-1    { background:radial-gradient(130% 92% at 50% 120%, rgba(86,131,245,0.58),  transparent 66%), linear-gradient(162deg,#2b3360,#191e3a) !important; }
+  #menu .m-2    { background:radial-gradient(130% 92% at 50% 120%, rgba(45,194,178,0.56),  transparent 66%), linear-gradient(162deg,#2b3360,#191e3a) !important; }
+  #menu .m-3    { background:radial-gradient(130% 92% at 50% 120%, rgba(90,200,96,0.56),   transparent 66%), linear-gradient(162deg,#2b3360,#191e3a) !important; }
+  #menu .m-4    { background:radial-gradient(130% 92% at 50% 120%, rgba(244,192,60,0.56),  transparent 66%), linear-gradient(162deg,#2b3360,#191e3a) !important; }
+  #menu .m-5    { background:radial-gradient(130% 92% at 50% 120%, rgba(236,120,40,0.58),  transparent 66%), linear-gradient(162deg,#2b3360,#191e3a) !important; }
+  #menu .modeCard, #menu .qpCard { color:#fff !important;
+    border:1px solid rgba(255,255,255,0.12) !important;
+    box-shadow:0 10px 22px rgba(0,0,10,0.42), inset 0 1px 0 rgba(255,255,255,0.18) !important; }
+  #menu .modeCard:hover, #menu .qpCard:hover { border-color:rgba(216,190,115,0.55) !important; }
+  .qpCard::before { content:''; position:absolute; inset:0; border-radius:inherit;
+    background:linear-gradient(180deg,rgba(255,255,255,0.14),transparent 50%); pointer-events:none; }
 
   #careerBox { margin-top:14px; padding:10px 12px 12px; background:#1F272C; border:1px solid #3C4A52; border-radius:6px; }
   #careerBox .settitle { font-size:11px; letter-spacing:2px; color:#CDE6B4; display:block; margin-bottom:8px; }
@@ -913,7 +919,8 @@
   .pos.fwd { background:#e0633a; }
   .pos.gk  { background:#8a93a3; cursor:default; }
   .pos.gk:hover { transform:translate(-50%,-50%); filter:none; }
-  .hmPitchLbl.hmTop { top:8px; bottom:auto; }
+  .hmPitchLbl.hmTop { top:7px; bottom:auto; left:50%; transform:translateX(-50%); z-index:4;
+    font-size:9.5px; padding:3px 10px; background:rgba(8,14,28,0.82); }
   /* arketip sutununa odak vurgusu */
   .archCol.focus { outline:2px solid #D8BE73; outline-offset:4px; border-radius:10px; }
   .archCol.focus .archCat { color:#F0E4C4; }
@@ -954,8 +961,11 @@
     padding:14px 16px; border-radius:13px; cursor:pointer; color:#fff; text-align:left; border:none;
     box-shadow:0 6px 16px rgba(0,0,0,0.32); transition:transform .08s, filter .12s; }
   .qpBig:hover { transform:translateY(-2px); filter:brightness(1.07); }
-  .qpRanked { background:linear-gradient(135deg,#7C3AED,#5B21B6); }
-  .qpRoom { background:linear-gradient(135deg,#2E8A3E,#1E5A28); }
+  .qpRanked { background:radial-gradient(130% 150% at 0% 50%, rgba(150,88,245,0.60), transparent 62%), linear-gradient(160deg,#2b3360,#191e3a);
+    border:1px solid rgba(150,110,245,0.35); }
+  .qpRoom { background:radial-gradient(130% 150% at 0% 50%, rgba(74,205,122,0.52), transparent 62%), linear-gradient(160deg,#2b3360,#191e3a);
+    border:1px solid rgba(74,205,122,0.32); }
+  .qpBig:hover { border-color:rgba(216,190,115,0.55); }
   .qpBigT { font-size:15px; font-weight:900; font-style:italic; letter-spacing:.3px; }
   .qpBigS { font-size:10.5px; color:rgba(255,255,255,0.85); }
   @media (max-width:860px){ #homeCenter { max-width:100%; } }
@@ -1044,7 +1054,7 @@
       <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
       <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
       <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
-    </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> PICK YOUR POSITION &middot; 4-2-3-1</div></div>
+    </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> 4-2-3-1</div></div>
     <div class="divHdr">COMPETITIVE DIVISIONS</div>
     <div class="divRow" id="divRow"></div>
     <div class="divCard" id="divCard"></div>
