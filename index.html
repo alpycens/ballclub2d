@@ -4036,7 +4036,8 @@ function savePlayer(){ try{ localStorage.setItem('bc2d_player', JSON.stringify({
 function saveStats(){ savePlayer(); }
 
 function archMin(k){ return STAT_FLOOR; }                 // her stat 65'ten baslar
-function archMax(k){ return Math.max(STAT_FLOOR, Math.min(STAT_MAX, lvlCap())); }  // tavan seviyeye bagli (75 -> 100)
+// tavan = min(seviye tavani 75->100, arketibin o stat icin ust siniri) => mevki/arketip kimligi
+function archMax(k){ var a=archetypeById(myArch); var am=(a.max&&a.max[k])||STAT_MAX; return Math.max(STAT_FLOOR, Math.min(lvlCap(), am)); }
 function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(archMax(k), (st&&st[k])||archMin(k))); }); return o; }
 function poolTotal(){ return poolForLevel(myLevel); }
 function poolUsed(){ var n=0; STAT_KEYS.forEach(function(k){ n += Math.max(0, (myStats[k]||archMin(k)) - archMin(k)); }); return n; }
@@ -4176,7 +4177,7 @@ function openArchDetail(id){
   var sw=ARCH_SW[id]||{strong:[],weak:[]};
   var sel=(id===myArch), locked=statsLocked();
   var bars = STAT_KEYS.map(function(k){
-    var mn=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR), mx=(a.max&&a.max[k])||100;
+    var mn=STAT_FLOOR, mx=(a.max&&a.max[k])||100;   // 65'ten -> arketibin o stat tavanina
     var left=Math.max(0,(mn-50)/50*100), width=Math.max(4,(mx-mn)/50*100);
     return '<div class="adStat"><span class="adK">'+STAT_SHORT[k]+'</span>'
       +'<span class="adBar"><span class="adFill" style="margin-left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></span></span>'
