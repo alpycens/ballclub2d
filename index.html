@@ -1541,7 +1541,7 @@ var ACC = 0.30, PDAMP = 0.925, BASE_MAX = 2.55, SPRINT_MAX = 4.25;
 // herkese uygulanan global carpanlar (host ayarlar, herkese yayilir)
 var G_SPRINT = 1, G_CURVE = 1, G_SHOT = 1, G_PASS = 1;
 // karakter statlari: 5 stat, her biri 1-7, toplam 20 puan (standart 3)
-var DEF_STATS = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5 };
+var DEF_STATS = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5, recovery:5 };
 var POS_KEYS = ['gk','def','mid','fwd'];
 var POS_TR = { gk:'Goalkeeper', def:'Defender', mid:'Midfielder', fwd:'Forward' };
 
@@ -1553,15 +1553,15 @@ function defaultBotStats(){
     t[d] = {};
     for(var i=0;i<POS_KEYS.length;i++){
       var pos = POS_KEYS[i];
-      var base = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5 };
+      var base = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5, recovery:5 };
       // mevkiye gore egilim
-      if(pos==='gk'){ base.power=7; base.sprint=5; base.shot=6; base.drib=3; base.curve=3; base.energy=6; }
-      else if(pos==='def'){ base.power=7; base.drib=5; base.shot=5; base.sprint=5; base.curve=3; base.energy=6; }
-      else if(pos==='mid'){ base.drib=6; base.curve=5; base.sprint=5; base.shot=5; base.power=5; base.energy=7; }
-      else { base.shot=7; base.sprint=7; base.drib=5; base.curve=5; base.power=4; base.energy=5; }
+      if(pos==='gk'){ base.power=7; base.sprint=5; base.shot=6; base.drib=3; base.curve=3; base.energy=6; base.recovery=5; }
+      else if(pos==='def'){ base.power=7; base.drib=5; base.shot=5; base.sprint=5; base.curve=3; base.energy=6; base.recovery=6; }
+      else if(pos==='mid'){ base.drib=6; base.curve=5; base.sprint=5; base.shot=5; base.power=5; base.energy=7; base.recovery=7; }
+      else { base.shot=7; base.sprint=7; base.drib=5; base.curve=5; base.power=4; base.energy=5; base.recovery=5; }
       // seviyeye gore kademeli guclenme
       var bump = [-2, -1, 0, 1, 2][d];
-      ['shot','curve','sprint','drib','power','energy'].forEach(function(k){
+      ['shot','curve','sprint','drib','power','energy','recovery'].forEach(function(k){
         base[k] = Math.max(1, Math.min(10, base[k] + bump));
       });
       t[d][pos] = base;
@@ -1577,7 +1577,7 @@ function botStatsFor(diff, pos){
 }
 function cleanBotStat(s){
   var o = {};
-  ['shot','curve','sprint','drib','power','energy'].forEach(function(k){
+  ['shot','curve','sprint','drib','power','energy','recovery'].forEach(function(k){
     var v = (s && typeof s[k]==='number') ? Math.round(s[k]) : 5;
     o[k] = Math.max(1, Math.min(10, v));
   });
@@ -1595,29 +1595,29 @@ function cleanBotStatsTable(t){
   }
   return out;
 }
-var STAT_KEYS = ['shot','curve','sprint','drib','power','energy'];
-var STAT_LABELS = { shot:'Long ball power', curve:'Curve', sprint:'Sprint speed', drib:'Dribbling speed', power:'Strength (push/resist)', energy:'Max energy (sprint time)' };
+var STAT_KEYS = ['shot','curve','sprint','drib','power','energy','recovery'];
+var STAT_LABELS = { shot:'Long ball power', curve:'Curve', sprint:'Sprint speed', drib:'Dribbling speed', power:'Strength (push/resist)', energy:'Max energy (sprint time)', recovery:'Stamina recovery (regen)' };
 // ---- STAT OLCEGI: ekran/ag/depo 0-100 (min 65), motor ici 1-10 (0-100 / 10) ----
 var STAT_MIN = 10, STAT_MAX = 100;         // ekran olcegi genel sinir
 var STAT_FLOOR = 65;                        // arketipsiz taban
-var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65 };
+var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65, recovery:65 };
 
 // FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
 var ARCHETYPES = [
   { id:'cm',     name:'CM',          cat:'MID', desc:'Box-to-box, balanced',
-    min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96} },
+    min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78,recovery:78}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96,recovery:94} },
   { id:'stoper', name:'Stopper (CB)', cat:'DEF', desc:'Strong, hard to beat',
-    min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96} },
+    min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74,recovery:70}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96,recovery:88} },
   { id:'sagbek', name:'Wing Back (WB)',cat:'DEF', desc:'Fast, high stamina',
-    min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100} },
+    min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82,recovery:84}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100,recovery:100} },
   { id:'cdm',    name:'CDM',         cat:'MID', desc:'Shields defence, engine',
-    min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100} },
+    min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82,recovery:84}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100,recovery:100} },
   { id:'cam',    name:'CAM',         cat:'MID', desc:'Creative, final pass',
-    min:{shot:78,curve:82,sprint:74,drib:84,power:66,energy:74}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92} },
+    min:{shot:78,curve:82,sprint:74,drib:84,power:66,energy:74,recovery:70}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:88} },
   { id:'st',     name:'ST',          cat:'FWD', desc:'Finishing & pace',
-    min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88} },
+    min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70,recovery:66}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88,recovery:84} },
   { id:'kanat',  name:'Winger',cat:'FWD', desc:'Pace & dribbling',
-    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92} }
+    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74,recovery:72}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92,recovery:90} }
 ];
 var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
@@ -1644,19 +1644,20 @@ function applyStats(p, s, raw){
   var st = raw ? cleanBotStat(s) : cleanStats(s);
   p.stats = st;
   // motor 1-10 bekliyor: oyuncu statlari 0-100 ise /10 ile donustur
-  var e = raw ? st : { shot:st.shot/10, curve:st.curve/10, sprint:st.sprint/10, drib:st.drib/10, power:st.power/10, energy:st.energy/10 };
+  var e = raw ? st : { shot:st.shot/10, curve:st.curve/10, sprint:st.sprint/10, drib:st.drib/10, power:st.power/10, energy:st.energy/10, recovery:(st.recovery||65)/10 };
   p.fShot   = statF(e.shot,   0.050);
   p.fCurve  = statF(e.curve,  0.100);
   p.fSprint = statF(e.sprint, 0.038);
   p.fDrib   = statF(e.drib,   0.038);
   p.mass    = 1 + (e.power-5)*0.11;
   p.maxStam = STAM_MAX * statF(e.energy, 0.11);
+  p.fRegen  = statF(e.recovery, 0.14);   // stamina yenilenme hizi carpani
   p.stamina = p.maxStam;
   p.lock = false;
 }
 var BDAMP = 0.992, BOUNCE = 0.82;
 var SHOOT_SPD = 9.5, PASS_SPD = 6.8;
-var STAM_MAX = 100, STAM_DRAIN = 38, STAM_REGEN = 17, STAM_UNLOCK = 25;
+var STAM_MAX = 84, STAM_DRAIN = 38, STAM_REGEN = 15, STAM_UNLOCK = 25;
 var SPD_P = 1, SPD_B = 1;                           // ayarlar: oyuncu / top hizi carpani
 var BOT_DIFF = 2;   // 0 beginner, 1 intermediate, 2 advanced, 3 expert, 4 master
 var BOT_STYLE = [1,1];                              // takim basina: 0 defansif, 1 dengeli, 2 ofansif
@@ -2171,7 +2172,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
       p.stamina -= STAM_DRAIN * dt*TICK_MS/1000;
       if(p.stamina<=0){ p.stamina=0; p.lock=true; }
     } else {
-      p.stamina = Math.min(p.maxStam || STAM_MAX, p.stamina + STAM_REGEN*dt*TICK_MS/1000);
+      p.stamina = Math.min(p.maxStam || STAM_MAX, p.stamina + STAM_REGEN*(p.fRegen||1)*dt*TICK_MS/1000);
       if(p.lock && p.stamina >= (p.maxStam||STAM_MAX)*0.25) p.lock=false;
     }
     var maxv = (sprinting ? SPRINT_MAX*(p.fSprint||1)*G_SPRINT : BASE_MAX) * SPD_P;
@@ -4096,7 +4097,7 @@ function pushMyStats(){
 }
 
 /* ===== PROFIL UI: banner, radar, arketip, sekmeler ===== */
-var STAT_SHORT = { shot:'SHO', curve:'CUR', sprint:'PAC', drib:'DRI', power:'STR', energy:'STA' };
+var STAT_SHORT = { shot:'SHO', curve:'CUR', sprint:'PAC', drib:'DRI', power:'STR', energy:'STA', recovery:'REG' };
 function ovr(){ var s=0; STAT_KEYS.forEach(function(k){ s+=(myStats[k]||65); }); return Math.round(s/STAT_KEYS.length); }
 function renderLevelBanner(){
   var nm = (fbProfile&&fbProfile.username) ? fbProfile.username : ((el('nameInp')&&el('nameInp').value)||'BALLCLUB2D');
