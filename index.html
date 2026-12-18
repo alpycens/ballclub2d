@@ -791,7 +791,10 @@
   #navToast.show { opacity:1; }
   /* ===== Aşama 2-4: HOME dashboard (Higgsfield mockup birebir) ===== */
   #bgPitch { display:none !important; }
-  #bgShade { display:block !important; background:radial-gradient(1200px 820px at 50% -6%, #182742 0%, #0c1426 55%, #070c18 100%) !important; }
+  #bgShade { display:block !important; background:radial-gradient(1200px 820px at 50% -6%, rgba(24,39,66,0.58) 0%, rgba(12,20,38,0.80) 52%, rgba(7,12,24,0.92) 100%) !important; }
+  #heroBg { position:fixed; inset:0; z-index:0; pointer-events:none;
+    background:#070c18 url("https://d8j0ntlcm91z4.cloudfront.net/user_3NarqgfTLYQuxKXOxva75g0C21x/hf_20261218_205628_38275bf8-4c55-4874-ba29-809f8eb9e561.png") center/cover no-repeat; }
+  body.ingame #heroBg { display:none; }
   body { background:#070c18; }
   #menu { padding-bottom:46px !important; }
   #menuLeft, #menuRight { max-height:calc(100vh - 78px - 50px); }
@@ -1016,6 +1019,7 @@
 <body>
 
 <canvas id="bgPitch"></canvas>
+<div id="heroBg"></div>
 <div id="bgShade"></div>
 
 <div id="inviteBanner" style="display:none">
