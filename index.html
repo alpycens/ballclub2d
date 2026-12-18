@@ -382,13 +382,16 @@
               color:#86A294; font-weight:700; flex:0 0 auto; }
   #stamOuter { width:150px; height:9px; background:#0E1511; border:1px solid #28372E; border-radius:5px; overflow:hidden; }
   #stamFill { height:100%; width:100%; background:linear-gradient(90deg,#5B8C3E,#8ED17B); transition:width .08s linear; }
-  #ctrlHint { flex:1 1 auto; min-width:0; font-size:11px; color:#A6B8AE; line-height:1.7;
-              text-align:center; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  #ctrlHint b { display:inline-block; min-width:14px; padding:1px 5px; margin:0 1px 0 3px;
-                background:linear-gradient(180deg,#27362E,#19221C); border:1px solid #3A4C40;
-                border-bottom-width:2px; border-radius:4px;
-                color:#CDE6B4; font-family:inherit; font-weight:700; font-size:10.5px; }
-  #ctrlHint span { color:#7E928A; }
+  #ctrlHint { flex:1 1 auto; min-width:0; font-size:11px; color:#A6B8AE;
+              display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 7px;
+              white-space:normal; overflow:visible; }
+  .ck { display:inline-flex; align-items:center; gap:2px; padding:2px 9px 2px 4px;
+        background:rgba(255,255,255,0.05); border:1px solid rgba(120,146,138,0.3); border-radius:8px; }
+  .ck i { font-style:normal; color:#B9CBC1; font-size:11px; margin-left:4px; white-space:nowrap; }
+  #ctrlHint b { display:inline-block; min-width:16px; padding:2px 6px; margin:0 1px;
+                background:linear-gradient(180deg,#2E4038,#1A241E); border:1px solid #465C4E;
+                border-bottom-width:2px; border-radius:5px; text-align:center;
+                color:#DCF0C8; font-family:inherit; font-weight:800; font-size:11px; }
   #hintToggle { flex:0 0 auto; width:auto; padding:5px 12px; font-size:11px; font-weight:700;
                 background:#27362E; border:1px solid #3A4C40; border-radius:7px; color:#CDE6B4; }
   #hintToggle:hover { background:#324539; }
@@ -429,9 +432,9 @@
   /* tam ekranda ust/alt cubuk ve sohbet tuvalin uzerine biner */
   body.fsmode #topBar { position:absolute; top:0; left:0; width:100vw; box-sizing:border-box; z-index:5;
     background:rgba(37,46,51,0.82); border:none; border-radius:0; backdrop-filter:blur(2px); }
-  body.fsmode #botBar { position:absolute; bottom:0; left:0; width:100vw; box-sizing:border-box; z-index:5; flex-wrap:wrap; row-gap:4px;
-    background:rgba(37,46,51,0.82); border:none; border-radius:0; backdrop-filter:blur(2px); }
-  body.fsmode #chatWrap { position:absolute; left:10px; bottom:58px; z-index:4; width:320px;
+  body.fsmode #botBar { position:absolute; top:44px; bottom:auto; left:0; width:100vw; box-sizing:border-box; z-index:5; flex-wrap:wrap; row-gap:4px;
+    background:rgba(16,22,20,0.9); border:none; border-radius:0; backdrop-filter:blur(3px); }
+  body.fsmode #chatWrap { position:absolute; left:10px; bottom:12px; z-index:4; width:320px;
     background:rgba(37,46,51,0.0); border-color:rgba(60,74,82,0.0); padding:4px 6px; }
   body.fsmode #chatWrap:hover, body.fsmode #chatWrap:focus-within {
     background:rgba(18,26,22,0.82); border-color:rgba(96,116,128,0.7); padding:8px 12px; }
@@ -561,6 +564,17 @@
   #lobSide .sideItem label { display:block; font-size:10px; letter-spacing:1px; color:#9FB3BB; margin-bottom:4px; }
   #lobSide .sideItem select { width:100%; padding:5px 7px; background:#1B2125; color:#E8E8E8;
     border:1px solid #3C4A52; border-radius:4px; font-size:12px; }
+  /* tiklanabilir arketip cipleri */
+  .archChips .acGroup { font-size:9px; letter-spacing:1px; color:#8FA3AB; margin:7px 0 3px; font-weight:700; }
+  .archChips .acGroup:first-child { margin-top:0; }
+  .archChips .acRow { display:flex; flex-wrap:wrap; gap:5px; }
+  .archChip { flex:1 1 auto; padding:6px 8px; font-size:11px; font-weight:800; cursor:pointer;
+    color:#CDE0D6; background:rgba(255,255,255,0.06); border:1px solid rgba(120,146,138,0.3);
+    border-radius:8px; transition:all .12s; white-space:nowrap; }
+  .archChip:hover { background:rgba(255,255,255,0.12); border-color:#6EA; }
+  .archChip.on { color:#1a1405; background:linear-gradient(135deg,#E6CC7E,#D8BE73); border-color:#F0E4C4;
+    box-shadow:0 3px 10px rgba(216,190,115,0.35); }
+  .archChip:disabled { opacity:.45; cursor:default; }
   /* kompakt stat satirlari: cubuk gizli, sadece isim / - / deger / + */
   #lstatRows .statRow { display:flex; align-items:center; gap:5px; margin:2px 0; }
   #lstatRows .statRow .sname { flex:1 1 auto; font-size:11px; color:#B9C7CE; }
@@ -1364,8 +1378,8 @@
       <div id="lstatRows"></div>
       <button id="lstatReset">Reset to archetype min</button>
     </div>
-    <div class="cfgItem sideItem"><label>My archetype</label>
-      <select id="lobArchSel"></select>
+    <div class="cfgItem sideItem"><label>POSITION &amp; ARCHETYPE</label>
+      <div id="lobArchChips" class="archChips"></div>
     </div>
    </aside>
    <div id="lobMain">
@@ -4614,7 +4628,6 @@ function renderLobby(){
   // mevki secici benim slotuma gore
   var ms = mySlot();
   fillLobArchSel();
-  var las=el('lobArchSel'); if(las){ las.value=myArch; las.disabled = !ms || ms.team===2 || statsLocked(); }
   // baslat butonu: en az 1 kirmizi ve 1 mavi
   var st = el('lobStart');
   if(st){
@@ -4977,19 +4990,20 @@ function keyLabelShort(c){
 function updateCtrlHint(){
   var e = el('ctrlHint'); if(!e) return;
   function K(a){ return '<b>' + keyLabelShort(binds[a]) + '</b>'; }
+  function CK(keys,label){ return '<span class="ck">'+keys+'<i>'+label+'</i></span>'; }
   e.innerHTML =
-    '<span>Move</span> ' + K('u') + K('l') + K('d') + K('r') +
-    ' &nbsp;<span>Short ball</span> ' + K('pass') +
-    ' &nbsp;<span>Curve pass</span> ' + K('cpass') +
-    ' &nbsp;<span>Long ball</span> ' + K('shoot') +
-    ' &nbsp;<span>Curve long ball</span> ' + K('cshoot') +
-    ' &nbsp;<span>Sprint</span> ' + K('s') +
-    ' &nbsp;<span>Call bot</span> ' + K('through') +
-    ' &nbsp;<span>Bots press</span> ' + K('press') +
-    ' &nbsp;<span>Goalkeeper</span> ' + K('gkout') +
-    ' &nbsp;<span>Lobby</span> ' + K('lobby') +
-    ' &nbsp;<span>Pause</span> ' + K('pause') +
-    ' &nbsp;<span>Camera</span> <b>1</b><b>2</b><b>3</b><b>4</b>';
+    CK(K('u')+K('l')+K('d')+K('r'),'Move') +
+    CK(K('pass'),'Short ball') +
+    CK(K('cpass'),'Curve pass') +
+    CK(K('shoot'),'Long ball') +
+    CK(K('cshoot'),'Curve long') +
+    CK(K('s'),'Sprint') +
+    CK(K('through'),'Call bot') +
+    CK(K('press'),'Bots press') +
+    CK(K('gkout'),'Goalkeeper') +
+    CK(K('lobby'),'Lobby') +
+    CK(K('pause'),'Pause') +
+    CK('<b>1</b><b>2</b><b>3</b><b>4</b>','Camera');
 }
 
 function renderKeyRows(){
@@ -5243,19 +5257,27 @@ el('addRedBtn').onclick = function(){ addBot(0); };
 el('addBlueBtn').onclick = function(){ addBot(1); };
 function archCatToPos(cat){ return cat==='GK'?'gk':cat==='DEF'?'def':cat==='FWD'?'fwd':'mid'; }
 function fillLobArchSel(){
-  var sel=el('lobArchSel'); if(!sel) return;
-  if(sel.options.length!==ARCHETYPES.length){
-    sel.innerHTML='';
-    ARCHETYPES.forEach(function(a){ var o=document.createElement('option'); o.value=a.id; o.textContent=a.name; sel.appendChild(o); });
-  }
-  sel.value=myArch;
+  var box=el('lobArchChips'); if(!box) return;
+  var ms=mySlot(); var locked = statsLocked() || !ms || ms.team===2;
+  var html='';
+  ARCH_CATS.forEach(function(c){
+    html += '<div class="acGroup">'+c[1]+'</div><div class="acRow">';
+    ARCHETYPES.filter(function(a){return a.cat===c[0];}).forEach(function(a){
+      html += '<button class="archChip'+(a.id===myArch?' on':'')+'" data-id="'+a.id+'"'+(locked?' disabled':'')+' title="'+esc(a.desc||'')+'">'+esc(a.name)+'</button>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML = html;
+  Array.prototype.forEach.call(box.querySelectorAll('.archChip'), function(ch){
+    ch.onclick = function(){
+      if(statsLocked()) return;
+      var id=this.getAttribute('data-id');
+      selectArchetype(id);
+      setMyPos(archCatToPos(archetypeById(id).cat||'MID'));
+      fillLobArchSel();
+    };
+  });
 }
-el('lobArchSel').onchange = function(){
-  if(statsLocked()) return;
-  selectArchetype(this.value);
-  setMyPos(archCatToPos(archetypeById(this.value).cat||'MID'));
-  fillLobArchSel();
-};
 el('lfieldSel').onchange = function(){ setCfg('field', this.value); };
 el('lvenueSel').onchange = function(){ if(role!=='host') return; PITCH=this.value; setCfg('pitch', this.value); };
 el('ldiffSel').onchange = function(){
