@@ -988,6 +988,29 @@
   .qpBigT { font-size:15px; font-weight:900; font-style:italic; letter-spacing:.3px; }
   .qpBigS { font-size:10.5px; color:rgba(255,255,255,0.85); }
   @media (max-width:860px){ #homeCenter { max-width:100%; } }
+  /* ===== HUB: PLAY + MY PLAYER sekmeleri ===== */
+  .hubTabs { display:flex; gap:6px; margin-bottom:16px; background:rgba(0,0,20,0.28); padding:5px; border-radius:12px; }
+  .hubTab { flex:1 1 0; padding:10px 0; border:none; border-radius:9px; cursor:pointer; background:transparent;
+    color:#A9BBC5; font-weight:900; font-style:italic; letter-spacing:.5px; font-size:14px; transition:all .12s; }
+  .hubTab:hover { color:#fff; }
+  .hubTab.on { background:linear-gradient(135deg,#E6CC7E,#D8BE73); color:#1a1405; box-shadow:0 4px 12px rgba(216,190,115,0.3); }
+  .hpHead { display:flex; align-items:flex-end; justify-content:space-between; padding-bottom:10px; margin-bottom:12px; border-bottom:1px solid rgba(255,255,255,0.12); }
+  .hpHead .hcHeadline { font-size:26px; margin:4px 0 0; }
+  .hpPos { font-size:12px; font-weight:800; letter-spacing:1px; color:#D8BE73; text-transform:uppercase; }
+  #hubPlayer .archChips { margin-bottom:14px; }
+  #hubPlayer .archChip { padding:8px 10px; font-size:12px; }
+  .hpStatsTop { display:flex; align-items:center; justify-content:space-between; margin:4px 0 8px; }
+  .hpStatsTop .sideTitle { font-size:11px; letter-spacing:1px; color:#D8BE73; font-weight:800; font-style:italic; }
+  #hstatLeft { font-size:11px; font-weight:800; color:#E5B356; }
+  .hstatRows .statRow { display:flex; align-items:center; gap:9px; margin:7px 0; }
+  .hstatRows .statRow .sname { flex:0 0 150px; font-size:12px; color:#C7D5DC; }
+  .hstatRows .statRow .sbar2 { height:10px; }
+  .hstatRows .statRow button { flex:0 0 auto; width:26px; height:26px; padding:0; font-size:15px; line-height:1;
+    border-radius:7px; background:rgba(255,255,255,0.08); border:1px solid rgba(120,146,138,0.35); color:#fff; cursor:pointer; }
+  .hstatRows .statRow button:hover:not(:disabled){ background:rgba(216,190,115,0.25); border-color:#D8BE73; }
+  .hstatRows .statRow button:disabled{ opacity:.35; cursor:default; }
+  .hstatRows .statRow .sval { flex:0 0 26px; text-align:center; font-size:14px; font-weight:800; color:#E5B356; }
+  .hpReset { margin-top:12px; width:100%; padding:9px 0; font-size:12px; }
 </style>
 </head>
 <body>
@@ -1244,22 +1267,39 @@
  </div>
  <div id="centerStage">
    <div id="homeCenter">
-     <div class="hcHero">
-       <div class="hcKicker">QUICK MATCH</div>
-       <div class="hcHeadline">Pick a mode. Jump straight in.</div>
-       <div class="hcSub2">Play instantly against bots, or climb the ranked ladder.</div>
+     <div class="hubTabs">
+       <button class="hubTab on" data-hub="play">PLAY</button>
+       <button class="hubTab" data-hub="player">MY PLAYER</button>
      </div>
-     <div class="qpGrid">
-       <button class="qpCard m-solo" data-a="1" data-b="2" data-fs="small"><span class="qpN">Solo</span><span class="qpS">Quick vs bots</span></button>
-       <button class="qpCard m-1" data-a="0" data-b="1" data-fs="small"><span class="qpN">1v1</span><span class="qpS">Duel</span></button>
-       <button class="qpCard m-2" data-a="1" data-b="2" data-fs="big"><span class="qpN">2v2</span><span class="qpS">Two a side</span></button>
-       <button class="qpCard m-3" data-a="2" data-b="3" data-fs="big"><span class="qpN">3v3</span><span class="qpS">Three a side</span></button>
-       <button class="qpCard m-4" data-a="3" data-b="4" data-fs="huge"><span class="qpN">4v4</span><span class="qpS">Four a side</span></button>
-       <button class="qpCard m-5" data-a="4" data-b="5" data-fs="massive"><span class="qpN">5v5</span><span class="qpS">Five a side</span></button>
+     <div id="hubPlay" class="hubPane">
+       <div class="hcHero">
+         <div class="hcKicker">QUICK MATCH</div>
+         <div class="hcHeadline">Pick a mode. Jump straight in.</div>
+         <div class="hcSub2">Play instantly against bots, or climb the ranked ladder.</div>
+       </div>
+       <div class="qpGrid">
+         <button class="qpCard m-solo" data-a="1" data-b="2" data-fs="small"><span class="qpN">Solo</span><span class="qpS">Quick vs bots</span></button>
+         <button class="qpCard m-1" data-a="0" data-b="1" data-fs="small"><span class="qpN">1v1</span><span class="qpS">Duel</span></button>
+         <button class="qpCard m-2" data-a="1" data-b="2" data-fs="big"><span class="qpN">2v2</span><span class="qpS">Two a side</span></button>
+         <button class="qpCard m-3" data-a="2" data-b="3" data-fs="big"><span class="qpN">3v3</span><span class="qpS">Three a side</span></button>
+         <button class="qpCard m-4" data-a="3" data-b="4" data-fs="huge"><span class="qpN">4v4</span><span class="qpS">Four a side</span></button>
+         <button class="qpCard m-5" data-a="4" data-b="5" data-fs="massive"><span class="qpN">5v5</span><span class="qpS">Five a side</span></button>
+       </div>
+       <div class="qpRow">
+         <button class="qpBig qpRanked" id="qpRanked"><span class="qpBigT">PLAY RANKED</span><span class="qpBigS">Climb the ladder &middot; 3v3 / 4v4</span></button>
+         <button class="qpBig qpRoom" id="qpRoom"><span class="qpBigT">CREATE LOBBY</span><span class="qpBigS">Host &middot; invite &amp; bots</span></button>
+       </div>
      </div>
-     <div class="qpRow">
-       <button class="qpBig qpRanked" id="qpRanked"><span class="qpBigT">PLAY RANKED</span><span class="qpBigS">Climb the ladder &middot; 3v3 / 4v4</span></button>
-       <button class="qpBig qpRoom" id="qpRoom"><span class="qpBigT">CREATE LOBBY</span><span class="qpBigS">Host &middot; invite &amp; bots</span></button>
+     <div id="hubPlayer" class="hubPane" style="display:none">
+       <div class="hpHead">
+         <div><div class="hcKicker">MY PLAYER</div><div class="hcHeadline" id="hpArchName">CM</div></div>
+         <div class="hpPos" id="hpPos">Midfielder</div>
+       </div>
+       <div class="hcSub2" style="margin-bottom:10px">Pick a position on the pitch (left) or tap an archetype, then spend your points.</div>
+       <div id="hpChips" class="archChips"></div>
+       <div class="hpStatsTop"><span class="sideTitle">ATTRIBUTES</span><span id="hstatLeft"></span></div>
+       <div id="hstatRows" class="hstatRows"></div>
+       <button id="hstatReset" class="miniBtn hpReset">Reset points to start</button>
      </div>
    </div>
    <div class="csInner" id="csInner"></div>
@@ -4074,7 +4114,34 @@ function addXp(n){
   renderProfile();
 }
 
-function renderStatRows(){ buildStatRows('statRows', 'statLeft'); buildStatRows('lstatRows', 'lstatLeft'); }
+function renderStatRows(){ buildStatRows('statRows', 'statLeft'); buildStatRows('lstatRows', 'lstatLeft'); buildStatRows('hstatRows', 'hstatLeft'); }
+// HOME hub: arketip cipleri + mevki basligi
+function fillHubChips(){
+  var box=el('hpChips'); if(!box) return;
+  var locked=statsLocked();
+  var html='';
+  ARCH_CATS.forEach(function(c){
+    html += '<div class="acGroup">'+c[1]+'</div><div class="acRow">';
+    ARCHETYPES.filter(function(a){return a.cat===c[0];}).forEach(function(a){
+      html += '<button class="archChip'+(a.id===myArch?' on':'')+'" data-id="'+a.id+'"'+(locked?' disabled':'')+' title="'+esc(a.desc||'')+'">'+esc(a.name)+'</button>';
+    });
+    html += '</div>';
+  });
+  box.innerHTML=html;
+  Array.prototype.forEach.call(box.querySelectorAll('.archChip'),function(ch){
+    ch.onclick=function(){ if(statsLocked()) return; selectArchetype(this.getAttribute('data-id')); fillHubChips(); };
+  });
+  var a=archetypeById(myArch);
+  var an=el('hpArchName'); if(an) an.textContent=a.name;
+  var ps=el('hpPos'); if(ps) ps.textContent=(CAT_NAMES&&CAT_NAMES[a.cat])||a.cat;
+}
+function showHubTab(which){
+  var pl=el('hubPlay'), pr=el('hubPlayer');
+  if(pl) pl.style.display = which==='player'?'none':'';
+  if(pr) pr.style.display = which==='player'?'':'none';
+  Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(t){ t.classList.toggle('on', t.getAttribute('data-hub')===which); });
+  if(which==='player'){ fillHubChips(); renderStatRows(); }
+}
 function renderProfile(){
   renderStatRows();
   if(typeof drawStatRadar==='function') drawStatRadar();
@@ -5108,12 +5175,14 @@ function setNavActive(tab){
   var links=document.querySelectorAll('.hnLink');
   Array.prototype.forEach.call(links,function(l){ l.classList.toggle('active', l.getAttribute('data-nav')===tab); });
 }
-// sahadan secilen mevki -> arketip sekmesi acilir, o hat vurgulanir
+// sahadan secilen mevki -> HOME hub "MY PLAYER" sekmesi acilir, o hattin arketibi secilir
 function focusArchCat(cat){
-  window.archFocusCat=cat;
-  setNavActive('arch'); switchTab('arch');
-  var c=document.querySelector('.archCol[data-cat="'+cat+'"]');
-  if(c && c.scrollIntoView){ try{ c.scrollIntoView({block:'nearest',inline:'center'}); }catch(e){} }
+  setNavActive('home'); switchTab('home');
+  if(archetypeById(myArch).cat !== cat){
+    var first = ARCHETYPES.filter(function(a){return a.cat===cat;})[0];
+    if(first && !statsLocked()){ selectArchetype(first.id); }
+  }
+  showHubTab('player');
 }
 (function(){
   var links=document.querySelectorAll('.hnLink');
@@ -5139,6 +5208,11 @@ function focusArchCat(cat){
   });
   var qr=el('qpRanked'); if(qr) qr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
   var qm=el('qpRoom'); if(qm) qm.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
+  // HUB sekmeleri (PLAY / MY PLAYER)
+  Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(t){
+    t.onclick=function(){ showHubTab(this.getAttribute('data-hub')); };
+  });
+  var hsr=el('hstatReset'); if(hsr) hsr.onclick=function(){ if(statsLocked()) return; selectArchetype(myArch); fillHubChips(); renderStatRows(); };
   // saha uzerinden mevki secimi -> arketip listesi o hatta odaklanir
   Array.prototype.forEach.call(document.querySelectorAll('.hmForm .pos'),function(z){
     z.onclick=function(){ var c=this.getAttribute('data-cat'); if(c) focusArchCat(c); };
