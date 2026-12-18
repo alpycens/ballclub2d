@@ -744,6 +744,11 @@
   .hnLink.active { color:#fff; }
   .hnLink.active::after { content:''; position:absolute; left:12px; right:12px; bottom:13px; height:3px; background:#4ADE80; border-radius:2px; }
   .hnRight { display:flex; align-items:center; gap:10px; flex:0 0 auto; }
+  .hnLobbyBtn { padding:9px 16px; border-radius:10px; font-weight:900; font-style:italic; font-size:13px; letter-spacing:.5px;
+    color:#0c1a10; cursor:pointer; border:none; background:linear-gradient(135deg,#6EE7A0,#38B36B);
+    box-shadow:0 6px 16px rgba(56,179,107,0.35); animation:lobPulse 1.8s ease-in-out infinite; }
+  .hnLobbyBtn:hover { filter:brightness(1.08); }
+  @keyframes lobPulse { 0%,100%{ box-shadow:0 6px 16px rgba(56,179,107,0.35);} 50%{ box-shadow:0 6px 22px rgba(110,231,160,0.6);} }
   .hnProfile { display:flex; align-items:center; gap:10px; background:rgba(255,255,255,0.06); border:1px solid rgba(120,150,200,0.3); border-radius:12px; padding:5px 12px; cursor:pointer; color:#fff; }
   .hnProfile:hover { background:rgba(255,255,255,0.12); }
   .hnAv { width:30px; height:30px; border-radius:8px; flex:0 0 auto; border:1px solid rgba(255,255,255,0.2); }
@@ -995,6 +1000,7 @@
      <button class="hnLink" data-nav="soon">STORE</button>
    </nav>
    <div class="hnRight">
+     <button class="hnLobbyBtn" id="lobReturnBtn" style="display:none">&#8617; LOBBY</button>
      <button class="hnProfile" id="hnProfile">
        <span class="hnAv" style="background:var(--crest) center/cover no-repeat"></span>
        <span class="hnPInfo"><span class="hnPName" id="hnPName">Player</span><span class="hnPLvl" id="hnPLvl">Lv 1</span></span>
@@ -1551,7 +1557,7 @@ var ACC = 0.30, PDAMP = 0.925, BASE_MAX = 2.55, SPRINT_MAX = 4.25;
 // herkese uygulanan global carpanlar (host ayarlar, herkese yayilir)
 var G_SPRINT = 1, G_CURVE = 1, G_SHOT = 1, G_PASS = 1;
 // karakter statlari: 5 stat, her biri 1-7, toplam 20 puan (standart 3)
-var DEF_STATS = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5, recovery:5 };
+var DEF_STATS = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5, recovery:5, control:5 };
 var POS_KEYS = ['gk','def','mid','fwd'];
 var POS_TR = { gk:'Goalkeeper', def:'Defender', mid:'Midfielder', fwd:'Forward' };
 
@@ -1563,15 +1569,15 @@ function defaultBotStats(){
     t[d] = {};
     for(var i=0;i<POS_KEYS.length;i++){
       var pos = POS_KEYS[i];
-      var base = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5, recovery:5 };
+      var base = { shot:5, curve:5, sprint:5, drib:5, power:5, energy:5, recovery:5, control:5 };
       // mevkiye gore egilim
-      if(pos==='gk'){ base.power=7; base.sprint=5; base.shot=6; base.drib=3; base.curve=3; base.energy=6; base.recovery=5; }
-      else if(pos==='def'){ base.power=7; base.drib=5; base.shot=5; base.sprint=5; base.curve=3; base.energy=6; base.recovery=6; }
-      else if(pos==='mid'){ base.drib=6; base.curve=5; base.sprint=5; base.shot=5; base.power=5; base.energy=7; base.recovery=7; }
-      else { base.shot=7; base.sprint=7; base.drib=5; base.curve=5; base.power=4; base.energy=5; base.recovery=5; }
+      if(pos==='gk'){ base.power=7; base.sprint=5; base.shot=6; base.drib=3; base.curve=3; base.energy=6; base.recovery=5; base.control=5; }
+      else if(pos==='def'){ base.power=7; base.drib=5; base.shot=5; base.sprint=5; base.curve=3; base.energy=6; base.recovery=6; base.control=5; }
+      else if(pos==='mid'){ base.drib=6; base.curve=5; base.sprint=5; base.shot=5; base.power=5; base.energy=7; base.recovery=7; base.control=7; }
+      else { base.shot=7; base.sprint=7; base.drib=5; base.curve=5; base.power=4; base.energy=5; base.recovery=5; base.control=6; }
       // seviyeye gore kademeli guclenme
       var bump = [-2, -1, 0, 1, 2][d];
-      ['shot','curve','sprint','drib','power','energy','recovery'].forEach(function(k){
+      ['shot','curve','sprint','drib','power','energy','recovery','control'].forEach(function(k){
         base[k] = Math.max(1, Math.min(10, base[k] + bump));
       });
       t[d][pos] = base;
@@ -1587,7 +1593,7 @@ function botStatsFor(diff, pos){
 }
 function cleanBotStat(s){
   var o = {};
-  ['shot','curve','sprint','drib','power','energy','recovery'].forEach(function(k){
+  ['shot','curve','sprint','drib','power','energy','recovery','control'].forEach(function(k){
     var v = (s && typeof s[k]==='number') ? Math.round(s[k]) : 5;
     o[k] = Math.max(1, Math.min(10, v));
   });
@@ -1605,29 +1611,29 @@ function cleanBotStatsTable(t){
   }
   return out;
 }
-var STAT_KEYS = ['shot','curve','sprint','drib','power','energy','recovery'];
-var STAT_LABELS = { shot:'Long ball power', curve:'Curve', sprint:'Sprint speed', drib:'Dribbling speed', power:'Strength (push/resist)', energy:'Max energy (sprint time)', recovery:'Stamina recovery (regen)' };
+var STAT_KEYS = ['shot','curve','sprint','drib','power','energy','recovery','control'];
+var STAT_LABELS = { shot:'Long ball power', curve:'Curve', sprint:'Sprint speed', drib:'Dribbling speed', power:'Strength (push/resist)', energy:'Max energy (sprint time)', recovery:'Stamina recovery (regen)', control:'First touch (ball control)' };
 // ---- STAT OLCEGI: ekran/ag/depo 0-100 (min 65), motor ici 1-10 (0-100 / 10) ----
 var STAT_MIN = 10, STAT_MAX = 100;         // ekran olcegi genel sinir
 var STAT_FLOOR = 65;                        // arketipsiz taban
-var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65, recovery:65 };
+var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65, recovery:65, control:65 };
 
 // FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
 var ARCHETYPES = [
   { id:'cm',     name:'CM',          cat:'MID', desc:'Box-to-box, balanced',
-    min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78,recovery:78}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96,recovery:94} },
+    min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78,recovery:78,control:76}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96,recovery:94,control:94} },
   { id:'stoper', name:'Stopper (CB)', cat:'DEF', desc:'Strong, hard to beat',
-    min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74,recovery:70}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96,recovery:88} },
+    min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74,recovery:70,control:62}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96,recovery:88,control:80} },
   { id:'sagbek', name:'Wing Back (WB)',cat:'DEF', desc:'Fast, high stamina',
-    min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82,recovery:84}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100,recovery:100} },
+    min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82,recovery:84,control:68}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100,recovery:100,control:86} },
   { id:'cdm',    name:'CDM',         cat:'MID', desc:'Shields defence, engine',
-    min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82,recovery:84}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100,recovery:100} },
+    min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82,recovery:84,control:70}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100,recovery:100,control:88} },
   { id:'cam',    name:'CAM',         cat:'MID', desc:'Creative, final pass',
-    min:{shot:78,curve:82,sprint:74,drib:84,power:66,energy:74,recovery:70}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:88} },
+    min:{shot:78,curve:82,sprint:74,drib:84,power:66,energy:74,recovery:70,control:84}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:88,control:100} },
   { id:'st',     name:'ST',          cat:'FWD', desc:'Finishing & pace',
-    min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70,recovery:66}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88,recovery:84} },
+    min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70,recovery:66,control:76}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88,recovery:84,control:94} },
   { id:'kanat',  name:'Winger',cat:'FWD', desc:'Pace & dribbling',
-    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74,recovery:72}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92,recovery:90} }
+    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74,recovery:72,control:78}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92,recovery:90,control:96} }
 ];
 var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
@@ -1654,7 +1660,7 @@ function applyStats(p, s, raw){
   var st = raw ? cleanBotStat(s) : cleanStats(s);
   p.stats = st;
   // motor 1-10 bekliyor: oyuncu statlari 0-100 ise /10 ile donustur
-  var e = raw ? st : { shot:st.shot/10, curve:st.curve/10, sprint:st.sprint/10, drib:st.drib/10, power:st.power/10, energy:st.energy/10, recovery:(st.recovery||65)/10 };
+  var e = raw ? st : { shot:st.shot/10, curve:st.curve/10, sprint:st.sprint/10, drib:st.drib/10, power:st.power/10, energy:st.energy/10, recovery:(st.recovery||65)/10, control:(st.control||65)/10 };
   p.fShot   = statF(e.shot,   0.050);
   p.fCurve  = statF(e.curve,  0.100);
   p.fSprint = statF(e.sprint, 0.038);
@@ -1662,6 +1668,7 @@ function applyStats(p, s, raw){
   p.mass    = 1 + (e.power-5)*0.11;
   p.maxStam = STAM_MAX * statF(e.energy, 0.11);
   p.fRegen  = statF(e.recovery, 0.14);   // stamina yenilenme hizi carpani
+  p.fTouch  = Math.max(0.5, Math.min(1.4, 1 - (e.control-5)*0.085)); // first touch: dusuk=topu yatistirir (az seker)
   p.stamina = p.maxStam;
   p.lock = false;
 }
@@ -2038,10 +2045,12 @@ function resolveBallPlayers(nearWall){
       // GERCEK FIZIK: kutle oranli elastik carpisma impulsu.
       var rel = (ball.vx-q.vx)*nx + (ball.vy-q.vy)*ny;   // <0: yaklasiyorlar
       if(rel < 0){
-        var e = 0.50;                                     // esneklik (first touch)
+        var e = 0.50 * (q.fTouch!=null ? q.fTouch : 1);   // first touch: iyi kontrol = az seker
         var j = -(1+e)*rel / (1/mp + 1/mb);               // carpisma impulsu
         ball.vx += (j/mb)*nx;  ball.vy += (j/mb)*ny;       // top: hafifse cok, agirsa az hizlanir
         q.vx   -= (j/mp)*nx*0.08;  q.vy -= (j/mp)*ny*0.08; // oyuncuya kucuk geri tepki (his)
+        // FIRST TOUCH: gelen topu ayagina yatistir (sektirmeden kontrol)
+        if(q.fTouch!=null && q.fTouch<1){ var tf=0.55+0.45*q.fTouch; ball.vx*=tf; ball.vy*=tf; }
       }
       // guvenlik siniri (surtunme gerisini halleder)
       var bsp2 = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
@@ -4107,7 +4116,7 @@ function pushMyStats(){
 }
 
 /* ===== PROFIL UI: banner, radar, arketip, sekmeler ===== */
-var STAT_SHORT = { shot:'SHO', curve:'CUR', sprint:'PAC', drib:'DRI', power:'STR', energy:'STA', recovery:'REG' };
+var STAT_SHORT = { shot:'SHO', curve:'CUR', sprint:'PAC', drib:'DRI', power:'STR', energy:'STA', recovery:'REG', control:'FTC' };
 function ovr(){ var s=0; STAT_KEYS.forEach(function(k){ s+=(myStats[k]||65); }); return Math.round(s/STAT_KEYS.length); }
 function renderLevelBanner(){
   var nm = (fbProfile&&fbProfile.username) ? fbProfile.username : ((el('nameInp')&&el('nameInp').value)||'BALLCLUB2D');
@@ -4212,6 +4221,8 @@ function drawStatRadar(){
 function switchTab(id){
   if(typeof closeArchDetail==='function') closeArchDetail();
   if(document.body.classList.contains('lobbyMode')){ document.body.classList.remove('lobbyMode'); var _lb=el('lobby'); if(_lb) _lb.style.display='none'; }
+  // lobi acikken menuye gecince lobi KAPANMAZ (oda yasiyor), "Lobiye don" butonu gorunur
+  var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display = window.roomActive ? '' : 'none';
   var tabs=document.querySelectorAll('.mtab');
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
   // SOL hero (tab-home) HER ZAMAN gorunur; ORTA sekmeler secime gore acilir
@@ -4422,7 +4433,8 @@ function setTeamColor(team, col){
 
 /* ================= LOBİ ================= */
 function showMenu(){ document.body.classList.remove('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
-function showLobby(){ document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
+function showLobby(){ window.roomActive=true; var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
+  document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
   var ho = document.querySelectorAll('.hostOnly');
   for(var i=0;i<ho.length;i++) ho[i].classList.toggle('hidden', role!=='host');
   el('lobCode').innerHTML = roomCode ? ('Room code: <b id="lobCodeVal">'+roomCode+'</b> <button class="miniBtn" id="lobCopyBtn" style="padding:3px 10px">Copy</button>') : 'Local game';
@@ -5099,6 +5111,7 @@ function focusArchCat(cat){
   var hr=el('heroRanked'); if(hr) hr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
   var hc=el('heroCreate'); if(hc) hc.onclick=function(){ setNavActive('team'); switchTab('team'); };
   var hl=el('heroLobby'); if(hl) hl.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
+  var lrb=el('lobReturnBtn'); if(lrb) lrb.onclick=function(){ if(typeof showLobby==='function') showLobby(); };
   // HOME Quick Match: mod kartlari dogrudan bot lobisi acar
   Array.prototype.forEach.call(document.querySelectorAll('.qpCard'),function(q){
     q.onclick=function(){
@@ -6183,7 +6196,8 @@ function fbLeaveRoom(){
 }
 // lobiden/oyundan menuye YUMUSAK donus (sayfa yeniden yuklenmez, ekran bosalmaz)
 function softLeaveToMenu(){
-  running=false;
+  running=false; window.roomActive=false;
+  var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
   try{ for(var k in conns){ try{ conns[k] && conns[k].close && conns[k].close(); }catch(e){} } }catch(e){}
   conns={};
   try{ if(hostConn && hostConn.close) hostConn.close(); }catch(e){}
