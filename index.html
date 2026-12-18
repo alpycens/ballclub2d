@@ -900,15 +900,20 @@
   .heroLobby { background:rgba(74,222,128,0.14); color:#6EE7A0; border-color:#3C9D63 !important; }
   .heroLobby:hover { background:rgba(74,222,128,0.26); }
   /* saha uzerinden mevki secimi */
-  .hmZones { position:absolute; inset:0; display:flex; z-index:2; }
-  .hmZone { flex:1 1 0; background:transparent; border:none; border-right:1px dashed rgba(255,255,255,0.18);
-    cursor:pointer; display:flex; align-items:flex-start; justify-content:center; padding-top:8px;
-    transition:background .12s; }
-  .hmZone:last-child { border-right:none; }
-  .hmZone:hover { background:rgba(255,255,255,0.12); }
-  .hmZone .hzL { font-size:11px; font-weight:900; letter-spacing:1px; color:#fff; background:rgba(8,14,28,0.72);
-    padding:3px 8px; border-radius:6px; opacity:0; transform:translateY(-3px); transition:opacity .12s, transform .12s; }
-  .hmZone:hover .hzL { opacity:1; transform:translateY(0); }
+  /* 4-2-3-1 diziliş: tiklanabilir mevkiler */
+  .hmForm { position:absolute; inset:0; z-index:2; }
+  .pos { position:absolute; transform:translate(-50%,-50%); width:30px; height:30px; border-radius:50%;
+    border:2px solid rgba(8,14,28,0.85); color:#fff; cursor:pointer; padding:0; line-height:1;
+    display:flex; align-items:center; justify-content:center; box-shadow:0 3px 8px rgba(0,0,0,0.45);
+    transition:transform .1s, filter .1s; }
+  .pos i { font-style:normal; font-size:8.5px; font-weight:900; letter-spacing:.2px; text-shadow:0 1px 2px rgba(0,0,0,.5); }
+  .pos:hover { transform:translate(-50%,-50%) scale(1.22); filter:brightness(1.14); z-index:3; }
+  .pos.def { background:#3f7fe0; }
+  .pos.mid { background:#35a34a; }
+  .pos.fwd { background:#e0633a; }
+  .pos.gk  { background:#8a93a3; cursor:default; }
+  .pos.gk:hover { transform:translate(-50%,-50%); filter:none; }
+  .hmPitchLbl.hmTop { top:8px; bottom:auto; }
   /* arketip sutununa odak vurgusu */
   .archCol.focus { outline:2px solid #D8BE73; outline-offset:4px; border-radius:10px; }
   .archCol.focus .archCat { color:#F0E4C4; }
@@ -927,10 +932,13 @@
   #tab-play .acSub { font-size:9.5px; }
   #tab-play .acArrow { font-size:18px; }
   /* ===== HOME orta alan: Quick Match ===== */
-  #homeCenter { display:none; width:100%; max-width:600px; pointer-events:auto; }
-  .hcHero { position:relative; overflow:hidden; border-radius:16px; padding:22px 24px; margin-bottom:14px;
-    background:linear-gradient(135deg,rgba(74,222,128,0.22),rgba(37,99,235,0.18)), rgba(14,24,48,0.92);
-    border:1px solid rgba(110,150,210,0.32); box-shadow:0 14px 40px rgba(0,0,0,0.4); }
+  #homeCenter { display:none; width:100%; max-width:600px; pointer-events:auto;
+    padding:22px; border-radius:18px;
+    background:linear-gradient(168deg,#313A6E 0%,#20264C 55%,#161A31 100%);
+    border:1px solid #3D4473;
+    box-shadow:0 22px 60px rgba(0,0,40,0.55), inset 0 1px 0 rgba(255,255,255,0.14); }
+  .hcHero { position:relative; padding:0 2px 15px; margin-bottom:16px;
+    border-bottom:1px solid rgba(255,255,255,0.12); }
   .hcKicker { font-size:11px; letter-spacing:2px; font-weight:800; color:#6EE7A0; }
   .hcHeadline { font-size:24px; font-weight:900; font-style:italic; color:#fff; margin:6px 0 4px; line-height:1.08; }
   .hcSub2 { font-size:12.5px; color:rgba(210,224,255,0.82); }
@@ -1024,11 +1032,19 @@
         <button class="heroCreate heroLobby" id="heroLobby">CREATE LOBBY</button>
       </div>
     </div>
-    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><g stroke='rgba(255,255,255,0.55)' stroke-width='1.4' stroke-dasharray='4 4' fill='none'><path d='M70 45 L150 72'/><path d='M70 105 L150 78'/><path d='M250 45 L172 72'/><path d='M250 105 L172 78'/></g><g><circle cx='70' cy='45' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='68' cy='43' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='70' cy='105' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='68' cy='103' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='100' cy='75' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='98' cy='73' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='250' cy='45' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='248' cy='43' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='250' cy='105' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='248' cy='103' r='2.4' fill='rgba(255,255,255,0.5)'/><circle cx='220' cy='75' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='218' cy='73' r='2.4' fill='rgba(255,255,255,0.5)'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.35)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmZones">
-      <button class="hmZone" data-cat="DEF"><span class="hzL">DEF</span></button>
-      <button class="hmZone" data-cat="MID"><span class="hzL">MID</span></button>
-      <button class="hmZone" data-cat="FWD"><span class="hzL">FWD</span></button>
-    </div><div class="hmPitchLbl"><span class="liveDot"></span> PICK YOUR POSITION</div></div>
+    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.35)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmForm">
+      <button class="pos gk"  style="left:6%;top:50%"  data-cat=""><i>GK</i></button>
+      <button class="pos def" style="left:20%;top:16%" data-cat="DEF"><i>RB</i></button>
+      <button class="pos def" style="left:20%;top:39%" data-cat="DEF"><i>CB</i></button>
+      <button class="pos def" style="left:20%;top:61%" data-cat="DEF"><i>CB</i></button>
+      <button class="pos def" style="left:20%;top:84%" data-cat="DEF"><i>LB</i></button>
+      <button class="pos mid" style="left:39%;top:37%" data-cat="MID"><i>CDM</i></button>
+      <button class="pos mid" style="left:39%;top:63%" data-cat="MID"><i>CM</i></button>
+      <button class="pos fwd" style="left:61%;top:20%" data-cat="FWD"><i>RW</i></button>
+      <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
+      <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
+      <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
+    </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> PICK YOUR POSITION &middot; 4-2-3-1</div></div>
     <div class="divHdr">COMPETITIVE DIVISIONS</div>
     <div class="divRow" id="divRow"></div>
     <div class="divCard" id="divCard"></div>
@@ -1934,6 +1950,32 @@ function resetPositions(){
       p.x = Math.max(PX0+PR, Math.min(PX1-PR, p.x));
       p.y = Math.max(PY0+PR, Math.min(PY1-PR, p.y));
     });
+    // IC ICE GIRMEYI ONLE: ayni takimin oyuncularini birbirinden ayir
+    var minD = 2*PR + 4;
+    for(var it=0; it<14; it++){
+      var moved=false;
+      for(var a=0;a<team.length;a++){ for(var b=a+1;b<team.length;b++){
+        var pa=team[a], pb=team[b];
+        if(pa.keeper||pb.keeper) continue;
+        var ddx=pb.x-pa.x, ddy=pb.y-pa.y, dd=Math.sqrt(ddx*ddx+ddy*ddy);
+        if(dd<minD){
+          if(dd<0.001){ ddx=0; ddy=(a%2?1:-1); dd=1; }
+          var push=(minD-dd)/2, ux=ddx/dd, uy=ddy/dd;
+          pa.x-=ux*push; pa.y-=uy*push; pb.x+=ux*push; pb.y+=uy*push;
+          moved=true;
+        }
+      }}
+      // her turda kisitlari yeniden uygula (kendi yarisi + orta cember + saha siniri)
+      team.forEach(function(p){
+        if(p.keeper) return;
+        if(t===0){ if(p.x>W/2-(PR+6)) p.x=W/2-(PR+6); } else { if(p.x<W/2+(PR+6)) p.x=W/2+(PR+6); }
+        var cx=p.x-W/2, cy=p.y-H/2, cd=Math.sqrt(cx*cx+cy*cy), lim=CIRCLE_R+PR+6;
+        if(cd<lim && cd>0.001){ var sgn=(cy>=0?1:-1); var need=Math.sqrt(Math.max(0,lim*lim-cx*cx)); p.y=H/2+sgn*need; }
+        p.x=Math.max(PX0+PR,Math.min(PX1-PR,p.x));
+        p.y=Math.max(PY0+PR,Math.min(PY1-PR,p.y));
+      });
+      if(!moved) break;
+    }
   }
 }
 
@@ -5056,8 +5098,8 @@ function focusArchCat(cat){
   var qr=el('qpRanked'); if(qr) qr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
   var qm=el('qpRoom'); if(qm) qm.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
   // saha uzerinden mevki secimi -> arketip listesi o hatta odaklanir
-  Array.prototype.forEach.call(document.querySelectorAll('.hmZone'),function(z){
-    z.onclick=function(){ focusArchCat(this.getAttribute('data-cat')); };
+  Array.prototype.forEach.call(document.querySelectorAll('.hmForm .pos'),function(z){
+    z.onclick=function(){ var c=this.getAttribute('data-cat'); if(c) focusArchCat(c); };
   });
 })();
 
@@ -5455,7 +5497,7 @@ el('backToGameBtn').onclick = function(){
 
 el('endMatchBtn').onclick = endMatch;
 
-el('leaveBtn').onclick = function(){ location.reload(); };
+el('leaveBtn').onclick = function(){ softLeaveToMenu(); };
 (function(){
   var bar=el('botBar'), tg=el('hintToggle'); if(!bar||!tg) return;
   function apply(hidden){ bar.classList.toggle('hintHidden', hidden); tg.textContent = hidden ? 'Controls' : 'Hide controls'; }
@@ -5467,7 +5509,7 @@ el('leaveBtn').onclick = function(){ location.reload(); };
     try{ localStorage.setItem('bc2d_hint', hidden ? 'hide' : 'show'); }catch(e){}
   };
 })();
-var lmb=el('lobMenuBtn'); if(lmb) lmb.onclick = function(){ if(fbRoomRef){ try{ fbRoomRef.remove(); }catch(e){} } location.reload(); };
+var lmb=el('lobMenuBtn'); if(lmb) lmb.onclick = function(){ softLeaveToMenu(); };
 
 // sayfa acilir acilmaz ortak ayar dosyasini oku
 updateCfgSrcLabel();
@@ -6127,6 +6169,25 @@ function fbUpdateRoomCount(){
 function fbLeaveRoom(){
   if(fbRoomRef){ try{ fbRoomRef.remove(); }catch(e){} fbRoomRef=null; }
   fbSetStatus('idle');
+}
+// lobiden/oyundan menuye YUMUSAK donus (sayfa yeniden yuklenmez, ekran bosalmaz)
+function softLeaveToMenu(){
+  running=false;
+  try{ for(var k in conns){ try{ conns[k] && conns[k].close && conns[k].close(); }catch(e){} } }catch(e){}
+  conns={};
+  try{ if(hostConn && hostConn.close) hostConn.close(); }catch(e){}
+  hostConn=null;
+  try{ if(peer && peer.destroy) peer.destroy(); }catch(e){}
+  peer=null;
+  try{ fbClearListeners(); }catch(e){}
+  try{ fbLeaveRoom(); }catch(e){}
+  try{ stopCrowd(); }catch(e){}
+  role=null;
+  document.body.classList.remove('lobbyMode');
+  var lb=el('lobby'); if(lb) lb.style.display='none';
+  var gw=el('gameWrap'); if(gw) gw.style.display='none';
+  if(typeof switchTab==='function'){ switchTab('home'); }
+  if(typeof setNavActive==='function'){ setNavActive('home'); }
 }
 
 /* ======================= RANKED ESLESTIRME ======================= */
