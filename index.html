@@ -1639,8 +1639,10 @@ var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
 
 // Seviye -> dagitilabilir puan havuzu (arketip minimumlarinin ustune)
-var LVL_MAX = 100, BASE_POOL = 24, PTS_PER_LEVEL = 5;
-function poolForLevel(lv){ lv = Math.max(1, Math.min(LVL_MAX, lv||1)); return BASE_POOL + (lv-1)*PTS_PER_LEVEL; }
+var LVL_MAX = 100, BASE_POOL = 10, POOL_MAX = 120;   // Lv1 -> 10 puan, Lv100 -> 120 puan
+function poolForLevel(lv){ lv = Math.max(1, Math.min(LVL_MAX, lv||1)); return Math.round(BASE_POOL + (lv-1)*(POOL_MAX-BASE_POOL)/(LVL_MAX-1)); }
+// stat tavani: Lv1 -> 75, Lv100 -> 100 (lineer)
+function lvlCap(){ var L=Math.max(1,Math.min(LVL_MAX, myLevel||1)); return Math.round(75 + (L-1)*(STAT_MAX-75)/(LVL_MAX-1)); }
 function xpForNext(lv){ return 120 + (lv-1)*35; }   // bir sonraki seviye icin gereken XP
 
 function cleanStats(s){
@@ -4033,8 +4035,8 @@ function loadStats(){
 function savePlayer(){ try{ localStorage.setItem('bc2d_player', JSON.stringify({v:STATS_VER, xpTotal:myXpTotal, arch:myArch, s:myStats})); }catch(e){} }
 function saveStats(){ savePlayer(); }
 
-function archMin(k){ var a=archetypeById(myArch); return Math.max(STAT_FLOOR, (a.min&&a.min[k])||STAT_FLOOR); }
-function archMax(k){ var a=archetypeById(myArch); var mx=(a.max&&a.max[k])||STAT_MAX; return Math.max(archMin(k), Math.min(STAT_MAX, mx)); }
+function archMin(k){ return STAT_FLOOR; }                 // her stat 65'ten baslar
+function archMax(k){ return Math.max(STAT_FLOOR, Math.min(STAT_MAX, lvlCap())); }  // tavan seviyeye bagli (75 -> 100)
 function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(archMax(k), (st&&st[k])||archMin(k))); }); return o; }
 function poolTotal(){ return poolForLevel(myLevel); }
 function poolUsed(){ var n=0; STAT_KEYS.forEach(function(k){ n += Math.max(0, (myStats[k]||archMin(k)) - archMin(k)); }); return n; }
@@ -4044,8 +4046,7 @@ function selectArchetype(id){
   if(statsLocked()) return;
   var a=archetypeById(id); if(!a) return;
   myArch = a.id;
-  var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(STAT_FLOOR,(a.min&&a.min[k])||STAT_FLOOR); });
-  myStats = o;                     // arketip minimumlarina sifirla, puanlar yeniden dagitilir
+  myStats = clampToArch(myStats);  // arketip artik mevki/stil; puanlarin KORUNUR, sadece sinirlara cekilir
   savePlayer(); renderProfile(); pushMyStats();
 }
 
