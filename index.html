@@ -1089,19 +1089,7 @@
         <button class="heroCreate heroLobby" id="heroLobby">CREATE LOBBY</button>
       </div>
     </div>
-    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.35)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmForm">
-      <button class="pos gk"  style="left:6%;top:50%"  data-cat=""><i>GK</i></button>
-      <button class="pos def" style="left:20%;top:16%" data-cat="DEF"><i>RB</i></button>
-      <button class="pos def" style="left:20%;top:39%" data-cat="DEF"><i>CB</i></button>
-      <button class="pos def" style="left:20%;top:61%" data-cat="DEF"><i>CB</i></button>
-      <button class="pos def" style="left:20%;top:84%" data-cat="DEF"><i>LB</i></button>
-      <button class="pos mid" style="left:39%;top:37%" data-cat="MID"><i>CDM</i></button>
-      <button class="pos mid" style="left:39%;top:63%" data-cat="MID"><i>CM</i></button>
-      <button class="pos fwd" style="left:61%;top:20%" data-cat="FWD"><i>RW</i></button>
-      <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
-      <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
-      <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
-    </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> 4-2-3-1</div></div>
+    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><g stroke='rgba(255,255,255,0.5)' stroke-width='1.4' stroke-dasharray='4 4' fill='none'><path d='M70 45 L150 72'/><path d='M70 105 L150 78'/><path d='M250 45 L172 72'/><path d='M250 105 L172 78'/></g><g><circle cx='70' cy='45' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='70' cy='105' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='100' cy='75' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='250' cy='45' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='250' cy='105' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='220' cy='75' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.4)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmPitchLbl"><span class="liveDot"></span> LIVE MATCHMAKING PREVIEW</div></div>
     <div class="divHdr">COMPETITIVE DIVISIONS</div>
     <div class="divRow" id="divRow"></div>
     <div class="divCard" id="divCard"></div>
@@ -1272,10 +1260,10 @@
  <div id="centerStage">
    <div id="homeCenter">
      <div class="hubTabs">
-       <button class="hubTab on" data-hub="play">PLAY</button>
-       <button class="hubTab" data-hub="player">MY PLAYER</button>
+       <button class="hubTab" data-hub="play">PLAY</button>
+       <button class="hubTab on" data-hub="player">MY PLAYER</button>
      </div>
-     <div id="hubPlay" class="hubPane">
+     <div id="hubPlay" class="hubPane" style="display:none">
        <div class="hcHero">
          <div class="hcKicker">QUICK MATCH</div>
          <div class="hcHeadline">Pick a mode. Jump straight in.</div>
@@ -1294,12 +1282,25 @@
          <button class="qpBig qpRoom" id="qpRoom"><span class="qpBigT">CREATE LOBBY</span><span class="qpBigS">Host &middot; invite &amp; bots</span></button>
        </div>
      </div>
-     <div id="hubPlayer" class="hubPane" style="display:none">
+     <div id="hubPlayer" class="hubPane">
        <div class="hpHead">
          <div><div class="hcKicker">MY PLAYER</div><div class="hcHeadline" id="hpArchName">CM</div></div>
          <div class="hpPos" id="hpPos">Midfielder</div>
        </div>
-       <div class="hcSub2" style="margin-bottom:10px">Pick a position on the pitch (left) or tap an archetype, then spend your points.</div>
+       <div class="hcSub2" style="margin-bottom:10px">Tap a position on the pitch, pick an archetype, then spend your points.</div>
+       <div class="hmPanel hpPitch"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg2)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g></svg></div><div class="hmForm" id="hpForm">
+         <button class="pos gk"  style="left:6%;top:50%"  data-cat=""><i>GK</i></button>
+         <button class="pos def" style="left:20%;top:16%" data-cat="DEF"><i>RB</i></button>
+         <button class="pos def" style="left:20%;top:39%" data-cat="DEF"><i>CB</i></button>
+         <button class="pos def" style="left:20%;top:61%" data-cat="DEF"><i>CB</i></button>
+         <button class="pos def" style="left:20%;top:84%" data-cat="DEF"><i>LB</i></button>
+         <button class="pos mid" style="left:39%;top:37%" data-cat="MID"><i>CDM</i></button>
+         <button class="pos mid" style="left:39%;top:63%" data-cat="MID"><i>CM</i></button>
+         <button class="pos fwd" style="left:61%;top:20%" data-cat="FWD"><i>RW</i></button>
+         <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
+         <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
+         <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
+       </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> TAP YOUR POSITION &middot; 4-2-3-1</div></div>
        <div id="hpChips" class="archChips"></div>
        <div class="hpStatsTop"><span class="sideTitle">ATTRIBUTES</span><span id="hstatLeft"></span></div>
        <div id="hstatRows" class="hstatRows"></div>
@@ -1611,7 +1612,7 @@ var GOAL_DEPTH = 34;
 var PR = 15, BR = 8, POST_R = 6;
 var BALL_MASS = 2.2;   // top oyuncudan agir: itince az kayar, etrafinda donerek konum alabilirsin                    // yarıçaplar (POST_R: kale diregi)
 var KICK_RANGE = PR + BR + 6;
-var ACC = 0.30, PDAMP = 0.925, BASE_MAX = 2.55, SPRINT_MAX = 4.25;
+var ACC = 0.27, PDAMP = 0.925, BASE_MAX = 2.10, SPRINT_MAX = 3.55;
 // herkese uygulanan global carpanlar (host ayarlar, herkese yayilir)
 var G_SPRINT = 1, G_CURVE = 1, G_SHOT = 1, G_PASS = 1;
 // karakter statlari: 5 stat, her biri 1-7, toplam 20 puan (standart 3)
@@ -2109,8 +2110,6 @@ function resolveBallPlayers(nearWall){
         var j = -(1+e)*rel / (1/mp + 1/mb);               // carpisma impulsu
         ball.vx += (j/mb)*nx;  ball.vy += (j/mb)*ny;       // top: hafifse cok, agirsa az hizlanir
         q.vx   -= (j/mp)*nx*0.08;  q.vy -= (j/mp)*ny*0.08; // oyuncuya kucuk geri tepki (his)
-        // FIRST TOUCH: gelen topu ayagina yatistir (sektirmeden kontrol)
-        if(q.fTouch!=null && q.fTouch<1){ var tf=0.55+0.45*q.fTouch; ball.vx*=tf; ball.vy*=tf; }
       }
       // guvenlik siniri (surtunme gerisini halleder)
       var bsp2 = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy);
@@ -5181,12 +5180,13 @@ function setNavActive(tab){
 }
 // sahadan secilen mevki -> HOME hub "MY PLAYER" sekmesi acilir, o hattin arketibi secilir
 function focusArchCat(cat){
-  setNavActive('home'); switchTab('home');
+  // merkez sahadan mevki secimi: o hattin arketibini sec, stat panelini guncelle
   if(archetypeById(myArch).cat !== cat){
     var first = ARCHETYPES.filter(function(a){return a.cat===cat;})[0];
     if(first && !statsLocked()){ selectArchetype(first.id); }
   }
-  showHubTab('player');
+  if(typeof showHubTab==='function') showHubTab('player');
+  else { if(typeof fillHubChips==='function') fillHubChips(); if(typeof renderStatRows==='function') renderStatRows(); }
 }
 (function(){
   var links=document.querySelectorAll('.hnLink');
@@ -5272,6 +5272,8 @@ function renderHome(){
       +'<div class="laLb"><span class="llR">#2</span><span class="llN">Tactician_2D</span><span class="llV">2,790</span></div>'; }
   }
   if(el('hsOnline')) el('hsOnline').textContent = Object.keys(pres).length.toLocaleString();
+  if(typeof fillHubChips==='function') fillHubChips();   // MY PLAYER paneli (arketip + mevki) dolu gelsin
+  if(typeof renderStatRows==='function') renderStatRows();
 }
 (function(){
   var mg=el('hcManage'); if(mg) mg.onclick=function(){ setNavActive('team'); switchTab('team'); };
