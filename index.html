@@ -1761,6 +1761,16 @@ function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i
 // Seviye -> dagitilabilir puan havuzu (arketip minimumlarinin ustune)
 var LVL_MAX = 100, BASE_POOL = 0, POOL_MAX = 99;   // Lv1 -> 0 puan (bastа dagitim yok), her lvl +1 puan
 function poolForLevel(lv){ lv = Math.max(1, Math.min(LVL_MAX, lv||1)); return lv-1; }   // seviye basina 1 puan
+// TEST MODU: URL'de ?dev veya ?lvl=100 varsa seviye zorla ayarlanir (kalici degil, sadece bu tarayici/URL).
+var DEV_LVL = (function(){
+  try{
+    var s = (location.search||'') + (location.hash||'');
+    var m = s.match(/[?&#](?:lvl|level)=(\d+)/i);
+    if(m) return Math.max(1, Math.min(LVL_MAX, parseInt(m[1],10)));
+    if(/[?&#](?:dev|maxlevel|lvl100)\b/i.test(s)) return LVL_MAX;
+  }catch(e){}
+  return 0;   // 0 = kapali
+})();
 // stat tavani: Lv1 -> 75, Lv100 -> 100 (lineer)
 function lvlCap(){ var L=Math.max(1,Math.min(LVL_MAX, myLevel||1)); return Math.round(75 + (L-1)*(STAT_MAX-75)/(LVL_MAX-1)); }
 function xpForNext(lv){ return 120 + (lv-1)*35; }   // bir sonraki seviye icin gereken XP
@@ -4142,7 +4152,7 @@ function levelFromTotalXp(tot){
   while(lv<LVL_MAX){ var need=xpForNext(lv); if(tot >= acc+need){ acc+=need; lv++; } else break; }
   return { level:lv, into:tot-acc, need:xpForNext(lv) };
 }
-function recalcLevel(){ var r=levelFromTotalXp(myXpTotal); myLevel=r.level; myXp=r.into; myXpNeed=r.need; }
+function recalcLevel(){ var r=levelFromTotalXp(myXpTotal); myLevel=r.level; myXp=r.into; myXpNeed=r.need; if(DEV_LVL>0){ myLevel=DEV_LVL; myXp=0; myXpNeed=1; } }
 function freshStatsFor(id){ var a=archetypeById(id); var o={}; STAT_KEYS.forEach(function(k){ o[k]=archMinFor(a,k); }); return o; }
 function blankClasses(){ return { DEF:{arch:DEFAULT_ARCH.DEF,xp:0,stats:null}, MID:{arch:DEFAULT_ARCH.MID,xp:0,stats:null}, FWD:{arch:DEFAULT_ARCH.FWD,xp:0,stats:null} }; }
 // bir sinifi aktif et: o sinifin arketip/xp/statini globallere yukle
@@ -4207,7 +4217,7 @@ function clampToPool(st){
   }
   return o;
 }
-function poolTotal(){ return poolForLevel(myLevel); }
+function poolTotal(){ return poolForLevel(DEV_LVL>0 ? DEV_LVL : myLevel); }
 function poolUsed(){ var n=0; STAT_KEYS.forEach(function(k){ n += Math.max(0, (myStats[k]||archMin(k)) - archMin(k)); }); return n; }
 function poolLeft(){ return poolTotal() - poolUsed(); }
 
@@ -4354,7 +4364,7 @@ var ARCH_SW = {
 };
 var CAT_NAMES = { GK:'Goalkeeper', DEF:'Defender', MID:'Midfielder', FWD:'Forward' };
 function archPotential(a){ var s=0,n=0; STAT_KEYS.forEach(function(k){ s+=(a.max&&a.max[k])||75; n++; }); return Math.round(s/n); }
-function classLevelOf(cat){ try{ return levelFromTotalXp((CLASS&&CLASS[cat]?CLASS[cat].xp:0)||0).level; }catch(e){ return 1; } }
+function classLevelOf(cat){ if(DEV_LVL>0) return DEV_LVL; try{ return levelFromTotalXp((CLASS&&CLASS[cat]?CLASS[cat].xp:0)||0).level; }catch(e){ return 1; } }
 // oyuncunun o arketip icin GUNCEL build'i (kendi dagittigi statlar, arketibe gore sinirli)
 function buildForArch(a){
   var cat=a.cat||'MID';
