@@ -1022,6 +1022,41 @@
   /* mevki secince acilan popup icindeki stat satirlari zaten .hstatRows stilini kullanir */
   #hpPop .archChips { margin:4px 0 14px; }
   #hpPop .archChip { padding:8px 10px; font-size:12px; }
+  /* ===== ARCHETYPES ekrani: oyuncu kartlari ===== */
+  .pcGroupHd { display:flex; align-items:center; justify-content:space-between; font-size:14px; font-weight:900; font-style:italic;
+    letter-spacing:1px; color:#D8BE73; margin:18px 0 10px; }
+  .pcGroupHd:first-child { margin-top:2px; }
+  .pcGroupHd span { color:#8FA3AB; font-weight:700; font-size:10.5px; letter-spacing:1px; }
+  .pcGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(188px,1fr)); gap:13px; }
+  .pcard { position:relative; border-radius:15px; padding:15px; cursor:pointer; overflow:hidden; color:#fff;
+    border:1px solid rgba(255,255,255,0.10); box-shadow:0 10px 24px rgba(0,0,10,0.42);
+    transition:transform .1s, border-color .12s, box-shadow .12s;
+    background:linear-gradient(160deg,#2b3360,#191e3a); }
+  .pcard:hover { transform:translateY(-3px); border-color:rgba(216,190,115,0.5); }
+  .pcard.sel { border-color:#D8BE73; box-shadow:0 12px 28px rgba(216,190,115,0.3); }
+  .cat-DEF { background:radial-gradient(135% 95% at 50% -22%, rgba(63,127,224,0.42), transparent 62%), linear-gradient(160deg,#20294d,#161a31); }
+  .cat-MID { background:radial-gradient(135% 95% at 50% -22%, rgba(53,163,74,0.40), transparent 62%), linear-gradient(160deg,#1b2d29,#161a31); }
+  .cat-FWD { background:radial-gradient(135% 95% at 50% -22%, rgba(224,99,58,0.42), transparent 62%), linear-gradient(160deg,#2e2336,#161a31); }
+  .pcHead { display:flex; align-items:center; justify-content:space-between; }
+  .pcRat { font-size:30px; font-weight:900; font-style:italic; color:#F0E4C4; line-height:1; text-shadow:0 2px 6px rgba(0,0,0,0.45); }
+  .pcPos { font-size:10px; font-weight:800; letter-spacing:1px; color:#fff; background:rgba(0,0,0,0.32); padding:3px 8px; border-radius:6px; }
+  .pcName { font-size:20px; font-weight:900; font-style:italic; margin-top:7px; }
+  .pcRole { font-size:11px; color:rgba(210,224,255,0.72); margin:2px 0 11px; min-height:30px; line-height:1.3; }
+  .pcStats { display:flex; gap:6px; margin-bottom:11px; }
+  .pcStat { flex:1; text-align:center; background:rgba(0,0,0,0.26); border-radius:9px; padding:6px 2px; }
+  .pcStat b { display:block; font-size:17px; font-weight:800; }
+  .pcStat span { font-size:9px; color:#9FB2BA; letter-spacing:.5px; }
+  .pcTags { display:flex; flex-direction:column; gap:4px; margin-bottom:13px; min-height:46px; }
+  .pcTag { font-size:10px; color:#CDE0D6; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);
+    border-radius:6px; padding:3px 8px; line-height:1.25; }
+  .pcBtns { display:flex; gap:7px; }
+  .pcSel { flex:1; padding:9px 0; border:none; border-radius:9px; font-weight:800; font-size:12px; letter-spacing:.3px; cursor:pointer;
+    background:linear-gradient(135deg,#E6CC7E,#D8BE73); color:#1a1405; }
+  .pcSel:hover:not(:disabled){ filter:brightness(1.07); }
+  .pcSel.on { background:rgba(216,190,115,0.16); color:#F0E4C4; border:1px solid #D8BE73; }
+  .pcSel:disabled { opacity:.5; cursor:default; }
+  .pcView { padding:9px 12px; border:1px solid rgba(255,255,255,0.18); border-radius:9px; background:transparent; color:#CDE0D6; cursor:pointer; font-size:11px; }
+  .pcView:hover { background:rgba(255,255,255,0.08); }
 </style>
 </head>
 <body>
@@ -1684,21 +1719,29 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65,
 
 // FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
 var ARCHETYPES = [
-  { id:'cm',     name:'CM',          cat:'MID', desc:'Box-to-box, balanced',
-    min:{shot:72,curve:78,sprint:72,drib:80,power:70,energy:78,recovery:78,control:76}, max:{shot:92,curve:98,sprint:90,drib:100,power:86,energy:96,recovery:94,control:94} },
-  { id:'stoper', name:'Stopper (CB)', cat:'DEF', desc:'Strong, hard to beat',
-    min:{shot:65,curve:65,sprint:68,drib:65,power:85,energy:74,recovery:70,control:62}, max:{shot:82,curve:80,sprint:88,drib:80,power:100,energy:96,recovery:88,control:80} },
-  { id:'sagbek', name:'Wing Back (WB)',cat:'DEF', desc:'Fast, high stamina',
-    min:{shot:65,curve:70,sprint:82,drib:72,power:68,energy:82,recovery:84,control:68}, max:{shot:84,curve:90,sprint:100,drib:92,power:86,energy:100,recovery:100,control:86} },
-  { id:'cdm',    name:'CDM',         cat:'MID', desc:'Shields defence, engine',
-    min:{shot:66,curve:70,sprint:70,drib:70,power:80,energy:82,recovery:84,control:70}, max:{shot:84,curve:90,sprint:88,drib:90,power:96,energy:100,recovery:100,control:88} },
-  { id:'cam',    name:'CAM',         cat:'MID', desc:'Creative, final pass',
-    min:{shot:78,curve:82,sprint:74,drib:84,power:66,energy:74,recovery:70,control:84}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:88,control:100} },
-  { id:'st',     name:'ST',          cat:'FWD', desc:'Finishing & pace',
-    min:{shot:88,curve:72,sprint:80,drib:76,power:74,energy:70,recovery:66,control:76}, max:{shot:100,curve:90,sprint:98,drib:92,power:94,energy:88,recovery:84,control:94} },
-  { id:'kanat',  name:'Winger',cat:'FWD', desc:'Pace & dribbling',
-    min:{shot:72,curve:76,sprint:86,drib:84,power:65,energy:74,recovery:72,control:78}, max:{shot:92,curve:96,sprint:100,drib:100,power:80,energy:92,recovery:90,control:96} }
+  // ===== DEFENCE =====
+  { id:'boss',     name:'Boss',     cat:'DEF', desc:'Commanding wall at the back',
+    min:{shot:65,curve:65,sprint:66,drib:65,power:88,energy:76,recovery:74,control:66}, max:{shot:80,curve:78,sprint:86,drib:78,power:100,energy:96,recovery:92,control:82} },
+  { id:'marauder', name:'Marauder', cat:'DEF', desc:'Overlapping, relentless full back',
+    min:{shot:66,curve:72,sprint:84,drib:76,power:68,energy:84,recovery:82,control:70}, max:{shot:85,curve:92,sprint:100,drib:94,power:85,energy:100,recovery:100,control:88} },
+  { id:'progressor',name:'Progressor',cat:'DEF', desc:'Ball-playing defender, starts attacks',
+    min:{shot:68,curve:76,sprint:74,drib:74,power:78,energy:80,recovery:78,control:80}, max:{shot:86,curve:94,sprint:92,drib:90,power:92,energy:98,recovery:96,control:98} },
+  // ===== MIDFIELD =====
+  { id:'recycler', name:'Recycler', cat:'MID', desc:'Metronome, keeps the ball ticking',
+    min:{shot:66,curve:74,sprint:70,drib:74,power:76,energy:84,recovery:84,control:82}, max:{shot:84,curve:92,sprint:88,drib:92,power:92,energy:100,recovery:100,control:98} },
+  { id:'maestro',  name:'Maestro',  cat:'MID', desc:'Creative conductor, final pass',
+    min:{shot:78,curve:84,sprint:74,drib:84,power:66,energy:74,recovery:72,control:86}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:90,control:100} },
+  { id:'disruptor',name:'Disruptor',cat:'MID', desc:'Box-to-box engine, covers everywhere',
+    min:{shot:72,curve:74,sprint:74,drib:76,power:78,energy:86,recovery:84,control:78}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
+  // ===== FORWARD =====
+  { id:'finisher', name:'Finisher', cat:'FWD', desc:'Clinical in front of goal',
+    min:{shot:88,curve:76,sprint:80,drib:76,power:68,energy:70,recovery:66,control:80}, max:{shot:100,curve:94,sprint:98,drib:92,power:86,energy:88,recovery:84,control:98} },
+  { id:'target',   name:'Target',   cat:'FWD', desc:'Powerful hold-up target man',
+    min:{shot:82,curve:68,sprint:68,drib:66,power:84,energy:72,recovery:68,control:72}, max:{shot:100,curve:86,sprint:86,drib:82,power:100,energy:90,recovery:86,control:90} },
+  { id:'magician', name:'Magician', cat:'FWD', desc:'Flair dribbler, unpredictable',
+    min:{shot:76,curve:82,sprint:84,drib:88,power:64,energy:74,recovery:72,control:86}, max:{shot:94,curve:100,sprint:100,drib:100,power:78,energy:92,recovery:90,control:100} }
 ];
+var DEFAULT_ARCH = { DEF:'boss', MID:'recycler', FWD:'finisher' };
 var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
 
@@ -3809,7 +3852,8 @@ function drawGoal(x, dir){
 }
 
 /* ================= CHARACTER STATS ================= */
-var myArch = 'cm', myXpTotal = 0, myLevel = 1, myXp = 0, myXpNeed = 120;
+var myArch = 'recycler', myXpTotal = 0, myLevel = 1, myXp = 0, myXpNeed = 120;
+var CLASS = null, myCat = 'MID';   // her sinif (DEF/MID/FWD) kendi arketip + stat + XP'sini tutar
 var myCareer = loadCareer();   // { arketip: {goals,assists,tackles,games} }
 var myStats = loadStats();   // ayrica myArch/myXpTotal'i doldurur + seviye hesaplar
 
@@ -4076,25 +4120,47 @@ function levelFromTotalXp(tot){
   return { level:lv, into:tot-acc, need:xpForNext(lv) };
 }
 function recalcLevel(){ var r=levelFromTotalXp(myXpTotal); myLevel=r.level; myXp=r.into; myXpNeed=r.need; }
+function freshStatsFor(id){ var a=archetypeById(id); var o={}; STAT_KEYS.forEach(function(k){ o[k]=archMinFor(a,k); }); return o; }
+function blankClasses(){ return { DEF:{arch:DEFAULT_ARCH.DEF,xp:0,stats:null}, MID:{arch:DEFAULT_ARCH.MID,xp:0,stats:null}, FWD:{arch:DEFAULT_ARCH.FWD,xp:0,stats:null} }; }
+// bir sinifi aktif et: o sinifin arketip/xp/statini globallere yukle
+function activateClass(cat, noSave){
+  if(!CLASS[cat]) cat='MID';
+  myCat=cat; var c=CLASS[cat];
+  myArch=(c.arch && archetypeById(c.arch).id===c.arch) ? c.arch : DEFAULT_ARCH[cat];
+  myXpTotal=Math.max(0,c.xp||0); recalcLevel();
+  myStats = clampToArch(cleanStats(c.stats || freshStatsFor(myArch)));
+  c.stats=myStats; c.arch=myArch;
+  if(!noSave) savePlayer();
+  return myStats;
+}
 function loadStats(){
+  CLASS = blankClasses();
   try {
     var s = localStorage.getItem('bc2d_player');
     if(s){
       var o = JSON.parse(s);
-      if(o && o.v === STATS_VER){
-        myXpTotal = Math.max(0, o.xpTotal||0);
-        myArch = (o.arch && archetypeById(o.arch).id===o.arch) ? o.arch : 'cm';
-        recalcLevel();
-        return clampToArch(cleanStats(o.s||DEF_STATS100));
+      if(o && o.classes){                               // yeni sinif-bazli format
+        ['DEF','MID','FWD'].forEach(function(cc){ var oc=o.classes[cc]; if(oc){
+          var aid=(oc.arch && archetypeById(oc.arch).id===oc.arch)?oc.arch:DEFAULT_ARCH[cc];
+          CLASS[cc]={arch:aid, xp:Math.max(0,oc.xp||0), stats: oc.stats?cleanStats(oc.stats):null};
+        }});
+        return activateClass((o.cat && CLASS[o.cat])?o.cat:'MID', true);
+      }
+      if(o && o.v === STATS_VER){                        // eski tek-arketip format -> sinifina tasi
+        var aid=(o.arch && archetypeById(o.arch).id===o.arch)?o.arch:DEFAULT_ARCH.MID;
+        var cat=archetypeById(aid).cat;
+        CLASS[cat]={arch:aid, xp:Math.max(0,o.xpTotal||0), stats:cleanStats(o.s||DEF_STATS100)};
+        return activateClass(cat, true);
       }
     }
-    var old = localStorage.getItem('bc2d_stats');   // eski 1-10 kaydini tasi
-    if(old){ var oo=JSON.parse(old); if(oo && oo.s){ myArch='cm'; myXpTotal=0; recalcLevel(); return clampToArch(cleanStats(oo.s)); } }
   } catch(e){}
-  myArch='cm'; myXpTotal=0; recalcLevel();
-  return JSON.parse(JSON.stringify(DEF_STATS100));
+  return activateClass('MID', true);
 }
-function savePlayer(){ try{ localStorage.setItem('bc2d_player', JSON.stringify({v:STATS_VER, xpTotal:myXpTotal, arch:myArch, s:myStats})); }catch(e){} }
+function savePlayer(){ try{
+  if(CLASS && CLASS[myCat]){ CLASS[myCat].stats=myStats; CLASS[myCat].xp=myXpTotal; CLASS[myCat].arch=myArch; }
+  localStorage.setItem('bc2d_player', JSON.stringify({v:STATS_VER, cat:myCat, classes:CLASS, xpTotal:myXpTotal, arch:myArch, s:myStats}));
+  if(fbUser && fbDB){ try{ fbDB.ref('users/'+fbUser.uid+'/classes').set(CLASS); fbDB.ref('users/'+fbUser.uid+'/cat').set(myCat); }catch(e){} }
+}catch(e){} }
 function saveStats(){ savePlayer(); }
 
 // baslangic min'i arketibin ozelligine gore 65-75 arasi (guclu statlar daha yuksek baslar)
@@ -4110,13 +4176,18 @@ function poolLeft(){ return poolTotal() - poolUsed(); }
 function selectArchetype(id){
   if(statsLocked()) return;
   var a=archetypeById(id); if(!a) return;
-  myArch = a.id;
-  myStats = clampToArch(myStats);  // arketip artik mevki/stil; puanlarin KORUNUR, sadece sinirlara cekilir
+  // mevcut aktif build'i kendi sinifina yaz
+  if(CLASS && CLASS[myCat]){ CLASS[myCat].stats=myStats; CLASS[myCat].xp=myXpTotal; CLASS[myCat].arch=myArch; }
+  if(a.cat!==myCat){ activateClass(a.cat, true); }   // farkli sinif: o sinifin build + seviyesi gelir
+  myArch=a.id; if(CLASS[a.cat]) CLASS[a.cat].arch=a.id;
+  myStats = clampToArch(myStats);                    // yeni arketibin sinirlarina cek (puanlar korunur)
+  if(CLASS[a.cat]) CLASS[a.cat].stats=myStats;
   savePlayer(); renderProfile(); pushMyStats();
 }
 
 function addXp(n){
   myXpTotal = Math.max(0, myXpTotal + n);
+  if(CLASS && CLASS[myCat]) CLASS[myCat].xp = myXpTotal;   // XP aktif sinifa gider
   recalcLevel(); savePlayer();
   if(fbUser && fbDB){ try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }
   renderProfile();
@@ -4224,43 +4295,57 @@ function renderLevelBanner(){
   if(el('ovrVal')) el('ovrVal').textContent = ovr();
 }
 var ARCH_SW = {
-  cm:     { strong:['Well-rounded — no real weakness','Great passing & dribbling','High stamina, covers the whole pitch'],
-            weak:['Master of none — not elite anywhere','Weaker in physical duels than defenders'] },
-  stoper: { strong:['Very strong — wins physical duels','Hard to push off the ball','Reliable stamina for defending'],
-            weak:['Slow — struggles against pace','Poor shooting, dribbling & crossing'] },
-  sagbek: { strong:['Very fast down the flank','Huge stamina for overlapping runs','Good crossing (curve)'],
-            weak:['Weaker in physical duels','Only average finishing'] },
-  cdm:    { strong:['Strong & tireless engine','Great at shielding and pressing','Top stamina'],
-            weak:['Limited flair and finishing','Not the quickest'] },
-  cam:    { strong:['Creative playmaker — best final pass','High dribbling, curve & shooting','Unlocks packed defences'],
-            weak:['Weak in physical duels','Lower stamina — tires faster'] },
-  st:     { strong:['Elite finishing — clinical','Great pace to run in behind','Deadly one-on-one'],
-            weak:['Lower stamina','Weaker passing & build-up play'] },
-  kanat:  { strong:['Top pace & dribbling','Beats defenders one-on-one','Dangerous wide threat'],
-            weak:['Weak in physical duels','Less shooting power than a striker'] }
+  boss:     { strong:['Elite strength — wins every duel','Immovable, hard to beat','Reliable stamina for defending'],
+              weak:['Slow — struggles against pace','Poor shooting, dribbling & crossing'] },
+  marauder: { strong:['Blistering pace down the flank','Huge stamina for overlapping runs','Great dribbling & crossing'],
+              weak:['Weaker in physical duels','Only average finishing'] },
+  progressor:{ strong:['Starts attacks from the back','Great passing, curve & control','Solid strength with good pace'],
+              weak:['Not a pure finisher','Less raw power than a Boss'] },
+  recycler: { strong:['Metronome — top ball control','Tireless engine, keeps possession','Strong in the tackle'],
+              weak:['Limited flair & finishing','Not the quickest'] },
+  maestro:  { strong:['Creative conductor — best final pass','Elite control, curve & dribbling','Unlocks packed defences'],
+              weak:['Weak in physical duels','Lower stamina — tires faster'] },
+  disruptor:{ strong:['Box-to-box engine — covers every blade','Strong in the tackle & tireless','Well-rounded, no real weakness'],
+              weak:['Master of none — not elite anywhere','Less flair than a Maestro'] },
+  finisher: { strong:['Elite finishing — clinical','Sharp first touch & pace','Deadly one-on-one'],
+              weak:['Lower stamina & strength','Weaker build-up play'] },
+  target:   { strong:['Powerful — dominates the box','Great hold-up play & shooting','Wins aerial & physical duels'],
+              weak:['Slow — limited pace','Lower dribbling & agility'] },
+  magician: { strong:['Mesmerising dribbling & control','Great pace & curve','Beats defenders at will'],
+              weak:['Weak in physical duels','Lower raw shooting power'] }
 };
 var CAT_NAMES = { GK:'Goalkeeper', DEF:'Defender', MID:'Midfielder', FWD:'Forward' };
+function archPotential(a){ var s=0,n=0; STAT_KEYS.forEach(function(k){ s+=(a.max&&a.max[k])||75; n++; }); return Math.round(s/n); }
+function classLevelOf(cat){ try{ return levelFromTotalXp((CLASS&&CLASS[cat]?CLASS[cat].xp:0)||0).level; }catch(e){ return 1; } }
 function renderArchList(){
   var host=el('archList'); if(!host) return;
-  host.innerHTML='';
+  var locked=statsLocked();
+  var html='';
   ARCH_CATS.forEach(function(cat){
     var inCat = ARCHETYPES.filter(function(a){ return (a.cat||'MID')===cat[0]; });
     if(!inCat.length) return;
-    var col=document.createElement('div'); col.className='archCol'+((window.archFocusCat===cat[0])?' focus':'');
-    col.setAttribute('data-cat',cat[0]);
-    var h=document.createElement('div'); h.className='archCat'; h.textContent=cat[1];
-    col.appendChild(h);
+    html += '<div class="pcGroupHd">'+cat[1]+'<span>CLASS Lv '+classLevelOf(cat[0])+'</span></div><div class="pcGrid">';
     inCat.forEach(function(a){
       var sel=(a.id===myArch);
-      var c=document.createElement('div'); c.className='archCard'+(sel?' sel':'');
-      c.innerHTML = '<div class="acName">'+a.name+'</div>'
-        + '<div class="acDesc">'+(a.desc||'')+'</div>'
-        + '<div class="acView'+(sel?' on':'')+'">'+(sel?'ACTIVE':'View')+'</div>';
-      c.onclick = function(){ openArchDetail(a.id); };
-      col.appendChild(c);
+      var top=STAT_KEYS.slice().sort(function(x,y){ return ((a.max&&a.max[y])||0)-((a.max&&a.max[x])||0); }).slice(0,3);
+      var chips=top.map(function(k){ return '<div class="pcStat"><b>'+((a.max&&a.max[k])||0)+'</b><span>'+STAT_SHORT[k]+'</span></div>'; }).join('');
+      var sw=ARCH_SW[a.id]||{strong:[]};
+      var tags=sw.strong.slice(0,2).map(function(t){ return '<span class="pcTag">'+esc(t)+'</span>'; }).join('');
+      html += '<div class="pcard cat-'+cat[0]+(sel?' sel':'')+'" data-id="'+a.id+'">'
+        + '<div class="pcHead"><span class="pcRat">'+archPotential(a)+'</span><span class="pcPos">'+cat[0]+'</span></div>'
+        + '<div class="pcName">'+esc(a.name)+'</div><div class="pcRole">'+esc(a.desc||'')+'</div>'
+        + '<div class="pcStats">'+chips+'</div>'
+        + '<div class="pcTags">'+tags+'</div>'
+        + '<div class="pcBtns"><button class="pcSel'+(sel?' on':'')+'" data-sel="'+a.id+'"'+(locked?' disabled':'')+'>'+(sel?'&#10003; ACTIVE':'SELECT')+'</button>'
+        + '<button class="pcView" data-view="'+a.id+'">Details</button></div>'
+        + '</div>';
     });
-    host.appendChild(col);
+    html += '</div>';
   });
+  host.innerHTML=html;
+  Array.prototype.forEach.call(host.querySelectorAll('.pcSel'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); if(statsLocked())return; selectArchetype(this.getAttribute('data-sel')); renderArchList(); }; });
+  Array.prototype.forEach.call(host.querySelectorAll('.pcView'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); openArchDetail(this.getAttribute('data-view')); }; });
+  Array.prototype.forEach.call(host.querySelectorAll('.pcard'),function(c){ c.onclick=function(){ openArchDetail(this.getAttribute('data-id')); }; });
 }
 function openArchDetail(id){
   var a=archetypeById(id); if(!a) return;
@@ -4292,7 +4377,7 @@ function openArchDetail(id){
 }
 function closeArchDetail(){ var ov=el('archDetail'); if(ov){ ov.style.display='none'; ov.innerHTML=''; } }
 // ===== HOME: mevki secince acilan oyuncu-kurucu popup =====
-function updateHpHead(){ var a=archetypeById(myArch); var an=el('hpArchName'); if(an) an.textContent=a.name; var ps=el('hpPos'); if(ps) ps.textContent=(CAT_NAMES&&CAT_NAMES[a.cat])||a.cat; }
+function updateHpHead(){ var a=archetypeById(myArch); var an=el('hpArchName'); if(an) an.textContent=a.name; var ps=el('hpPos'); if(ps) ps.textContent=((CAT_NAMES&&CAT_NAMES[a.cat])||a.cat)+' · Lv '+myLevel; }
 function openHpPop(cat){
   if(!cat) return;                                  // GK: arketip yok
   if(archetypeById(myArch).cat!==cat){
@@ -4311,7 +4396,7 @@ function renderHpPop(cat){
   }).join('');
   ov.innerHTML='<div class="adCard hpPopCard">'
     +'<button class="adClose" id="hpClose">&times;</button>'
-    +'<div class="adHd"><span class="adName">'+esc(a.name)+'</span><span class="adCat">'+esc(label)+'</span></div>'
+    +'<div class="adHd"><span class="adName">'+esc(a.name)+'</span><span class="adCat">'+esc(label)+' &middot; Lv '+myLevel+'</span></div>'
     +'<div class="hcSub2" style="margin:2px 0 10px">'+esc(a.desc||'')+'</div>'
     +'<div class="archChips"><div class="acRow">'+chips+'</div></div>'
     +'<div class="hpStatsTop"><span class="sideTitle">ATTRIBUTES</span><span id="hstatLeft"></span></div>'
@@ -5857,8 +5942,8 @@ function claimUsername(name){
   }, function(err, committed){
     if(err){ msg.textContent='Error: '+err.message; return; }
     if(!committed){ msg.textContent='"'+name+'" is taken, try another.'; return; }
-    fbProfile = { username:name, rank:1000, wins:0, losses:0, games:0, xpTotal:myXpTotal, arch:myArch };
-    fbDB.ref('users/'+uid).update({ username:name, rank:1000, wins:0, losses:0, games:0, uname_low:low, xpTotal:myXpTotal, arch:myArch }).then(function(){
+    fbProfile = { username:name, rank:1000, wins:0, losses:0, games:0, xpTotal:myXpTotal, arch:myArch, classes:CLASS, cat:myCat };
+    fbDB.ref('users/'+uid).update({ username:name, rank:1000, wins:0, losses:0, games:0, uname_low:low, xpTotal:myXpTotal, arch:myArch, classes:CLASS, cat:myCat }).then(function(){
       el('onClaim').style.display='none';
       fbEnterOnline();
     });
@@ -5871,10 +5956,19 @@ function fbEnterOnline(){
   el('onUname').textContent = fbProfile.username;
   fbUpdateRankUI();
   if(el('nameInp')){ el('nameInp').value = fbProfile.username; myName = fbProfile.username; }
-  // bulut profilden seviye/arketip al (cihazlar arasi kalici)
-  if(typeof fbProfile.xpTotal==='number'){ myXpTotal=fbProfile.xpTotal; recalcLevel(); }
-  else { try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }  // ilk kez: yereli yukle
-  if(fbProfile.arch && archetypeById(fbProfile.arch).id===fbProfile.arch){ myArch=fbProfile.arch; myStats=clampToArch(myStats); }
+  // bulut profilden sinif-bazli build/seviye al (cihazlar arasi kalici)
+  if(fbProfile.classes && typeof fbProfile.classes==='object'){
+    CLASS = blankClasses();
+    ['DEF','MID','FWD'].forEach(function(cc){ var oc=fbProfile.classes[cc]; if(oc){
+      var aid=(oc.arch && archetypeById(oc.arch).id===oc.arch)?oc.arch:DEFAULT_ARCH[cc];
+      CLASS[cc]={arch:aid, xp:Math.max(0,oc.xp||0), stats: oc.stats?cleanStats(oc.stats):null};
+    }});
+    activateClass((fbProfile.cat && CLASS[fbProfile.cat])?fbProfile.cat:myCat, true);
+  } else {
+    if(typeof fbProfile.xpTotal==='number'){ myXpTotal=fbProfile.xpTotal; if(CLASS&&CLASS[myCat])CLASS[myCat].xp=myXpTotal; recalcLevel(); }
+    else { try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }
+    if(fbProfile.arch && archetypeById(fbProfile.arch).id===fbProfile.arch){ myArch=fbProfile.arch; myStats=clampToArch(myStats); }
+  }
   if(fbProfile.career && typeof fbProfile.career==='object'){ myCareer=fbProfile.career; saveCareer(); }
   savePlayer(); renderProfile();
   fbStartPresence();
@@ -5891,7 +5985,7 @@ function fbWatchMyProfile(){
   ref.on('value', function(snap){
     var v=snap.val(); if(!v) return;
     fbProfile = v;
-    if(typeof v.xpTotal==='number' && v.xpTotal!==myXpTotal){ myXpTotal=v.xpTotal; recalcLevel(); savePlayer(); }
+    if(typeof v.xpTotal==='number' && v.xpTotal!==myXpTotal){ myXpTotal=v.xpTotal; if(CLASS&&CLASS[myCat])CLASS[myCat].xp=myXpTotal; recalcLevel(); savePlayer(); }
     fbUpdateRankUI(); renderProfile();
     if(typeof fbSyncMyTeam==='function') fbSyncMyTeam();
   });
