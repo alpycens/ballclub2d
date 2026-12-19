@@ -434,8 +434,15 @@
   /* tam ekranda ust/alt cubuk ve sohbet GERCEK gorunum penceresine sabit (webview 100vh tasmasini onler) */
   body.fsmode #topBar { position:fixed; top:0; left:0; width:100vw; box-sizing:border-box; z-index:6;
     background:rgba(16,22,20,0.94); border:none; border-radius:0; }
+  /* tam ekranda alt menu VARSAYILAN KAPALI (seffaf) - sadece stamina gorunur, harita kapanmaz;
+     mouse uzerine gelince (veya chat'e odaklaninca) tam menu acilir */
   body.fsmode #botBar { position:fixed; bottom:0; top:auto; left:0; width:100vw; box-sizing:border-box; z-index:6; flex-wrap:wrap; row-gap:4px;
-    background:rgba(16,22,20,0.94); border:none; border-radius:0; }
+    background:transparent; border:none; border-radius:0; transition:background .16s ease; }
+  body.fsmode #botBar:hover, body.fsmode #botBar:focus-within { background:rgba(16,22,20,0.94); }
+  body.fsmode #botBar #hintToggle, body.fsmode #botBar #leaveBtn { opacity:0; pointer-events:none; transition:opacity .16s ease; }
+  body.fsmode #botBar:hover #hintToggle, body.fsmode #botBar:focus-within #hintToggle,
+  body.fsmode #botBar:hover #leaveBtn,   body.fsmode #botBar:focus-within #leaveBtn { opacity:1; pointer-events:auto; }
+  body.fsmode #botBar:not(:hover):not(:focus-within) #stamWrap { background:rgba(16,22,20,0.72); padding:3px 9px; border-radius:8px; }
   body.fsmode #chatWrap { position:fixed; left:10px; bottom:52px; z-index:5; width:320px;
     background:rgba(37,46,51,0.0); border-color:rgba(60,74,82,0.0); padding:4px 6px; }
   body.fsmode #chatWrap:hover, body.fsmode #chatWrap:focus-within {
@@ -4433,8 +4440,9 @@ function renderHpPop(cat){
   var ov=el('hpPop'); if(!ov) return;
   var label=(CAT_NAMES&&CAT_NAMES[cat])||cat;
   var a=archetypeById(myArch);
-  var chips=ARCHETYPES.filter(function(x){return x.cat===cat;}).map(function(x){
-    return '<button class="archChip'+(x.id===myArch?' on':'')+'" data-id="'+x.id+'">'+esc(x.name)+'</button>';
+  // sadece secili arketip gorunur; diger secenekler gizli (secim arketip kartlarindan yapilir)
+  var chips=ARCHETYPES.filter(function(x){return x.cat===cat && x.id===myArch;}).map(function(x){
+    return '<button class="archChip on" data-id="'+x.id+'">'+esc(x.name)+'</button>';
   }).join('');
   ov.innerHTML='<div class="adCard hpPopCard">'
     +'<button class="adClose" id="hpClose">&times;</button>'
