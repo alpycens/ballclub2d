@@ -428,15 +428,15 @@
   #gameScale { transform-origin: top center; }
   #fsBtn { flex:0 0 auto; padding:5px 12px; font-size:12px; }
   body.fsmode { justify-content:flex-start; align-items:flex-start; padding:0; margin:0; overflow:hidden; }
-  body.fsmode #gameWrap { margin-top:0; width:100vw; height:100vh; }
-  body.fsmode #gameScale { position:relative; width:100vw; height:100vh; }
+  body.fsmode #gameWrap { margin-top:0; width:100vw; height:100vh; height:100dvh; }
+  body.fsmode #gameScale { position:relative; width:100vw; height:100vh; height:100dvh; }
   body.fsmode #menu, body.fsmode #lobby { margin-top:0; }
-  /* tam ekranda ust/alt cubuk ve sohbet tuvalin uzerine biner */
-  body.fsmode #topBar { position:absolute; top:0; left:0; width:100vw; box-sizing:border-box; z-index:5;
+  /* tam ekranda ust/alt cubuk ve sohbet GERCEK gorunum penceresine sabit (webview 100vh tasmasini onler) */
+  body.fsmode #topBar { position:fixed; top:0; left:0; width:100vw; box-sizing:border-box; z-index:6;
     background:rgba(16,22,20,0.94); border:none; border-radius:0; }
-  body.fsmode #botBar { position:absolute; bottom:0; top:auto; left:0; width:100vw; box-sizing:border-box; z-index:5; flex-wrap:wrap; row-gap:4px;
+  body.fsmode #botBar { position:fixed; bottom:0; top:auto; left:0; width:100vw; box-sizing:border-box; z-index:6; flex-wrap:wrap; row-gap:4px;
     background:rgba(16,22,20,0.94); border:none; border-radius:0; }
-  body.fsmode #chatWrap { position:absolute; left:10px; bottom:52px; z-index:4; width:320px;
+  body.fsmode #chatWrap { position:fixed; left:10px; bottom:52px; z-index:5; width:320px;
     background:rgba(37,46,51,0.0); border-color:rgba(60,74,82,0.0); padding:4px 6px; }
   body.fsmode #chatWrap:hover, body.fsmode #chatWrap:focus-within {
     background:rgba(18,26,22,0.82); border-color:rgba(96,116,128,0.7); padding:8px 12px; }
@@ -1239,7 +1239,7 @@
 
   <div class="mtabc" id="tab-arch" style="display:none">
     <div class="settitle" style="margin-bottom:6px">PICK AN ARCHETYPE</div>
-    <div class="onHint" style="margin-bottom:10px">Each archetype sets minimum attributes (min 65). Spend level points on top, FC Clubs style.</div>
+    <div class="onHint" style="margin-bottom:10px">Each archetype has its own starting stats. You earn 1 point per level (none at Lv 1); a single stat caps at 120.</div>
     <div id="archList"></div>
   </div>
 
@@ -1687,6 +1687,15 @@ function botStatsFor(diff, pos){
   var lvl = BOT_STATS[Math.max(0,Math.min(4,diff))] || BOT_STATS[2];
   return (lvl && lvl[pos]) ? lvl[pos] : DEF_STATS;
 }
+// Bot baz arketipleri: def=Boss, mid=Recycler(CM), fwd=Finisher, gk=Boss
+var BOT_ARCH = { gk:'boss', def:'boss', mid:'recycler', fwd:'finisher' };
+// Oyuncunun o mevkideki baslangic statinin %20 fazlasi (10-120 olcegi, cap 120)
+function botStats120(pos){
+  var a = archetypeById(BOT_ARCH[pos] || 'recycler');
+  var o = {};
+  STAT_KEYS.forEach(function(k){ o[k] = Math.min(STAT_MAX, Math.round(archMinFor(a,k)*1.2)); });
+  return o;
+}
 function cleanBotStat(s){
   var o = {};
   ['shot','curve','sprint','drib','power','energy','recovery','control'].forEach(function(k){
@@ -1710,7 +1719,7 @@ function cleanBotStatsTable(t){
 var STAT_KEYS = ['shot','curve','sprint','drib','power','energy','recovery','control'];
 var STAT_LABELS = { shot:'Long ball power', curve:'Curve', sprint:'Sprint speed', drib:'Dribbling speed', power:'Strength (push/resist)', energy:'Max energy (sprint time)', recovery:'Stamina recovery (regen)', control:'First touch (ball control)' };
 // ---- STAT OLCEGI: ekran/ag/depo 0-100 (min 65), motor ici 1-10 (0-100 / 10) ----
-var STAT_MIN = 10, STAT_MAX = 100;         // ekran olcegi genel sinir
+var STAT_MIN = 10, STAT_MAX = 120;         // bir stat icin hard cap = 120
 var STAT_FLOOR = 65;                        // arketipsiz taban
 var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65, recovery:65, control:65 };
 
@@ -1743,8 +1752,8 @@ var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
 function archetypeById(id){ for(var i=0;i<ARCHETYPES.length;i++) if(ARCHETYPES[i].id===id) return ARCHETYPES[i]; return ARCHETYPES[0]; }
 
 // Seviye -> dagitilabilir puan havuzu (arketip minimumlarinin ustune)
-var LVL_MAX = 100, BASE_POOL = 10, POOL_MAX = 120;   // Lv1 -> 10 puan, Lv100 -> 120 puan
-function poolForLevel(lv){ lv = Math.max(1, Math.min(LVL_MAX, lv||1)); return Math.round(BASE_POOL + (lv-1)*(POOL_MAX-BASE_POOL)/(LVL_MAX-1)); }
+var LVL_MAX = 100, BASE_POOL = 0, POOL_MAX = 99;   // Lv1 -> 0 puan (bastа dagitim yok), her lvl +1 puan
+function poolForLevel(lv){ lv = Math.max(1, Math.min(LVL_MAX, lv||1)); return lv-1; }   // seviye basina 1 puan
 // stat tavani: Lv1 -> 75, Lv100 -> 100 (lineer)
 function lvlCap(){ var L=Math.max(1,Math.min(LVL_MAX, myLevel||1)); return Math.round(75 + (L-1)*(STAT_MAX-75)/(LVL_MAX-1)); }
 function xpForNext(lv){ return 120 + (lv-1)*35; }   // bir sonraki seviye icin gereken XP
@@ -2001,7 +2010,7 @@ function buildGameFromRoster(){
     p.kit = cleanKit(s.kit);
     p.role = s.pos || 'mid';
     p.keeper = (p.role==='gk');
-    if(s.bot) applyStats(p, botStatsFor(BOT_DIFF, p.role), true);
+    if(s.bot) applyStats(p, botStats120(p.role), false);   // oyuncu baslangicindan %20 iyi
     G.players.push(p);
   });
   assignJerseyNumbers();
@@ -4161,10 +4170,12 @@ function savePlayer(){ try{
 function saveStats(){ savePlayer(); }
 
 // baslangic min'i arketibin ozelligine gore 65-75 arasi (guclu statlar daha yuksek baslar)
-function archMinFor(a,k){ var rm=(a&&a.min&&a.min[k])||STAT_FLOOR; return Math.max(65, Math.min(75, Math.round(65 + (rm-65)/25*10))); }
+// baslangic stati = arketibin kendi tabani (arketipe gore degisir)
+function archMinFor(a,k){ var rm=(a&&a.min&&a.min[k]); if(typeof rm!=='number') rm=STAT_FLOOR; return Math.max(40, Math.min(STAT_MAX, Math.round(rm))); }
 function archMin(k){ return archMinFor(archetypeById(myArch), k); }
 // tavan = min(seviye tavani 75->100, arketibin o stat icin ust siniri) => mevki/arketip kimligi
-function archMax(k){ var a=archetypeById(myArch); var am=(a.max&&a.max[k])||STAT_MAX; return Math.max(archMin(k), Math.min(STAT_MAX, am)); }
+// her stat icin ust sinir = 120 (universal hard cap); arketip kimligi baslangic statindan gelir
+function archMax(k){ return STAT_MAX; }
 function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(archMax(k), (st&&st[k])||archMin(k))); }); return o; }
 // arketip sinirlarina cek VE seviye havuzuna sigdir (eski kayitlar havuzu asmissa fazlasini kirpar -> + butonu acilir)
 function clampToPool(st){
@@ -4258,9 +4269,9 @@ function buildStatRows(rowsId, leftId){
     minus.onclick = function(){ if(statsLocked()) return; if(myStats[k]>mn){ myStats[k]--; savePlayer(); renderProfile(); pushMyStats(); } };
     var bar = document.createElement('div'); bar.className='sbar2';
     // tavan cizgisi
-    var capMark = document.createElement('div'); capMark.className='scap'; capMark.style.left = Math.max(0,Math.min(100,((mx-50)/50)*100))+'%';
+    var capMark = document.createElement('div'); capMark.className='scap'; capMark.style.left = Math.max(0,Math.min(100,((mx-50)/(STAT_MAX-50))*100))+'%';
     var fill = document.createElement('div'); fill.className='sfill';
-    fill.style.width = Math.max(4, Math.round(((myStats[k]-50)/50)*100)) + '%';
+    fill.style.width = Math.max(4, Math.round(((myStats[k]-50)/(STAT_MAX-50))*100)) + '%';
     if(myStats[k]>=85) fill.classList.add('hi'); else if(myStats[k]>=75) fill.classList.add('mid');
     bar.appendChild(fill); bar.appendChild(capMark);
     var val = document.createElement('span'); val.className='sval'; val.textContent=myStats[k];
@@ -4331,7 +4342,7 @@ function classLevelOf(cat){ try{ return levelFromTotalXp((CLASS&&CLASS[cat]?CLAS
 function buildForArch(a){
   var cat=a.cat||'MID';
   var base = (cat===myCat) ? myStats : ((CLASS&&CLASS[cat]&&CLASS[cat].stats) ? CLASS[cat].stats : freshStatsFor((CLASS&&CLASS[cat]?CLASS[cat].arch:a.id)));
-  var o={}; STAT_KEYS.forEach(function(k){ var mn=archMinFor(a,k), mx=Math.min(STAT_MAX,(a.max&&a.max[k])||STAT_MAX); o[k]=Math.max(mn,Math.min(mx,(base&&base[k])||mn)); });
+  var o={}; STAT_KEYS.forEach(function(k){ var mn=archMinFor(a,k); o[k]=Math.max(mn,Math.min(STAT_MAX,(base&&base[k])||mn)); });
   return o;
 }
 function ovrOf(st){ var s=0; STAT_KEYS.forEach(function(k){ s+=st[k]||0; }); return Math.round(s/STAT_KEYS.length); }
@@ -4369,8 +4380,8 @@ function openArchDetail(id){
   var sw=ARCH_SW[id]||{strong:[],weak:[]};
   var sel=(id===myArch), locked=statsLocked();
   var bars = STAT_KEYS.map(function(k){
-    var mn=archMinFor(a,k), mx=(a.max&&a.max[k])||100;   // arketibe gore baslangic (65-75) -> tavan
-    var left=Math.max(0,(mn-50)/50*100), width=Math.max(4,(mx-mn)/50*100);
+    var mn=archMinFor(a,k), mx=STAT_MAX;                  // arketibe gore baslangic -> 120 tavan
+    var left=Math.max(0,(mn-50)/(STAT_MAX-50)*100), width=Math.max(4,(mx-mn)/(STAT_MAX-50)*100);
     return '<div class="adStat"><span class="adK">'+STAT_SHORT[k]+'</span>'
       +'<span class="adBar"><span class="adFill" style="margin-left:'+left.toFixed(1)+'%;width:'+width.toFixed(1)+'%"></span></span>'
       +'<span class="adV">'+mn+'–'+mx+'</span></div>';
@@ -4442,10 +4453,10 @@ function drawStatRadar(){
   for(var i=0;i<n;i++){ var pe=pt(i,R); cx.strokeStyle='rgba(255,255,255,0.08)'; cx.beginPath(); cx.moveTo(cxp,cyp); cx.lineTo(pe[0],pe[1]); cx.stroke();
     var pl=pt(i,R+15); cx.fillText(STAT_SHORT[STAT_KEYS[i]], pl[0], pl[1]); }
   cx.beginPath();
-  for(var i=0;i<=n;i++){ var k=STAT_KEYS[i%n]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/50)); var p=pt(i%n,R*f); if(i===0)cx.moveTo(p[0],p[1]); else cx.lineTo(p[0],p[1]); }
+  for(var i=0;i<=n;i++){ var k=STAT_KEYS[i%n]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/(STAT_MAX-50))); var p=pt(i%n,R*f); if(i===0)cx.moveTo(p[0],p[1]); else cx.lineTo(p[0],p[1]); }
   cx.closePath(); cx.fillStyle='rgba(142,209,123,0.26)'; cx.fill();
   cx.strokeStyle='#8ED17B'; cx.lineWidth=2; cx.stroke();
-  for(var i=0;i<n;i++){ var k=STAT_KEYS[i]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/50)); var p=pt(i,R*f); cx.fillStyle='#CDE6B4'; cx.beginPath(); cx.arc(p[0],p[1],3,0,Math.PI*2); cx.fill(); }
+  for(var i=0;i<n;i++){ var k=STAT_KEYS[i]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/(STAT_MAX-50))); var p=pt(i,R*f); cx.fillStyle='#CDE6B4'; cx.beginPath(); cx.arc(p[0],p[1],3,0,Math.PI*2); cx.fill(); }
 }
 function switchTab(id){
   if(typeof closeArchDetail==='function') closeArchDetail();
