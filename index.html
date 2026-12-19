@@ -1239,7 +1239,7 @@
 
   <div class="mtabc" id="tab-arch" style="display:none">
     <div class="settitle" style="margin-bottom:6px">PICK AN ARCHETYPE</div>
-    <div class="onHint" style="margin-bottom:10px">Each archetype has its own starting stats. You earn 1 point per level (none at Lv 1); a single stat caps at 120.</div>
+    <div class="onHint" style="margin-bottom:10px">Each archetype starts with its own stats (max 75). You earn 1 point per level (none at Lv 1); a single stat caps at 120.</div>
     <div id="archList"></div>
   </div>
 
@@ -1727,25 +1727,25 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65,
 var ARCHETYPES = [
   // ===== DEFENCE =====
   { id:'boss',     name:'Boss',     cat:'DEF', desc:'Commanding wall at the back',
-    min:{shot:64,curve:64,sprint:64,drib:64,power:88,energy:64,recovery:64,control:64}, max:{shot:80,curve:78,sprint:86,drib:78,power:100,energy:96,recovery:92,control:82} },
+    min:{shot:60,curve:60,sprint:60,drib:60,power:75,energy:60,recovery:60,control:60}, max:{shot:80,curve:78,sprint:86,drib:78,power:100,energy:96,recovery:92,control:82} },
   { id:'marauder', name:'Marauder', cat:'DEF', desc:'Overlapping, relentless full back',
-    min:{shot:64,curve:64,sprint:88,drib:64,power:82,energy:64,recovery:64,control:64}, max:{shot:85,curve:92,sprint:100,drib:94,power:85,energy:100,recovery:100,control:88} },
+    min:{shot:60,curve:60,sprint:75,drib:60,power:70,energy:60,recovery:60,control:60}, max:{shot:85,curve:92,sprint:100,drib:94,power:85,energy:100,recovery:100,control:88} },
   { id:'progressor',name:'Progressor',cat:'DEF', desc:'Ball-playing defender, starts attacks',
-    min:{shot:64,curve:88,sprint:64,drib:64,power:82,energy:64,recovery:64,control:64}, max:{shot:86,curve:94,sprint:92,drib:90,power:92,energy:98,recovery:96,control:98} },
+    min:{shot:60,curve:75,sprint:60,drib:60,power:70,energy:60,recovery:60,control:60}, max:{shot:86,curve:94,sprint:92,drib:90,power:92,energy:98,recovery:96,control:98} },
   // ===== MIDFIELD =====
   { id:'recycler', name:'Recycler', cat:'MID', desc:'Metronome, keeps the ball ticking',
-    min:{shot:64,curve:64,sprint:64,drib:88,power:64,energy:77,recovery:82,control:64}, max:{shot:84,curve:92,sprint:88,drib:92,power:92,energy:100,recovery:100,control:98} },
+    min:{shot:60,curve:60,sprint:60,drib:75,power:60,energy:65,recovery:70,control:60}, max:{shot:84,curve:92,sprint:88,drib:92,power:92,energy:100,recovery:100,control:98} },
   { id:'maestro',  name:'Maestro',  cat:'MID', desc:'Creative conductor, final pass',
-    min:{shot:64,curve:77,sprint:64,drib:88,power:64,energy:64,recovery:64,control:82}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:90,control:100} },
+    min:{shot:60,curve:65,sprint:60,drib:75,power:60,energy:60,recovery:60,control:70}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:90,control:100} },
   { id:'disruptor',name:'Disruptor',cat:'MID', desc:'Box-to-box engine, covers everywhere',
-    min:{shot:64,curve:64,sprint:64,drib:64,power:88,energy:82,recovery:64,control:64}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
+    min:{shot:60,curve:60,sprint:60,drib:60,power:75,energy:70,recovery:60,control:60}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
   // ===== FORWARD =====
   { id:'finisher', name:'Finisher', cat:'FWD', desc:'Clinical in front of goal',
-    min:{shot:88,curve:82,sprint:64,drib:64,power:64,energy:64,recovery:64,control:77}, max:{shot:100,curve:94,sprint:98,drib:92,power:86,energy:88,recovery:84,control:98} },
+    min:{shot:75,curve:70,sprint:60,drib:60,power:60,energy:60,recovery:60,control:65}, max:{shot:100,curve:94,sprint:98,drib:92,power:86,energy:88,recovery:84,control:98} },
   { id:'target',   name:'Target',   cat:'FWD', desc:'Powerful hold-up target man',
-    min:{shot:82,curve:77,sprint:64,drib:64,power:88,energy:64,recovery:64,control:64}, max:{shot:100,curve:86,sprint:86,drib:82,power:100,energy:90,recovery:86,control:90} },
+    min:{shot:70,curve:65,sprint:60,drib:60,power:75,energy:60,recovery:60,control:60}, max:{shot:100,curve:86,sprint:86,drib:82,power:100,energy:90,recovery:86,control:90} },
   { id:'magician', name:'Magician', cat:'FWD', desc:'Flair dribbler, unpredictable',
-    min:{shot:64,curve:77,sprint:88,drib:82,power:64,energy:64,recovery:64,control:64}, max:{shot:94,curve:100,sprint:100,drib:100,power:78,energy:92,recovery:90,control:100} }
+    min:{shot:60,curve:65,sprint:75,drib:70,power:60,energy:60,recovery:60,control:60}, max:{shot:94,curve:100,sprint:100,drib:100,power:78,energy:92,recovery:90,control:100} }
 ];
 var DEFAULT_ARCH = { DEF:'boss', MID:'recycler', FWD:'finisher' };
 var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
@@ -2738,8 +2738,7 @@ function botThink(){
           if(botKick(p, tax, tay, tspd, (relax!==null?relax:0.28))){ req.passReq=0; req.shootReq=0; req.cpassReq=0; req.cshootReq=0; }
           else {
             p.throughKick = false;
-            var ls=lineupSpot(tax, tay);
-            var w3=avoidBallPath(p, ls.x, ls.y);
+            var w3=behindBallSpot(p, tax, tay);
             var rSprint = D.sprint && p.stamina>D.stamMin*0.35 && !p.lock &&
                           Math.hypot(w3.x-p.x, w3.y-p.y) > 110;
             moveBot(p, w3.x, w3.y, rSprint);
@@ -2750,8 +2749,7 @@ function botThink(){
           var aimY = gy + rnd(-GOAL_H*D.aimErr, GOAL_H*D.aimErr);
           var minD = distGoal < 170 ? 0.15 : (distGoal < 320 ? 0.35 : 0.5);
           if(!botKick(p, gx, aimY, SHOOT_SPD, (relax!==null?relax:minD))){
-            var ls2=lineupSpot(gx, aimY);
-            var w2=avoidBallPath(p, ls2.x, ls2.y);
+            var w2=behindBallSpot(p, gx, aimY);
             var lSprint = D.sprint && p.stamina>D.stamMin*0.5 && !p.lock &&
                           Math.hypot(w2.x-p.x, w2.y-p.y) > 110;
             moveBot(p, w2.x, w2.y, lSprint);
@@ -2760,8 +2758,7 @@ function botThink(){
           // baski altinda veya daha iyi konumdaki arkadasa pas
           var pm = bestPassMate(p, t);
           if(!botKick(p, pm.x, pm.y, PASS_SPD, (relax!==null?relax:0.30))){
-            var ls3 = lineupSpot(pm.x, pm.y);
-            var w4 = avoidBallPath(p, ls3.x, ls3.y);
+            var w4 = behindBallSpot(p, pm.x, pm.y);
             moveBot(p, w4.x, w4.y, D.sprint && p.stamina>D.stamMin*0.5 && !p.lock && Math.hypot(w4.x-p.x,w4.y-p.y)>110);
           }
         } else if(p.holdMs > 1100){
@@ -2778,8 +2775,7 @@ function botThink(){
           if(alignD > 0.45){
             moveBot(p, gx, gy, drSprint);            // arkasindayim: kaleye dogru it
           } else {
-            var lsD = lineupSpot(gx, gy);            // yandayim: once arkasina gec
-            var wD = avoidBallPath(p, lsD.x, lsD.y);
+            var wD = behindBallSpot(p, gx, gy);      // yandayim: topun etrafindan arkasina dolan
             moveBot(p, wD.x, wD.y, false);
           }
         }
@@ -2820,8 +2816,7 @@ function botThink(){
           var tgX, tgY;
           if(alignDot > alignNeed){ tgX = ball.x; tgY = ball.y; }  // hattayim: topa bastir
           else {
-            var lsc = lineupSpot(aimTX, aimTY);
-            var wp = avoidBallPath(p, lsc.x, lsc.y);              // topa carpmadan arkasina dolan
+            var wp = behindBallSpot(p, aimTX, aimTY);             // bilardo: dogru taraftan arkasina dolan
             tgX = wp.x; tgY = wp.y;
           }
           moveBot(p, tgX, tgY, sprint);
@@ -3085,6 +3080,26 @@ function lineupSpot(ax, ay){
   var ball=G.ball;
   var dx=ball.x-ax, dy=ball.y-ay, l=Math.sqrt(dx*dx+dy*dy)||1;
   return { x: ball.x + dx/l*(PR+BR+2), y: ball.y + dy/l*(PR+BR+2) };
+}
+// BILARDO: topu (ax,ay) hedefine gondermek icin botun gidecegi vurus noktasi.
+// Topun hedefe gore ARKASINA gec. Yanlis taraftaysan (yol topun uzerinden geciyorsa)
+// topun etrafindan, BOTA YAKIN taraftan dolan; boylece hic gec kalmadan dogru tarafa varirsin.
+function behindBallSpot(p, ax, ay, standoff){
+  var ball=G.ball;
+  standoff = standoff || (PR+BR+15);
+  var dx=ball.x-ax, dy=ball.y-ay, l=Math.sqrt(dx*dx+dy*dy)||1;
+  var ux=dx/l, uy=dy/l;                                  // hedeften topa birim yon = topun arkasi
+  var spotX=ball.x+ux*standoff, spotY=ball.y+uy*standoff;
+  // zaten vurus hattinin gerisindeysem (temas topu hedefe iter) dogrudan topa git
+  var toBallX=ball.x-p.x, toBallY=ball.y-p.y, tbl=Math.sqrt(toBallX*toBallX+toBallY*toBallY)||1;
+  var approachDot=(toBallX/tbl)*ux + (toBallY/tbl)*uy;   // <0 ise zaten arkadan geliyorum
+  if(approachDot < -0.15) return { x:spotX, y:spotY };
+  // on/yan taraftayim: topun etrafindan dolan. Hatta dik eksende bota yakin yone kac.
+  var sideX=-uy, sideY=ux;
+  if((toBallX*sideX + toBallY*sideY) < 0){ sideX=-sideX; sideY=-sideY; }   // bota yakin taraf
+  var r=PR+BR+20;
+  // dolasma noktasi: topun yani + biraz arkasi (ray gibi), hep dogru tarafa yonelt
+  return { x: ball.x + sideX*r + ux*(standoff*0.5), y: ball.y + sideY*r + uy*(standoff*0.5) };
 }
 
 /* ================= AĞ ================= */
