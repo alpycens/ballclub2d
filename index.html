@@ -3808,7 +3808,9 @@ function render(v){
   // mini harita (alt-orta): tum saha + oyuncular, seffaf
   (function(){
     var mw = 150, mh = Math.round(mw * (H/W));
-    var mx = Math.round((VIEW_W - mw)/2), my = VIEW_H - mh - 10;
+    // tam ekranda alt bar (overlay) minimabi kapatmasin: yukari kaldir
+    var botGap = document.body.classList.contains('fsmode') ? 54 : 10;
+    var mx = Math.round((VIEW_W - mw)/2), my = VIEW_H - mh - botGap;
     var sx = mw/W, sy = mh/H;
     ctx.globalAlpha = 0.30;
     ctx.fillStyle = '#0F1417';
