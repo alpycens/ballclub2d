@@ -395,8 +395,10 @@
   #hintToggle { flex:0 0 auto; width:auto; padding:5px 12px; font-size:11px; font-weight:700;
                 background:#27362E; border:1px solid #3A4C40; border-radius:7px; color:#CDE6B4; }
   #hintToggle:hover { background:#324539; }
-  #botBar.hintHidden #ctrlHint { display:none; }
-  #botBar.hintHidden #stamWrap { flex:1 1 auto; }
+  body.noHints #ctrlHint { display:none; }
+  #topBar { gap:12px; }
+  #scoreBox, #topRight { flex:0 0 auto; }
+  #ctrlHint { padding:2px 0; }
   #chatWrap { width:1000px; margin-top:8px; background:rgba(37,46,51,0.14);
               border:1px solid rgba(60,74,82,0.30);
               transition:background .15s, border-color .15s;
@@ -432,9 +434,9 @@
   /* tam ekranda ust/alt cubuk ve sohbet tuvalin uzerine biner */
   body.fsmode #topBar { position:absolute; top:0; left:0; width:100vw; box-sizing:border-box; z-index:5;
     background:rgba(16,22,20,0.94); border:none; border-radius:0; }
-  body.fsmode #botBar { position:absolute; top:44px; bottom:auto; left:0; width:100vw; box-sizing:border-box; z-index:5; flex-wrap:wrap; row-gap:4px;
+  body.fsmode #botBar { position:absolute; bottom:0; top:auto; left:0; width:100vw; box-sizing:border-box; z-index:5; flex-wrap:wrap; row-gap:4px;
     background:rgba(16,22,20,0.94); border:none; border-radius:0; }
-  body.fsmode #chatWrap { position:absolute; left:10px; bottom:12px; z-index:4; width:320px;
+  body.fsmode #chatWrap { position:absolute; left:10px; bottom:52px; z-index:4; width:320px;
     background:rgba(37,46,51,0.0); border-color:rgba(60,74,82,0.0); padding:4px 6px; }
   body.fsmode #chatWrap:hover, body.fsmode #chatWrap:focus-within {
     background:rgba(18,26,22,0.82); border-color:rgba(96,116,128,0.7); padding:8px 12px; }
@@ -1540,6 +1542,7 @@
       <span class="teamChip" id="dotB" style="background:#5689E5"></span>
       <span id="clock"></span>
     </div>
+    <div id="ctrlHint"></div>
     <div id="topRight">
       <div id="roomInfo"></div>
       <button class="miniBtn" id="copyBtn" style="display:none">Copy</button>
@@ -1620,8 +1623,7 @@
   <canvas id="cv" width="1000" height="520"></canvas>
   <div id="botBar" class="hintHidden">
     <div id="stamWrap">SPRINT <div id="stamOuter"><div id="stamFill"></div></div></div>
-    <button id="hintToggle" title="Show/hide controls">Controls</button>
-    <div id="ctrlHint"></div>
+    <button id="hintToggle" title="Show/hide controls">Hide controls</button>
     <button id="leaveBtn">Back to Menu</button>
   </div>
   <div id="chatWrap">
@@ -4160,7 +4162,7 @@ function saveStats(){ savePlayer(); }
 function archMinFor(a,k){ var rm=(a&&a.min&&a.min[k])||STAT_FLOOR; return Math.max(65, Math.min(75, Math.round(65 + (rm-65)/25*10))); }
 function archMin(k){ return archMinFor(archetypeById(myArch), k); }
 // tavan = min(seviye tavani 75->100, arketibin o stat icin ust siniri) => mevki/arketip kimligi
-function archMax(k){ var a=archetypeById(myArch); var am=(a.max&&a.max[k])||STAT_MAX; return Math.max(archMin(k), Math.min(lvlCap(), am)); }
+function archMax(k){ var a=archetypeById(myArch); var am=(a.max&&a.max[k])||STAT_MAX; return Math.max(archMin(k), Math.min(STAT_MAX, am)); }
 function clampToArch(st){ var o={}; STAT_KEYS.forEach(function(k){ o[k]=Math.max(archMin(k), Math.min(archMax(k), (st&&st[k])||archMin(k))); }); return o; }
 function poolTotal(){ return poolForLevel(myLevel); }
 function poolUsed(){ var n=0; STAT_KEYS.forEach(function(k){ n += Math.max(0, (myStats[k]||archMin(k)) - archMin(k)); }); return n; }
@@ -4310,6 +4312,14 @@ var ARCH_SW = {
 var CAT_NAMES = { GK:'Goalkeeper', DEF:'Defender', MID:'Midfielder', FWD:'Forward' };
 function archPotential(a){ var s=0,n=0; STAT_KEYS.forEach(function(k){ s+=(a.max&&a.max[k])||75; n++; }); return Math.round(s/n); }
 function classLevelOf(cat){ try{ return levelFromTotalXp((CLASS&&CLASS[cat]?CLASS[cat].xp:0)||0).level; }catch(e){ return 1; } }
+// oyuncunun o arketip icin GUNCEL build'i (kendi dagittigi statlar, arketibe gore sinirli)
+function buildForArch(a){
+  var cat=a.cat||'MID';
+  var base = (cat===myCat) ? myStats : ((CLASS&&CLASS[cat]&&CLASS[cat].stats) ? CLASS[cat].stats : freshStatsFor((CLASS&&CLASS[cat]?CLASS[cat].arch:a.id)));
+  var o={}; STAT_KEYS.forEach(function(k){ var mn=archMinFor(a,k), mx=Math.min(STAT_MAX,(a.max&&a.max[k])||STAT_MAX); o[k]=Math.max(mn,Math.min(mx,(base&&base[k])||mn)); });
+  return o;
+}
+function ovrOf(st){ var s=0; STAT_KEYS.forEach(function(k){ s+=st[k]||0; }); return Math.round(s/STAT_KEYS.length); }
 function renderArchList(){
   var host=el('archList'); if(!host) return;
   var locked=statsLocked();
@@ -4318,23 +4328,23 @@ function renderArchList(){
     var inCat = ARCHETYPES.filter(function(a){ return (a.cat||'MID')===cat[0]; });
     if(!inCat.length) return;
     html += '<div class="pcGroupHd">'+cat[1]+'<span>CLASS Lv '+classLevelOf(cat[0])+'</span></div><div class="pcGrid">';
+    var clvl=classLevelOf(cat[0]);
     inCat.forEach(function(a){
       var sel=(a.id===myArch);
-      var top=STAT_KEYS.slice().sort(function(x,y){ return ((a.max&&a.max[y])||0)-((a.max&&a.max[x])||0); }).slice(0,3);
-      var chips=top.map(function(k){ return '<div class="pcStat"><b>'+((a.max&&a.max[k])||0)+'</b><span>'+STAT_SHORT[k]+'</span></div>'; }).join('');
-      var sw=ARCH_SW[a.id]||{strong:[]};
-      var tags=sw.strong.slice(0,2).map(function(t){ return '<span class="pcTag">'+esc(t)+'</span>'; }).join('');
+      var bs=buildForArch(a);                 // oyuncunun GUNCEL statlari (bu arketip icin)
+      var top=STAT_KEYS.slice().sort(function(x,y){ return (bs[y]||0)-(bs[x]||0); }).slice(0,3);
+      var chips=top.map(function(k){ return '<div class="pcStat"><b>'+bs[k]+'</b><span>'+STAT_SHORT[k]+'</span></div>'; }).join('');
       html += '<div class="pcard cat-'+cat[0]+(sel?' sel':'')+'" data-id="'+a.id+'">'
-        + '<div class="pcHead"><span class="pcRat">'+archPotential(a)+'</span><span class="pcPos">'+cat[0]+'</span></div>'
+        + '<div class="pcHead"><span class="pcRat">'+ovrOf(bs)+'</span><span class="pcPos">'+cat[0]+' &middot; Lv '+clvl+'</span></div>'
         + '<div class="pcName">'+esc(a.name)+'</div>'
         + '<div class="pcStats">'+chips+'</div>'
-        + '<button class="pcSel'+(sel?' on':'')+'" data-sel="'+a.id+'"'+(locked?' disabled':'')+'>'+(sel?'&#10003; ACTIVE':'SELECT')+'</button>'
+        + '<button class="pcSel'+(sel?' on':'')+'" data-sel="'+a.id+'"'+(locked?' disabled':'')+'>'+(sel?'&#10003; ACTIVE &middot; EDIT':'SELECT')+'</button>'
         + '</div>';
     });
     html += '</div>';
   });
   host.innerHTML=html;
-  Array.prototype.forEach.call(host.querySelectorAll('.pcSel'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); if(statsLocked())return; selectArchetype(this.getAttribute('data-sel')); renderArchList(); }; });
+  Array.prototype.forEach.call(host.querySelectorAll('.pcSel'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); if(statsLocked())return; var id=this.getAttribute('data-sel'); selectArchetype(id); renderArchList(); var a=archetypeById(id); if(a && typeof openHpPop==='function') openHpPop(a.cat||'MID'); }; });
   Array.prototype.forEach.call(host.querySelectorAll('.pcView'),function(btn){ btn.onclick=function(e){ e.stopPropagation(); openArchDetail(this.getAttribute('data-view')); }; });
   Array.prototype.forEach.call(host.querySelectorAll('.pcard'),function(c){ c.onclick=function(){ openArchDetail(this.getAttribute('data-id')); }; });
 }
@@ -5736,12 +5746,12 @@ el('endMatchBtn').onclick = endMatch;
 
 el('leaveBtn').onclick = function(){ softLeaveToMenu(); };
 (function(){
-  var bar=el('botBar'), tg=el('hintToggle'); if(!bar||!tg) return;
-  function apply(hidden){ bar.classList.toggle('hintHidden', hidden); tg.textContent = hidden ? 'Controls' : 'Hide controls'; }
+  var tg=el('hintToggle'); if(!tg) return;
+  function apply(hidden){ document.body.classList.toggle('noHints', hidden); tg.textContent = hidden ? 'Controls' : 'Hide controls'; }
   var saved; try{ saved = localStorage.getItem('bc2d_hint'); }catch(e){}
   apply(saved === 'hide');   // varsayilan: gorunur (gizlemek isteyen kapatir)
   tg.onclick = function(){
-    var hidden = !bar.classList.contains('hintHidden');
+    var hidden = !document.body.classList.contains('noHints');
     apply(hidden);
     try{ localStorage.setItem('bc2d_hint', hidden ? 'hide' : 'show'); }catch(e){}
   };
