@@ -193,7 +193,7 @@
   .sfill.mid { background:#5B8C3E; }
   .sfill.hi  { background:#E5B356; }
 
-  #archList { display:flex; flex-direction:row; gap:8px; align-items:flex-start; }
+  #archList { display:block; }
   .archCol { flex:1 1 0; min-width:0; display:flex; flex-direction:column; gap:7px; }
   .archCard { padding:8px 9px; background:#1B2830; border:1px solid #2E4756; border-radius:8px; cursor:pointer;
               transition:background .12s, border-color .12s; }
@@ -1023,40 +1023,33 @@
   #hpPop .archChips { margin:4px 0 14px; }
   #hpPop .archChip { padding:8px 10px; font-size:12px; }
   /* ===== ARCHETYPES ekrani: oyuncu kartlari ===== */
-  .pcGroupHd { display:flex; align-items:center; justify-content:space-between; font-size:14px; font-weight:900; font-style:italic;
-    letter-spacing:1px; color:#D8BE73; margin:18px 0 10px; }
-  .pcGroupHd:first-child { margin-top:2px; }
-  .pcGroupHd span { color:#8FA3AB; font-weight:700; font-size:10.5px; letter-spacing:1px; }
-  .pcGrid { display:grid; grid-template-columns:repeat(auto-fill,minmax(188px,1fr)); gap:13px; }
-  .pcard { position:relative; border-radius:15px; padding:15px; cursor:pointer; overflow:hidden; color:#fff;
-    border:1px solid rgba(255,255,255,0.10); box-shadow:0 10px 24px rgba(0,0,10,0.42);
-    transition:transform .1s, border-color .12s, box-shadow .12s;
-    background:linear-gradient(160deg,#2b3360,#191e3a); }
-  .pcard:hover { transform:translateY(-3px); border-color:rgba(216,190,115,0.5); }
-  .pcard.sel { border-color:#D8BE73; box-shadow:0 12px 28px rgba(216,190,115,0.3); }
+  .pcGroupHd { display:flex; align-items:baseline; gap:8px; font-size:12px; font-weight:900; font-style:italic;
+    letter-spacing:1px; color:#D8BE73; margin:12px 0 7px; }
+  .pcGroupHd:first-child { margin-top:0; }
+  .pcGroupHd span { color:#8FA3AB; font-weight:700; font-size:9.5px; letter-spacing:1px; }
+  .pcGrid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+  .pcard { position:relative; border-radius:12px; padding:10px; cursor:pointer; overflow:hidden; color:#fff;
+    border:1px solid rgba(255,255,255,0.10); box-shadow:0 6px 16px rgba(0,0,10,0.38);
+    transition:transform .1s, border-color .12s; background:linear-gradient(160deg,#2b3360,#191e3a); }
+  .pcard:hover { transform:translateY(-2px); border-color:rgba(216,190,115,0.5); }
+  .pcard.sel { border-color:#D8BE73; box-shadow:0 8px 20px rgba(216,190,115,0.28); }
   .cat-DEF { background:radial-gradient(135% 95% at 50% -22%, rgba(63,127,224,0.42), transparent 62%), linear-gradient(160deg,#20294d,#161a31); }
   .cat-MID { background:radial-gradient(135% 95% at 50% -22%, rgba(53,163,74,0.40), transparent 62%), linear-gradient(160deg,#1b2d29,#161a31); }
   .cat-FWD { background:radial-gradient(135% 95% at 50% -22%, rgba(224,99,58,0.42), transparent 62%), linear-gradient(160deg,#2e2336,#161a31); }
   .pcHead { display:flex; align-items:center; justify-content:space-between; }
-  .pcRat { font-size:30px; font-weight:900; font-style:italic; color:#F0E4C4; line-height:1; text-shadow:0 2px 6px rgba(0,0,0,0.45); }
-  .pcPos { font-size:10px; font-weight:800; letter-spacing:1px; color:#fff; background:rgba(0,0,0,0.32); padding:3px 8px; border-radius:6px; }
-  .pcName { font-size:20px; font-weight:900; font-style:italic; margin-top:7px; }
-  .pcRole { font-size:11px; color:rgba(210,224,255,0.72); margin:2px 0 11px; min-height:30px; line-height:1.3; }
-  .pcStats { display:flex; gap:6px; margin-bottom:11px; }
-  .pcStat { flex:1; text-align:center; background:rgba(0,0,0,0.26); border-radius:9px; padding:6px 2px; }
-  .pcStat b { display:block; font-size:17px; font-weight:800; }
-  .pcStat span { font-size:9px; color:#9FB2BA; letter-spacing:.5px; }
-  .pcTags { display:flex; flex-direction:column; gap:4px; margin-bottom:13px; min-height:46px; }
-  .pcTag { font-size:10px; color:#CDE0D6; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.08);
-    border-radius:6px; padding:3px 8px; line-height:1.25; }
-  .pcBtns { display:flex; gap:7px; }
-  .pcSel { flex:1; padding:9px 0; border:none; border-radius:9px; font-weight:800; font-size:12px; letter-spacing:.3px; cursor:pointer;
+  .pcRat { font-size:22px; font-weight:900; font-style:italic; color:#F0E4C4; line-height:1; text-shadow:0 2px 5px rgba(0,0,0,0.45); }
+  .pcPos { font-size:9px; font-weight:800; letter-spacing:1px; color:#fff; background:rgba(0,0,0,0.32); padding:2px 6px; border-radius:5px; }
+  .pcName { font-size:15px; font-weight:900; font-style:italic; margin:5px 0 8px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .pcStats { display:flex; gap:4px; margin-bottom:9px; }
+  .pcStat { flex:1; text-align:center; background:rgba(0,0,0,0.26); border-radius:7px; padding:4px 1px; }
+  .pcStat b { display:block; font-size:14px; font-weight:800; }
+  .pcStat span { font-size:8px; color:#9FB2BA; letter-spacing:.3px; }
+  .pcSel { width:100%; padding:7px 0; border:none; border-radius:8px; font-weight:800; font-size:11px; letter-spacing:.3px; cursor:pointer;
     background:linear-gradient(135deg,#E6CC7E,#D8BE73); color:#1a1405; }
   .pcSel:hover:not(:disabled){ filter:brightness(1.07); }
   .pcSel.on { background:rgba(216,190,115,0.16); color:#F0E4C4; border:1px solid #D8BE73; }
   .pcSel:disabled { opacity:.5; cursor:default; }
-  .pcView { padding:9px 12px; border:1px solid rgba(255,255,255,0.18); border-radius:9px; background:transparent; color:#CDE0D6; cursor:pointer; font-size:11px; }
-  .pcView:hover { background:rgba(255,255,255,0.08); }
+  @media (max-width:560px){ .pcGrid { grid-template-columns:repeat(2,1fr); } }
 </style>
 </head>
 <body>
@@ -4333,11 +4326,9 @@ function renderArchList(){
       var tags=sw.strong.slice(0,2).map(function(t){ return '<span class="pcTag">'+esc(t)+'</span>'; }).join('');
       html += '<div class="pcard cat-'+cat[0]+(sel?' sel':'')+'" data-id="'+a.id+'">'
         + '<div class="pcHead"><span class="pcRat">'+archPotential(a)+'</span><span class="pcPos">'+cat[0]+'</span></div>'
-        + '<div class="pcName">'+esc(a.name)+'</div><div class="pcRole">'+esc(a.desc||'')+'</div>'
+        + '<div class="pcName">'+esc(a.name)+'</div>'
         + '<div class="pcStats">'+chips+'</div>'
-        + '<div class="pcTags">'+tags+'</div>'
-        + '<div class="pcBtns"><button class="pcSel'+(sel?' on':'')+'" data-sel="'+a.id+'"'+(locked?' disabled':'')+'>'+(sel?'&#10003; ACTIVE':'SELECT')+'</button>'
-        + '<button class="pcView" data-view="'+a.id+'">Details</button></div>'
+        + '<button class="pcSel'+(sel?' on':'')+'" data-sel="'+a.id+'"'+(locked?' disabled':'')+'>'+(sel?'&#10003; ACTIVE':'SELECT')+'</button>'
         + '</div>';
     });
     html += '</div>';
