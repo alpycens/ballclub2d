@@ -1344,6 +1344,20 @@
   @media (max-width:1180px) { .socGrid { grid-template-columns:minmax(0,1fr); } } @media (max-width:560px) { #socList .socRow { flex-wrap:wrap; } #socList .socT { flex-basis:70%; } }
   #socList .socB { padding:7px 10px; }
   @media (max-width:560px) { #socList .socB { padding:7px 8px; } .hTop:has(#lobReturnBtn:not([style*="none"])) .hnWord { display:none; } }
+
+  /* FORMA / ARMA TASARIMI */
+  #kitPop { z-index:80; } .ds { display:grid; grid-template-columns:170px minmax(0,1fr); gap:20px; align-items:start; } .dsPv { display:flex; flex-direction:column; align-items:center; gap:12px; padding:16px 8px; background:#23523A; border:1px solid var(--line); border-radius:8px; } .ds-crest .dsPv { background:#15242F; padding:22px 8px; } .dsChip { text-align:center; } .dsChip img { width:66px; height:66px; display:block; margin:0 auto; } .dsChip small { font-size:13px; color:#CFE3D8; }
+  .dsRow { margin-bottom:12px; } .dsT { font:700 16px/1 'Rajdhani',sans-serif; color:#fff; margin-bottom:7px; } .dsG { display:grid; gap:6px; } .dsG.lg { grid-template-columns:repeat(auto-fill,minmax(74px,1fr)); } .dsG.sm { grid-template-columns:repeat(auto-fill,minmax(48px,1fr)); }
+  .dsB { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; min-width:0; padding:6px 2px 5px; background:#2B3F4E; border:2px solid transparent; border-radius:7px; color:#C8D8DF; font-size:12px; line-height:1.1; cursor:pointer; } .dsB:hover { background:#35505F; } .dsB.on { border-color:var(--gr); color:#fff; } .dsB svg { display:block; } .dsNo { font-style:normal; font-size:13px; line-height:34px; }
+  .dsSl { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:8px; } .dsS { display:flex; align-items:center; gap:7px; width:auto; padding:6px 11px; background:#2B3F4E; border:2px solid transparent; border-radius:7px; color:#DDE8ED; font-size:14px; cursor:pointer; } .dsS.on { border-color:var(--gr); color:#fff; } .dsS i { width:16px; height:16px; border-radius:4px; box-shadow:0 0 0 1px rgba(255,255,255,.45); }
+  .dsPal { display:grid; grid-template-columns:repeat(14,1fr); gap:5px; } .dsPal button { height:27px; border:1px solid rgba(255,255,255,.25); border-radius:5px; cursor:pointer; padding:0; min-width:0; } .dsPal button.on { outline:2px solid #fff; outline-offset:1px; } .dsPal button:hover { border-color:#fff; }
+  .kitTop { display:flex; align-items:center; gap:16px; margin-bottom:12px; } .kitTop .socNone { flex:1; } .kitNumW { display:flex; align-items:center; gap:8px; } .kitNumW label { margin:0; font-size:15px; white-space:nowrap; } #menu #kitNum { width:70px; padding:6px 8px; } .kitTop .btn2, .kitAct .btn2 { width:auto; margin:0; padding:8px 18px; }
+  .kitCard { width:820px; } .kitAct { display:flex; justify-content:flex-end; gap:8px; } .btn2.go { background:var(--gr); border-color:var(--gr); color:#08261A; } .btn2.go:hover { background:#53F0A8; } .kitErr { min-height:20px; color:#F2A08F; font-size:14px; margin:2px 0 6px; }
+  .kitPickBtn svg { flex:0 0 auto; margin:-3px 0; } .kitPickBtn { padding:5px 9px !important; }
+  .teamHeader > svg { flex:0 0 auto; } .teamHeader { flex-wrap:wrap; } .thKit { margin-left:auto; display:flex; } #clubEdit { width:auto; margin:0; flex:0 0 auto; } .thName { font-size:24px !important; line-height:1; } .thSub { font-size:14px !important; } .teamItem .tiL > svg { flex:0 0 auto; }
+  .ceTop { display:flex; gap:12px; margin-bottom:12px; } .ceTop > div { flex:1; } .ceTop .ceTag { flex:0 0 90px; } #ceTag { text-transform:uppercase; } .ceTabs { margin-bottom:12px; }
+  @media (min-width:861px) and (max-height:780px) { .dsPv svg { max-width:112px; height:auto; } .ds-crest .dsPv svg { max-width:92px; } .dsRow { margin-bottom:8px; } .dsB { padding:3px 2px; } .dsB svg { max-width:36px; height:auto; } .dsChip img { width:50px; height:50px; } }
+  @media (max-width:860px) { .ds { grid-template-columns:1fr; gap:12px; } .dsPv { flex-direction:row; justify-content:center; } .dsPv svg { max-width:100px; height:auto; } .dsPal { grid-template-columns:repeat(7,1fr); } .kitTop { flex-wrap:wrap; } .kitTop .socNone { flex-basis:100%; } #kitPop { align-items:flex-start; overflow-y:auto; } }
 </style>
 </head>
 <body>
@@ -1524,6 +1538,7 @@
       <button class="hubTab" data-mp="pos">POSITION</button>
       <button class="hubTab" data-mp="arch">ARCHETYPES</button>
       <button class="hubTab" data-mp="stats">ATTRIBUTES</button>
+      <button class="hubTab" data-mp="kit">KIT</button>
       <button class="hubTab" data-mp="prof">PROFILE</button>
     </div>
      <div id="hubPlayer" class="mpPane" data-mp="pos">
@@ -1552,18 +1567,14 @@
     </div>
   </div>
 
+    <div class="mpPane" data-mp="kit" id="paneKit">
+      <div class="kitTop"><p class="socNone">Your team wears this kit when you are captain.</p><div class="kitNumW"><label for="kitNum">Shirt number</label><input id="kitNum" type="number" min="1" max="99" value="10"></div><button class="btn2" id="kitFromClub" style="display:none">Use club kit</button></div>
+      <div id="myKitEd"></div>
+    </div>
     <div class="mpPane" data-mp="prof">
     <div id="nickBox">    <div class="settitle">NICKNAME</div>
     <input id="nameInp" maxlength="14" placeholder="Player">
 </div>
-    <div id="kitBox">
-      <div class="settitle">MY SHIRT NUMBER</div>
-      <div class="kitRow">
-        <label>Number</label>
-        <input id="kitNum" type="number" min="1" max="99" value="10">
-      </div>
-    </div>
-
     <div id="careerBox">
       <div class="settitle">CAREER STATS · per archetype</div>
       <div class="carHead"><span class="carName"></span><span class="carV"><small>GP</small></span><span class="carV"><small>G</small></span><span class="carV"><small>A</small></span><span class="carV"><small>T</small></span></div>
@@ -1606,6 +1617,8 @@
 
     <!-- takimim varken -->
     <div id="teamMine" style="display:none">
+      <div id="clubEd" style="display:none"></div>
+      <div id="clubView">
       <div id="teamHeader" class="teamHeader"></div>
       <div id="teamMembersBox">
         <div class="onColHead">Members <span id="teamMembersN">0</span></div>
@@ -1624,6 +1637,7 @@
         <button id="teamDisbandBtn" class="hostOnlyT" style="display:none; background:#7A3C3C">Disband</button>
       </div>
       <div id="teamMineMsg" class="onHint"></div>
+      </div>
     </div>
   </div>
   <div class="mtabc" id="tab-social" style="display:none">
@@ -1722,6 +1736,7 @@
     </div>
 
 <div id="pplBox"><button id="inviteAllBtn" class="btn2" style="display:none">Invite everyone</button><div id="onPlayersList" class="onList"></div><span id="onPlayersN" style="display:none">0</span></div></div>
+<div id="kitPop" class="adOverlay" style="display:none"></div>
 <div id="lobby">
   <div id="lobHead">
     <div class="lhBtns"><button id="lobMenuBtn" title="The room stays open (Esc)">Main Menu</button><button id="lobLeaveBtn" title="Leave this room">Leave Room</button></div>
@@ -3960,7 +3975,7 @@ function hostOnData(conn, msg){
         var c = RANKED.comp[msg.ruid];
         team = c.team; pos = c.pos || 'mid'; if(c.name) nm = c.name.slice(0,14);
       }
-      LOBBY.roster.push({ id:conn.peer, name:nm, team:team, pos:pos, bot:false, stats:cleanStats(msg.st), kit:cleanKit(msg.kit) });
+      LOBBY.roster.push({ id:conn.peer, name:nm, team:team, pos:pos, bot:false, stats:cleanStats(msg.st), kit:cleanKit(msg.kit), kd:cleanKitD(msg.kd) });
       pushLobby(); renderLobby();
       lchat('', 0, nm + ' joined the room', true);
       lchatBroadcast('', 0, nm + ' joined the room', true);
@@ -3981,11 +3996,7 @@ function hostOnData(conn, msg){
           rosterChanged();
         }
       }
-      else if(msg.a==='tcol' && (msg.team===0||msg.team===1) && captainOf(msg.team)===conn.peer){
-        LOBBY.cfg['tc'+msg.team] = cleanCol(msg.col, DEF_TEAM_COL[msg.team]);
-        TEAM_COL[msg.team] = LOBBY.cfg['tc'+msg.team];
-        saveGameCfg();
-      }
+      else if(msg.a==='tkit' && (msg.team===0||msg.team===1) && captainOf(msg.team)===conn.peer){ applyTeamKit(msg.team, msg.kit); }
       else if(msg.a==='style' && (msg.team===0||msg.team===1) && captainOf(msg.team)===conn.peer){
         var st=Math.min(2,Math.max(0,Math.round(msg.style)));
         LOBBY.cfg['style'+msg.team]=st; if(LOBBY.started) BOT_STYLE[msg.team]=st;
@@ -4074,14 +4085,14 @@ function startClient(code, attempt){
     hostConn = peer.connect('ballclub-' + code.toUpperCase(), {reliable:true});
     var ok=false;
     hostConn.on('open', function(){
-      hostConn.send({t:'hi', n:myName, st:cleanStats(myStats), kit:cleanKit(myKit),
+      hostConn.send({t:'hi', n:myName, st:cleanStats(myStats), kit:cleanKit(myKit), kd:myKitD,
                      ruid:(RANKED.active?RANKED.uid:undefined), spec:(joinSpectate?1:0)});
     });
     hostConn.on('data', function(msg){
       if(msg.t==='wel'){ ok=true; myPid=msg.pid; roomCode=code.toUpperCase(); showLobby();
         RANKED.connected = true;
         if(typeof fbSetStatus==='function' && !RANKED.active) fbSetStatus('inroom'); }
-      else if(msg.t==='lob'){ LOBBY.roster=msg.r; LOBBY.cfg=msg.c; roomCode=msg.code||roomCode; renderLobby(); }
+      else if(msg.t==='lob'){ LOBBY.roster=msg.r; LOBBY.cfg=msg.c; LOBBY.cfg.k0=cleanKitD(msg.c.k0); LOBBY.cfg.k1=cleanKitD(msg.c.k1); roomCode=msg.code||roomCode; renderLobby(); }
       else if(msg.t==='lchatb'){ lchat(msg.n, msg.tm, msg.x, !!msg.sy); }
       else if(msg.t==='start'){ if(msg.fs) setField(msg.fs); if(msg.mg) maxGoals=msg.mg; LOBBY.started=true; startGameUI();
         el('roomInfo').textContent='Connected: '+roomCode; el('copyBtn').style.display=''; }
@@ -4122,6 +4133,7 @@ function startClient(code, attempt){
 
 /* ================= DÖNGÜ ================= */
 function startGameUI(){
+  closeKitPop();
   var nt=el('navToast'); if(nt) nt.classList.remove('show');
   document.body.classList.remove('lobbyMode','lobOver'); document.body.classList.add('ingame');
   el('menu').style.display='none';
@@ -4459,11 +4471,13 @@ function bakedLight(){                                    // projektor + kenar k
   vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.34)'); g.fillStyle=vg; g.fillRect(0,0,VIEW_W,VIEW_H);
   _bake.light=c; _bake.lk=k; return c;
 }
-function chipSprite(col){                                 // oyuncu diski: golge + taban + parlama
+function chipSprite(kit){                                 // oyuncu diski: golge + forma deseni + parlama
+  if(typeof kit==='string') kit=plainKit(kit); var col=kitKey(kit);
   if(_bake.chip[col]) return _bake.chip[col];
   var S=4, R=PR+8, c=mkCanvas(R*2*S,R*2*S), g=c.getContext('2d'); g.setTransform(S,0,0,S,R*S,R*S);
   g.fillStyle='rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(1,PR*0.5,PR*0.98,PR*0.6,0,0,Math.PI*2); g.fill();
-  g.fillStyle=col; g.beginPath(); g.arc(0,0,PR,0,Math.PI*2); g.fill();
+  g.save(); g.beginPath(); g.arc(0,0,PR,0,Math.PI*2); g.clip(); g.fillStyle=kit.a; g.fillRect(-PR,-PR,2*PR,2*PR);
+  patShapes(kit).forEach(function(q){ g.fillStyle=q[0]; g.beginPath(); q[1].forEach(function(t,i){ g[i?'lineTo':'moveTo'](t[0]*PR,t[1]*PR); }); g.closePath(); g.fill(); }); g.restore();
   var pg=g.createRadialGradient(-PR*0.38,-PR*0.42,PR*0.1,0,0,PR*1.12);
   pg.addColorStop(0,'rgba(255,255,255,0.5)'); pg.addColorStop(0.42,'rgba(255,255,255,0.08)'); pg.addColorStop(0.72,'rgba(0,0,0,0)'); pg.addColorStop(1,'rgba(0,0,0,0.34)');
   g.fillStyle=pg; g.beginPath(); g.arc(0,0,PR,0,Math.PI*2); g.fill();
@@ -4480,13 +4494,13 @@ function ballSprite(){
   return (_bake.ball=c);
 }
 var _lab={}, _labN=0;
-function drawLabel(txt, font, col, x, y){                  // x,y: yazinin ortasi
-  var S=Math.max(1,Math.round(canvasRes*CAM.zoom*2)/2), k=txt+'|'+font+'|'+col+'|'+S, o=_lab[k];
+function drawLabel(txt, font, col, x, y, edge){                  // x,y: yazinin ortasi
+  var S=Math.max(1,Math.round(canvasRes*CAM.zoom*2)/2), k=txt+'|'+font+'|'+col+'|'+S+(edge||''), o=_lab[k];
   if(!o){
     if(_labN>160){ _lab={}; _labN=0; }
     var m=mkCanvas(1,1).getContext('2d'); m.font=font;
     var w=Math.ceil(m.measureText(txt).width)+6, h=18, c=mkCanvas(w*S,h*S), g=c.getContext('2d');
-    g.setTransform(S,0,0,S,0,0); g.font=font; g.fillStyle=col; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,w/2,h/2);
+    g.setTransform(S,0,0,S,0,0); g.font=font; g.fillStyle=col; g.textAlign='center'; g.textBaseline='middle'; if(edge){ g.lineWidth=2.6; g.lineJoin='round'; g.strokeStyle=edge; g.strokeText(txt,w/2,h/2); } g.fillText(txt,w/2,h/2);
     o=_lab[k]={c:c,w:w,h:h}; _labN++;
   }
   ctx.drawImage(o.c, x-o.w/2, y-o.h/2, o.w, o.h);
@@ -4563,12 +4577,12 @@ function render(v){
       ctx.beginPath(); ctx.arc(p.x,p.y,KICK_RANGE,0,Math.PI*2); ctx.stroke();
     }
     var teamCol = (v.tc && v.tc[p.t]) ? v.tc[p.t] : TEAM_COL[p.t];
-    ctx.drawImage(chipSprite(teamCol), p.x-PR-8, p.y-PR-8, 2*PR+16, 2*PR+16);
+    ctx.drawImage(teamChip(p.t,teamCol), p.x-PR-8, p.y-PR-8, 2*PR+16, 2*PR+16);
     ctx.strokeStyle = flash ? '#FFFFFF' : 'rgba(10,14,20,0.92)';
     ctx.lineWidth = flash ? 3 : 2;
     ctx.beginPath(); ctx.arc(p.x,p.y,PR+0.2,0,Math.PI*2); ctx.stroke();
     // forma numarasi + isim (hazir resim: her karede yazi cizilmez)
-    if(p.kn) drawLabel(String(p.kn), '700 14px Rajdhani, Arial', kitLum(teamCol)>0.6?'#1B2125':'#FFFFFF', p.x, p.y+0.5);
+    if(p.kn) drawLabel(String(p.kn), '700 14px Rajdhani, Arial', '#FFFFFF', p.x, p.y+0.5, 'rgba(14,24,32,.92)');
     drawLabel((p.kp?'[K] ':(p.b?'[B] ':''))+p.n, (me?'700 ':'500 ')+'12px Roboto Condensed, Arial', me?'#FFFFFF':'rgba(255,255,255,0.85)', p.x, p.y+PR+10);
     // sprint / stamina bari (botlar dahil herkes)
     var stv = (typeof p.st==='number') ? Math.max(0, Math.min(100, p.st)) : 100;   // yuzde olarak gelir
@@ -4583,6 +4597,7 @@ function render(v){
   // baslama vurusu bildirimi — sik pill rozet
   if(v.ko && !v.pa && !v.m){
     var koCol = (v.tc && v.tc[v.kt]) ? v.tc[v.kt] : TEAM_COL[v.kt];
+    koCol = readableCol(koCol);
     var koTeam = (teamNameOf(v, v.kt) || '').toUpperCase();
     ctx.save();
     ctx.textAlign='left'; ctx.textBaseline='middle';
@@ -4697,7 +4712,7 @@ function render(v){
     // oyuncular
     for(var i=0;i<v.p.length;i++){
       var q = v.p[i];
-      ctx.fillStyle = (v.tc && v.tc[q.t]) ? v.tc[q.t] : TEAM_COL[q.t];
+      ctx.fillStyle = readableCol((v.tc && v.tc[q.t]) ? v.tc[q.t] : TEAM_COL[q.t]);
       var r = (q.i===myPid) ? 3.4 : 2.4;
       ctx.beginPath(); ctx.arc(mx + q.x*sx, my + q.y*sy, r, 0, Math.PI*2); ctx.fill();
       if(q.i===myPid){ ctx.strokeStyle='#FFFFFF'; ctx.lineWidth=1.2; ctx.stroke(); }
@@ -4710,7 +4725,7 @@ function render(v){
 
   setTxt('scR',v.s[0]); setTxt('scB',v.s[1]);
   var tcs = (v.tc && v.tc.length===2) ? v.tc : TEAM_COL;
-  setSty('dotR','background',tcs[0]); setSty('dotB','background',tcs[1]);
+  setSty('dotR','background',kitBar(kitFor(0,tcs[0]))); setSty('dotB','background',kitBar(kitFor(1,tcs[1])));
   if(v.mm>0){ var rem=Math.max(0, v.mm*60000-(v.ck||0)); setTxt('clock',fmtTime(rem)); setSty('clock','color', rem<15000?'#E56E56':'#9FB3BB'); }
   else { setTxt('clock',fmtTime(v.ck||0)); setSty('clock','color','#9FB3BB'); }
   var mep=null;
@@ -4747,10 +4762,12 @@ var myStats = loadStats();   // ayrica myArch/myXpTotal'i doldurur + seviye hesa
    takim rengi kalin cerceve olarak kalir (takimlar karismaz). */
 var KIT_COLORS = ['#E56E56','#5689E5','#E5B356','#5FBF6B','#B06FD8','#3FC3C9','#EDEDED','#2E3439',
   '#D8452F','#2C5FBF','#F0862B','#8FD14F','#E5559B','#7A4FE0','#1FA88C','#C9A227',
-  '#7E8C94','#5A3A22','#0E7C6B','#B31E3C','#26C6DA','#9CCC65','#FF8A65','#455A64'];
+  '#7E8C94','#5A3A22','#0E7C6B','#B31E3C','#26C6DA','#9CCC65','#FF8A65','#455A64',
+  '#FFD91A','#16265C','#101418','#8A1538'];
 var KIT_NAMES = ['Red','Blue','Amber','Green','Purple','Cyan','White','Charcoal',
-  'Crimson','Navy','Orange','Lime','Pink','Violet','Teal','Gold',
-  'Silver','Brown','Emerald','Ruby','Aqua','Olive','Coral','Slate'];
+  'Crimson','Royal','Orange','Lime','Pink','Violet','Teal','Gold',
+  'Silver','Brown','Emerald','Ruby','Aqua','Olive','Coral','Slate',
+  'Yellow','Navy','Black','Claret'];
 var DEF_TEAM_COL = ['#E56E56', '#5689E5'];
 
 // Secilen forma rengine gore takim adi (RED/BLUE yerine gercek renk adi)
@@ -4783,6 +4800,139 @@ var TEAM_COL = ['#E56E56', '#5689E5'];      // aktif takim formalari (lobiden se
 function cleanCol(c, dflt){
   return (typeof c==='string' && KIT_COLORS.indexOf(c)>=0) ? c : dflt;
 }
+/* ================= FORMA VE ARMA TASARIMI =================
+   Forma: {p:desen, a,b,c}  a = ana renk (takim adi ve HUD bunu kullanir)
+   Arma:  {s:sekil, p:desen, a,b,c, bd:cerceve, y:sembol, yc:sembol rengi} */
+var KIT_PATS=[['plain','Plain',1],['halves','Halves',2],['split','Halves + stripe',3],['stripe','One stripe',2],['stripes','Stripes',2],['hoops','Hoops',2],['band','Chest band',2],['sash','Sash',2],['quarters','Quarters',2]];
+var CREST_SHAPES={ shield:'M25 2 47 9v21c0 14-10 21-22 26C13 51 3 44 3 30V9z', round:'M25 5a24 24 0 0 1 0 48a24 24 0 0 1 0-48z', square:'M8 5h34a5 5 0 0 1 5 5v28c0 9-12 12-22 17C15 50 3 47 3 38V10a5 5 0 0 1 5-5z', hex:'M25 3 47 16v26L25 55 3 42V16z', diamond:'M25 2 48 29 25 56 2 29z' };
+var CREST_SYMS=[['tag','Tag'],['star','Star'],['ball','Ball'],['crown','Crown'],['bolt','Bolt'],['tower','Tower'],['none','None']];
+function patInfo(p){ for(var i=0;i<KIT_PATS.length;i++) if(KIT_PATS[i][0]===p) return KIT_PATS[i]; return KIT_PATS[0]; }
+function patShapes(k){                                     // [-1,1] kare; dis kenarlar +-3'e uzar
+  function R(x,y,w,h,c){ return [c,[[x,y],[x+w,y],[x+w,y+h],[x,y+h]]]; }
+  switch(k.p){
+    case 'halves': return [R(0,-3,3,6,k.b)];
+    case 'split': return [R(0,-3,3,6,k.b),R(-0.17,-3,0.34,6,k.c)];
+    case 'stripe': return [R(-0.24,-3,0.48,6,k.b)];
+    case 'stripes': return [R(-0.6,-3,0.4,6,k.b),R(0.2,-3,0.4,6,k.b),R(1,-3,2,6,k.b)];
+    case 'hoops': return [R(-3,-0.6,6,0.4,k.b),R(-3,0.2,6,0.4,k.b)];
+    case 'band': return [R(-3,-0.28,6,0.56,k.b)];
+    case 'sash': return [[k.b,[[-3,-3],[-2.6,-3],[3,2.6],[3,3],[2.6,3],[-3,-2.6]]]];
+    case 'quarters': return [R(0,-3,3,3,k.b),R(-3,0,3,3,k.b)];
+  } return [];
+}
+function cleanKitD(o){                                     // disaridan gelen formayi dogrula
+  if(!o || typeof o!=='object') return null; var a=cleanCol(o.a,null); if(!a) return null;
+  return { p:patInfo(o.p)[0], a:a, b:cleanCol(o.b,'#EDEDED'), c:cleanCol(o.c,'#EDEDED') };
+}
+function plainKit(c){ return {p:'plain',a:c,b:'#EDEDED',c:'#EDEDED'}; }
+function cleanCrest(o, col){
+  o=(o&&typeof o==='object')?o:{}; var sy=CREST_SYMS.some(function(x){ return x[0]===o.y; })?o.y:'tag';
+  return { s:CREST_SHAPES.hasOwnProperty(o.s)?o.s:'shield', p:patInfo(o.p)[0], a:cleanCol(o.a,cleanCol(col,'#2C5FBF')), b:cleanCol(o.b,'#EDEDED'), c:cleanCol(o.c,'#EDEDED'), bd:cleanCol(o.bd,'#EDEDED'), y:sy, yc:cleanCol(o.yc,'#EDEDED') };
+}
+function polys(sh,cx,cy,sx,sy){ return sh.map(function(q){ return '<path d="M'+q[1].map(function(t){ return (cx+t[0]*sx).toFixed(1)+' '+(cy+t[1]*sy).toFixed(1); }).join('L')+'z" fill="'+q[0]+'"/>'; }).join(''); }
+var _svgN=0;
+var SHIRT='M33 8 12 16 2 40l15 6 5-9v55h56V37l5 9 15-6-10-24-21-8c-4 7-30 7-34 0z';
+function kitSvg(k, w, num){                                // forma onizleme
+  var id='ks'+(++_svgN); return '<svg viewBox="0 0 100 98" width="'+w+'" height="'+Math.round(w*.98)+'" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+SHIRT+'"/></clipPath></defs><g clip-path="url(#'+id+')"><path d="M0 0h100v98H0z" fill="'+k.a+'"/>'+polys(patShapes(k),50,54,28,40)+'</g><path d="'+SHIRT+'" fill="none" stroke="#0E1B24" stroke-width="2.500" stroke-linejoin="round"/>'
+    +(num?'<text x="50" y="68" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="700" font-size="34" fill="#fff" stroke="#0E1B24" stroke-width="5" paint-order="stroke" stroke-linejoin="round">'+(+num)+'</text>':'')+'</svg>';
+}
+function symSvg(y,c,tag){
+  if(y==='tag') return '<text x="25" y="35" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="700" font-size="'+(tag.length>3?14:18)+'" fill="'+c+'" stroke="#0E1B24" stroke-width="2.600" paint-order="stroke" stroke-linejoin="round">'+esc(tag)+'</text>';
+  var d={ star:'M25 16l3.900 8 8.800 1.200-6.400 6.200 1.500 8.700L25 36l-7.800 4.100 1.500-8.700-6.400-6.200 8.800-1.200z', crown:'M12 38V22l7 7 6-11 6 11 7-7v16z', bolt:'M29 13 15 32h9l-3 14 14-19h-9z', tower:'M14 18h5v4h4v-4h4v4h4v-4h5v9h-3v14H17V27h-3z' }[y];
+  if(d) return '<path d="'+d+'" fill="'+c+'" stroke="#0E1B24" stroke-width="1.600" stroke-linejoin="round"/>';
+  if(y==='ball') return '<circle cx="25" cy="29" r="12" fill="'+c+'" stroke="#0E1B24" stroke-width="1.600"/><path d="M25 23.500l5.200 3.800-2 6.100h-6.400l-2-6.100z" fill="#0E1B24"/><path d="M25 23.500V17M30.200 27.300l6-2M28.200 33.400l3.800 5.200M21.800 33.400l-3.800 5.200M19.800 27.300l-6-2" stroke="#0E1B24" stroke-width="1.500"/>';
+  return '';
+}
+function crestSvg(o, tag, w){
+  var id='cs'+(++_svgN), d=CREST_SHAPES[o.s]; w=w||50;
+  return '<svg viewBox="0 0 50 58" width="'+w+'" height="'+Math.round(w*1.16)+'" aria-hidden="true"><defs><clipPath id="'+id+'"><path d="'+d+'"/></clipPath></defs><g clip-path="url(#'+id+')"><path d="M0 0h50v58H0z" fill="'+o.a+'"/>'+polys(patShapes(o),25,29,22,26)+'</g>'+symSvg(o.y,o.yc,String(tag||'').slice(0,4))+'<path d="'+d+'" fill="none" stroke="'+o.bd+'" stroke-width="2.800" stroke-linejoin="round"/></svg>';
+}
+function teamCrest(t,w){ return crestSvg(cleanCrest(t.crest,t.color), t.tag, w); }
+/* benim formam */
+var myKitD=(function(){ try{ return cleanKitD(JSON.parse(localStorage.getItem('bc2d_kitd'))); }catch(e){ return null; } })();
+function saveMyKitD(k){
+  myKitD=cleanKitD(k); try{ localStorage.setItem('bc2d_kitd',JSON.stringify(myKitD)); }catch(e){}
+  clearTimeout(saveMyKitD._t); if(fbUser&&fbDB) saveMyKitD._t=setTimeout(function(){ try{ fbDB.ref('users/'+fbUid()+'/kitd').set(myKitD); }catch(e){} },800);
+}
+function colFar(a,b){ function q(h){ return [1,3,5].map(function(i){ return parseInt(h.substr(i,2),16); }); } var x=q(a),y=q(b); return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])>95; }
+/* HOST: kaptan degisince formasini giydir; iki takim ayni renge dusmesin */
+function syncCaptainKits(){
+  if(role!=='host' || LOBBY.started || !LOBBY.cfg) return; var c=LOBBY.cfg;
+  [0,1].forEach(function(t){
+    var id=captainOf(t), s=id&&LOBBY.roster.find(function(x){ return x.id===id; }), kd=s&&cleanKitD(s.kd), other=c['k'+(1-t)];
+    if((c['kc'+t]||null)===(id||null) && c['k'+t]) return;
+    c['kc'+t]=id||null; c['k'+t]=(kd && !(other && c['kc'+(1-t)] && !colFar(kd.a,other.a))) ? kd : plainKit(DEF_TEAM_COL[t]);
+  });
+  if(!colFar(c.k0.a,c.k1.a)){ var t=c.kc1?0:1; if(c.kc0&&c.kc1) t=1; var keep=c['k'+(1-t)].a; c['k'+t]=plainKit([DEF_TEAM_COL[t],DEF_TEAM_COL[1-t],'#EDEDED','#E5B356'].filter(function(x){ return colFar(x,keep); })[0]); }
+  c.tc0=c.k0.a; c.tc1=c.k1.a; TEAM_COL[0]=c.tc0; TEAM_COL[1]=c.tc1;
+}
+function applyTeamKit(t,k){ k=cleanKitD(k); if(!k) return false; if(LOBBY.cfg['k'+(1-t)] && !colFar(k.a,LOBBY.cfg['k'+(1-t)].a)) return false; LOBBY.cfg['k'+t]=k; LOBBY.cfg['tc'+t]=k.a; LOBBY.cfg['kc'+t]=captainOf(t); TEAM_COL[t]=k.a; return true; }
+function setTeamKit(t,k){
+  if(role==='host'){ if(iAmCaptain(t) && applyTeamKit(t,k)){ pushLobby(); renderLobby(); } }
+  else if(hostConn && hostConn.open) hostConn.send({t:'lreq', a:'tkit', team:t, kit:cleanKitD(k)});
+}
+var _kitPlain={};
+function kitFor(t,col){ var k=LOBBY.cfg&&LOBBY.cfg['k'+t]; return (k && k.a===col) ? k : (_kitPlain[col]||(_kitPlain[col]=plainKit(col))); }
+function kitKey(k){ return k.p==='plain'?k.a:[k.p,k.a,k.b,k.p==='split'?k.c:''].join('|'); }
+var _chipRef=[null,null], _chipSp=[null,null];
+function teamChip(t,col){ var k=kitFor(t,col); if(_chipRef[t]!==k){ _chipRef[t]=k; _chipSp[t]=chipSprite(k); } return _chipSp[t]; }
+function kitBar(k){ return k.p==='plain'||!k.b ? k.a : (k.p==='split' ? 'linear-gradient(90deg,'+k.a+' 38%,'+k.c+' 38% 62%,'+k.b+' 62%)' : 'linear-gradient(90deg,'+k.a+' 50%,'+k.b+' 50%)'); }
+
+/* ortak tasarim paneli: kind 'kit' | 'crest'. d degistikce cb(d) */
+function designer(host, d, kind, cb, opt){
+  opt=opt||{}; var slot='a';
+  function slots(){
+    var n=patInfo(d.p)[2], L=kind==='kit'?{a:n>1?(d.p==='halves'||d.p==='split'?'Left side':'Main colour'):'Colour',b:d.p==='halves'||d.p==='split'?'Right side':(d.p==='quarters'?'Second colour':'Pattern colour'),c:'Middle stripe'}:{a:'Main colour',b:'Pattern colour',c:'Middle stripe'};
+    var r=[['a',L.a]]; if(n>1) r.push(['b',L.b]); if(n>2) r.push(['c',L.c]); if(kind==='crest'){ if(d.y!=='none') r.push(['yc','Symbol']); r.push(['bd','Border']); } return r;
+  }
+  function row(title,items,cur,set,cls){ var w=document.createElement('div'); w.className='dsRow'; w.innerHTML='<div class="dsT">'+title+'</div>'; var g=document.createElement('div'); g.className='dsG '+cls; items.forEach(function(it){ var b=document.createElement('button'); b.type='button'; b.className='dsB'+(it[0]===cur?' on':''); b.innerHTML=it[2]+(it[1]?'<span>'+it[1]+'</span>':''); b.title=it[3]||it[1]; b.setAttribute('aria-pressed',it[0]===cur); b.onclick=function(){ set(it[0]); draw(); cb(d); }; g.appendChild(b); }); w.appendChild(g); return w; }
+  function mix(o){ var r={}; for(var k in d) r[k]=d[k]; for(var j in o) r[j]=o[j]; return r; }
+  function draw(){
+    var S=slots(); if(!S.some(function(x){ return x[0]===slot; })) slot='a';
+    host.innerHTML=''; host.className='ds ds-'+kind; var pv=document.createElement('div'); pv.className='dsPv'; host.appendChild(pv);
+    if(kind==='kit'){ pv.innerHTML=kitSvg(d,150,opt.num||10)+'<div class="dsChip"><img alt="" src="'+chipSprite(d).toDataURL()+'"><small>On the pitch</small></div>'; } else pv.innerHTML=crestSvg(d,opt.tag?opt.tag():'',118);
+    var c=document.createElement('div'); c.className='dsC'; host.appendChild(c);
+    if(kind==='crest') c.appendChild(row('Shape',Object.keys(CREST_SHAPES).map(function(s){ return [s,'',crestSvg(mix({s:s,y:'none'}),'',30),s]; }),d.s,function(v){ d.s=v; },'sm'));
+    c.appendChild(row('Pattern',KIT_PATS.map(function(p){ return [p[0],kind==='kit'?p[1]:'',kind==='kit'?kitSvg(mix({p:p[0]}),44):crestSvg(mix({p:p[0],y:'none'}),'',30),p[1]]; }),d.p,function(v){ d.p=v; },kind==='kit'?'lg':'sm'));
+    if(kind==='crest') c.appendChild(row('Symbol',CREST_SYMS.map(function(p){ return [p[0],'',p[0]==='none'?'<i class="dsNo">None</i>':crestSvg(mix({y:p[0]}),opt.tag?opt.tag():'',30),p[1]]; }),d.y,function(v){ d.y=v; },'sm'));
+    var cw=document.createElement('div'); cw.className='dsRow'; cw.innerHTML='<div class="dsT">Colours</div>'; var sl=document.createElement('div'); sl.className='dsSl';
+    S.forEach(function(x){ var b=document.createElement('button'); b.type='button'; b.className='dsS'+(x[0]===slot?' on':''); b.innerHTML='<i style="background:'+d[x[0]]+'"></i>'+x[1]; b.onclick=function(){ slot=x[0]; draw(); }; sl.appendChild(b); }); cw.appendChild(sl);
+    var pal=document.createElement('div'); pal.className='dsPal'; KIT_COLORS.forEach(function(h,i){ var b=document.createElement('button'); b.type='button'; b.style.background=h; b.title=KIT_NAMES[i]; b.setAttribute('aria-label',KIT_NAMES[i]); if(d[slot]===h) b.className='on'; b.onclick=function(){ d[slot]=h; draw(); cb(d); }; pal.appendChild(b); }); cw.appendChild(pal); c.appendChild(cw);
+  }
+  draw(); return draw;
+}
+/* MY PLAYER > KIT */
+function renderMyKit(){
+  var h=el('myKitEd'); if(!h) return; var d=Object.assign({},myKitD||plainKit(DEF_TEAM_COL[0]));
+  designer(h,d,'kit',function(x){ saveMyKitD(x); var s=mySlot(); if(s && role==='host') s.kd=myKitD; if(window.roomActive) [0,1].forEach(function(t){ if(iAmCaptain(t)) setTeamKit(t,x); }); },{num:myKit.num});
+  var ck=el('kitFromClub'), k=fbMyTeam&&cleanKitD(fbMyTeam.kit); ck.style.display=k?'':'none'; ck.onclick=function(){ saveMyKitD(k); if(window.roomActive) [0,1].forEach(function(t){ if(iAmCaptain(t)) setTeamKit(t,k); }); renderMyKit(); };
+}
+/* ODA: kaptan formayi secer */
+function closeKitPop(){ el('kitPop').style.display='none'; }
+function openKitPop(t){
+  var o=el('kitPop'), d=Object.assign({},kitFor(t,LOBBY.cfg['tc'+t])), other=LOBBY.cfg['k'+(1-t)]; o.style.display='flex';
+  o.innerHTML='<div class="adCard kitCard" role="dialog" aria-label="Team kit"><button class="adClose" id="kitX" aria-label="Close">&times;</button><div class="adName">Team kit</div><div class="adDesc">Bots and team-mates wear it too. It is saved as your kit for the next room.</div><div id="kitPopEd"></div><div class="kitErr" id="kitErr" role="status"></div><div class="kitAct"><button class="btn2" id="kitClub" style="display:none">Use club kit</button><button class="btn2 go" id="kitOk">Done</button></div></div>';
+  function put(x){ var bad=other && !colFar(x.a,other.a); el('kitErr').textContent=bad?'The other team already wears a very similar colour. Pick another '+(x.p==='halves'||x.p==='split'?'left side':'main colour')+'.':''; if(bad) return; saveMyKitD(x); var s=mySlot(); if(s) s.kd=myKitD; setTeamKit(t,x); }
+  designer(el('kitPopEd'),d,'kit',put,{num:myKit.num});
+  var k=fbMyTeam&&cleanKitD(fbMyTeam.kit); if(k){ el('kitClub').style.display=''; el('kitClub').onclick=function(){ put(k); if(!el('kitErr').textContent) closeKitPop(); }; }
+  el('kitX').onclick=el('kitOk').onclick=closeKitPop; o.onclick=function(e){ if(e.target===o) closeKitPop(); };
+}
+/* KULUP: arma, forma, isim (kaptan) */
+var CLUB_ED=false;
+function openClubEditor(){
+  if(!iAmTeamCaptain()) return; CLUB_ED=true; var t=fbMyTeam, cr=cleanCrest(t.crest,t.color), kt=cleanKitD(t.kit)||plainKit(cleanCol(t.color,'#2C5FBF')), h=el('clubEd');
+  h.innerHTML='<div class="ceTop"><div><label for="ceName">Club name</label><input id="ceName" maxlength="22"></div><div class="ceTag"><label for="ceTag">Tag</label><input id="ceTag" maxlength="4"></div></div><div class="hubTabs ceTabs"><button class="hubTab on" data-ce="crest">BADGE</button><button class="hubTab" data-ce="kit">KIT</button></div><div id="ceCrest"></div><div id="ceKit" style="display:none"></div><div class="kitErr" id="ceErr" role="status"></div><div class="kitAct"><button class="btn2" id="ceNo">Cancel</button><button class="btn2 go" id="ceOk">Save club</button></div>';
+  el('ceName').value=t.name||''; el('ceTag').value=t.tag||''; function tag(){ return el('ceTag').value.toUpperCase().replace(/[^A-Z0-9]/g,''); }
+  var dr=designer(el('ceCrest'),cr,'crest',function(){},{tag:tag}); designer(el('ceKit'),kt,'kit',function(){}); el('ceTag').oninput=dr;
+  Array.prototype.forEach.call(h.querySelectorAll('[data-ce]'),function(b){ b.onclick=function(){ var k=b.getAttribute('data-ce'); Array.prototype.forEach.call(h.querySelectorAll('[data-ce]'),function(x){ x.classList.toggle('on',x===b); }); el('ceCrest').style.display=k==='crest'?'':'none'; el('ceKit').style.display=k==='kit'?'':'none'; }; });
+  el('ceNo').onclick=function(){ CLUB_ED=false; renderTeamTab(); };
+  el('ceOk').onclick=function(){
+    var n=el('ceName').value.trim(), g=tag(); if(n.length<2){ el('ceErr').textContent='The club name needs at least 2 characters.'; return; } if(g.length<2){ el('ceErr').textContent='The tag needs 2 to 4 letters or numbers.'; return; }
+    el('ceOk').disabled=true; fbDB.ref('teams/'+fbMyTeamId).update({name:n, tag:g, color:cr.a, crest:cleanCrest(cr), kit:cleanKitD(kt)}).then(function(){ CLUB_ED=false; toast('Club saved'); renderTeamTab(); }).catch(function(){ el('ceOk').disabled=false; el('ceErr').textContent='That did not save. Check the database rules.'; });
+  };
+  renderTeamTab();
+}
+
 var KKEY = 'bc2d_kit';
 function loadKit(){
   try {
@@ -5356,6 +5506,7 @@ function showPlayerPane(k){
   Array.prototype.forEach.call(document.querySelectorAll('.mpPane'),function(x){ x.style.display = x.getAttribute('data-mp')===k ? '' : 'none'; });
   Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(x){ x.classList.toggle('on', x.getAttribute('data-mp')===k); });
   if(k==='arch') renderArchList(); else renderProfile();
+  if(k==='kit') renderMyKit();
   if(typeof updateHpHead==='function') updateHpHead();
 }
 function switchTab(id){
@@ -5559,17 +5710,6 @@ function buildKitUI(numId, colId){
 }
 
 // Takim formasi rengi: her takimin kaptani kendi takiminin rengini secer
-function setTeamColor(team, col){
-  if(role==='host'){
-    if(iAmCaptain(team)){
-      LOBBY.cfg['tc'+team] = cleanCol(col, DEF_TEAM_COL[team]);
-      TEAM_COL[team] = LOBBY.cfg['tc'+team];
-      saveGameCfg(); pushLobby(); renderLobby();
-    }
-  } else if(hostConn && hostConn.open){
-    hostConn.send({t:'lreq', a:'tcol', team:team, col:col});
-  }
-}
 
 /* ================= LOBİ ================= */
 function showMenu(){ document.body.classList.remove('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
@@ -5617,7 +5757,6 @@ function rosterChanged(){
   }
 }
 
-var kitPickerOpen = null;   // acik forma paleti (0/1/null)
 function renderLobby(){
   var cols = { 0:el('colRed'), 1:el('colBlue'), 2:el('colSpec') };
   var hdrs = document.querySelectorAll ? document.querySelectorAll('.lobColHead') : [];
@@ -5635,6 +5774,7 @@ function renderLobby(){
   var jr = el('joinRedBtn'), jb = el('joinBlueBtn');
   if(jr) jr.textContent = 'Join ' + colName(LOBBY.cfg.tc0 || DEF_TEAM_COL[0]);
   if(jb) jb.textContent = 'Join ' + colName(LOBBY.cfg.tc1 || DEF_TEAM_COL[1]);
+  [jr,jb].forEach(function(b,t){ if(!b) return; var kc=LOBBY.cfg['tc'+t]||DEF_TEAM_COL[t]; b.style.background=kc; b.style.color=kitLum(kc)>0.6?'#14222D':'#fff'; b.style.border='1px solid rgba(255,255,255,.25)'; var hd=hdrs[t*2]; if(hd) hd.style.borderBottomColor=readableCol(kc); });
   cols[0].innerHTML=''; cols[1].innerHTML=''; cols[2].innerHTML='';
   LOBBY.roster.forEach(function(s){
     var row = document.createElement('div');
@@ -5642,7 +5782,7 @@ function renderLobby(){
     if(s.team===0 || s.team===1){
       var tdot = document.createElement('span');
       tdot.className = 'teamDot';
-      tdot.style.background = (s.team===0 ? (LOBBY.cfg.tc0||DEF_TEAM_COL[0]) : (LOBBY.cfg.tc1||DEF_TEAM_COL[1]));
+      tdot.style.background = kitBar(kitFor(s.team, LOBBY.cfg['tc'+s.team]||DEF_TEAM_COL[s.team]));
       row.appendChild(tdot);
     }
     var nm = document.createElement('span'); nm.className='nm'; nm.textContent = (s.bot?'':'')+s.name;
@@ -5683,42 +5823,16 @@ function renderLobby(){
     wrapC.style.cssText = 'margin-top:8px;display:flex;flex-direction:column;gap:4px';
     var labC = document.createElement('label');
     labC.style.cssText = 'font-size:11px;color:#9FB3BB';
-    labC.textContent = 'Kit colour' + (capC ? ' (captain)' : '');
+    labC.textContent = 'Team kit' + (capC ? ' (captain)' : '');
     var cur = (team===0 ? LOBBY.cfg.tc0 : LOBBY.cfg.tc1) || DEF_TEAM_COL[team];
 
-    // mevcut rengi gosteren buton - tiklayinca buyuk palet acilir
-    var pickBtn = document.createElement('button');
-    pickBtn.className = 'kitPickBtn';
-    pickBtn.disabled = !capC;
-    pickBtn.title = capC ? 'Click to choose the team kit colour' : 'Only the captain can change this';
-    var dot = document.createElement('span');
-    dot.className = 'kitDot';
-    dot.style.background = cur;
-    var txt = document.createElement('span');
-    txt.textContent = capC ? (kitPickerOpen===team ? 'Close palette' : 'Change colour') : 'Team colour';
-    pickBtn.appendChild(dot); pickBtn.appendChild(txt);
-    pickBtn.onclick = function(){
-      if(!capC) return;
-      kitPickerOpen = (kitPickerOpen===team) ? null : team;
-      renderLobby();
-    };
+    var pickBtn = document.createElement('button'), kNow = kitFor(team, cur);
+    pickBtn.className = 'kitPickBtn'; pickBtn.disabled = !capC;
+    pickBtn.title = capC ? 'Choose the team kit' : 'Only the captain can change this';
+    pickBtn.innerHTML = kitSvg(kNow,30)+'<span>'+(capC ? 'Change kit' : patInfo(kNow.p)[1]+' '+colName(cur).toLowerCase())+'</span>';
+    pickBtn.onclick = function(){ if(capC) openKitPop(team); };
     wrapC.appendChild(labC);
     wrapC.appendChild(pickBtn);
-
-    // acik palet
-    if(capC && kitPickerOpen===team){
-      var grid = document.createElement('div');
-      grid.className = 'kitGrid';
-      KIT_COLORS.forEach(function(c){
-        var b = document.createElement('button');
-        b.className = 'kitCell' + (cur===c ? ' sel' : '');
-        b.style.background = c;
-        b.title = c;
-        b.onclick = function(){ kitPickerOpen = null; setTeamColor(team, c); };
-        grid.appendChild(b);
-      });
-      wrapC.appendChild(grid);
-    }
     colEl.appendChild(wrapC);
   });
 
@@ -5781,6 +5895,7 @@ function syncLobCfg(){
 
 function pushLobby(){
   if(role!=='host') return;
+  syncCaptainKits();
   var msg = { t:'lob', r:LOBBY.roster, c:LOBBY.cfg, code:roomCode };
   for(var k in conns){ try{ conns[k].send(msg); }catch(e){} }
   if(typeof fbUpdateRoomCount==='function') fbUpdateRoomCount();
@@ -6046,6 +6161,7 @@ function keySet(e, down){
     }
     if(typing && c==='Escape'){ e.target.blur(); return; }
   }
+  if(down && c==='Escape' && el('kitPop').style.display==='flex'){ closeKitPop(); e.preventDefault(); return; }
   if(typing) return; // yazi yazarken oyun tuslari devre disi
   // F -> tam ekran
   if(down && c==='KeyF' && !listenAction){ var fb=el('fsBtn'); if(fb) fb.onclick(); e.preventDefault(); return; }
@@ -6190,14 +6306,16 @@ function readMenu(){
 }
 
 function initLobbyHost(){
-  LOBBY.roster = [{ id:'host', name:myName, team:0, pos:'mid', bot:false, stats:cleanStats(myStats), kit:cleanKit(myKit) }];
-  var gc0 = loadGameCfg();   // daha once kaydettigim ayarlar her yeni odada gecerli
+  LOBBY.roster = [{ id:'host', name:myName, team:0, pos:'mid', bot:false, stats:cleanStats(myStats), kit:cleanKit(myKit), kd:null }];
+  var gc0 = loadGameCfg();
+  if(!myKitD && gc0.tc0!==DEF_TEAM_COL[0]) saveMyKitD(plainKit(gc0.tc0));   // eskiden secilmis renk
+  LOBBY.roster[0].kd=myKitD;   // daha once kaydettigim ayarlar her yeni odada gecerli
   LOBBY.cfg = { field:'big', pitch:'grass', goals:3, style0:1, style1:1, mins:0, cap0:null, cap1:null,
                 spdP:gc0.spdP, spdB:gc0.spdB, gSprint:gc0.gSprint, gCurve:gc0.gCurve,
                 gShot:gc0.gShot, gPass:gc0.gPass, bMass:gc0.bMass, diff:BOT_LEVEL,
-                tc0:gc0.tc0, tc1:gc0.tc1 };
-  applyCfgLocal();
+                tc0:DEF_TEAM_COL[0], tc1:DEF_TEAM_COL[1] };
   LOBBY.started = false;
+  syncCaptainKits();
   applyCfgLocal();
 }
 
@@ -6394,7 +6512,7 @@ function renderClubCard(){
       +'<p class="clTxt">'+(signedIn()?'Create your own club or ask to join one.':'Sign in to create a club or join one.')+'</p><button class="btn2" data-club="1">BROWSE CLUBS</button>';
   } else {
     var ids=Object.keys(t.members||{}), pr=fbLastPresence||{}, on=ids.filter(function(k){ return pr[k] || k===fbUid(); }).length, cap=iAmTeamCaptain();
-    h='<div class="clTop">'+clubCrest(t.color||'#34495A',(t.tag||'').slice(0,3))+'<div style="min-width:0"><div class="clK">MY CLUB:</div><div class="clName">'+esc(String(t.name||'').toUpperCase())+'</div></div></div>'
+    h='<div class="clTop">'+teamCrest(t,50)+'<div style="min-width:0"><div class="clK">MY CLUB:</div><div class="clName">'+esc(String(t.name||'').toUpperCase())+'</div></div></div>'
       +'<div class="clRows"><div>YOUR ROLE: <b class="g">'+(cap?'CAPTAIN':'MEMBER')+'</b></div><div>MEMBERS: <b>'+ids.length+'</b></div><div>ONLINE NOW: <b>'+on+'</b></div></div>'
       +'<div class="clBtns"><button class="btn2" data-club="1">'+(cap?'MANAGE CLUB':'VIEW CLUB')+'</button>'+(cap?'<button class="btn2" data-club="inv">INVITE PLAYERS</button>':'')+'</div>'
       +'<div class="clTro"><span>CLUB TROPHIES: none yet</span><i>'+IC_TRO+'</i><i>'+IC_TRO+'</i><i>'+IC_TRO+'</i></div>';
@@ -7039,6 +7157,7 @@ function fbEnterOnline(){
     else { try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }
     if(fbProfile.arch && archetypeById(fbProfile.arch).id===fbProfile.arch){ myArch=fbProfile.arch; myStats=clampToArch(myStats); }
   }
+  var pk=cleanKitD(fbProfile.kitd); if(pk){ myKitD=pk; try{ localStorage.setItem('bc2d_kitd',JSON.stringify(pk)); }catch(e){} } else if(myKitD) saveMyKitD(myKitD);
   if(fbProfile.career && typeof fbProfile.career==='object'){ myCareer=fbProfile.career; saveCareer(); }
   savePlayer(); renderProfile();
   fbStartPresence();
@@ -7337,7 +7456,7 @@ function createTeam(){
   var ref=fbDB.ref('teams').push(), tid=ref.key;
   var data={ name:name, tag:tag, color:fbTeamSel, owner:uid, createdAt:SV(), members:{} };
   data.members[uid]={ username:uname, role:'captain', joinedAt:SV() };
-  ref.set(data).then(function(){ return fbDB.ref('users/'+uid+'/team').set(tid); })
+  ref.set(data).then(function(){ return fbDB.ref('users/'+uid+'/team').set(tid); }).then(function(){ toast('Club created. Design its badge and kit with Edit.'); })
     .catch(function(){ teamMsg('teamCreateMsg','Could not create (check DB rules).'); });
 }
 function teamRequestJoin(tid){
@@ -7383,13 +7502,13 @@ function teamDisband(){ if(!iAmTeamCaptain()) return; var tid=fbMyTeamId; fbDB.r
 function buildTeamColorRow(){
   var row=el('teamColorRow'); if(!row) return;
   if(row.childElementCount===0){
-    TEAM_COLORS.forEach(function(c){
+    KIT_COLORS.forEach(function(c){
       var sw=document.createElement('div'); sw.className='tcSw'+(c===fbTeamSel?' sel':''); sw.style.background=c;
       sw.onclick=function(){ fbTeamSel=c; buildTeamColorRow(); };
       row.appendChild(sw);
     });
   } else {
-    Array.prototype.forEach.call(row.children, function(sw,i){ sw.classList.toggle('sel', TEAM_COLORS[i]===fbTeamSel); });
+    Array.prototype.forEach.call(row.children, function(sw,i){ sw.classList.toggle('sel', KIT_COLORS[i]===fbTeamSel); });
   }
 }
 function renderTeamTab(){
@@ -7431,7 +7550,7 @@ function renderTeamBrowse(){
     var mc=t.members?Object.keys(t.members).length:0;
     var requested=t.requests && t.requests[uid];
     var row=document.createElement('div'); row.className='teamItem';
-    row.innerHTML='<span class="tiL"><span class="tiDot" style="background:'+esc(t.color||'#888')+'"></span>'
+    row.innerHTML='<span class="tiL">'+teamCrest(t,26)
       +'<span class="tiN">'+esc(t.name||'Team')+'<span class="tiTag">['+esc(t.tag||'')+']</span></span></span>'
       +'<span class="tiMeta">'+mc+' members</span>';
     var b=document.createElement('button');
@@ -7445,10 +7564,12 @@ function renderTeamBrowse(){
 function renderMyTeam(){
   var t=fbMyTeam, uid=fbUid(), cap=iAmTeamCaptain();
   var members=t.members||{}, mk=Object.keys(members);
+  if(!cap) CLUB_ED=false; el('clubEd').style.display=CLUB_ED?'':'none'; el('clubView').style.display=CLUB_ED?'none':'';
   var h=el('teamHeader');
-  if(h){ h.innerHTML='<span class="thCrest" style="background:'+esc(t.color||'#444')+'">'+esc((t.tag||'T').slice(0,3))+'</span>'
+  if(h){ var ck=cleanKitD(t.kit); h.innerHTML=teamCrest(t,58)
     +'<div><div class="thName">'+esc(t.name||'Team')+'</div>'
-    +'<div class="thSub">['+esc(t.tag||'')+'] &middot; '+mk.length+' members &middot; '+(cap?'You are captain':'Member')+'</div></div>'; }
+    +'<div class="thSub">['+esc(t.tag||'')+'] &middot; '+mk.length+' members &middot; '+(cap?'You are captain':'Member')+'</div></div><span class="thKit">'+(ck?kitSvg(ck,54):'')+'</span>'+(cap?'<button class="btn2" id="clubEdit">Edit badge and kit</button>':'');
+    if(cap) el('clubEdit').onclick=openClubEditor; }
   var mb=el('teamMembersList');
   if(mb){ mb.innerHTML='';
     mk.forEach(function(k){ var m=members[k];
