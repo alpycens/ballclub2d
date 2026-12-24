@@ -1358,6 +1358,11 @@
   .ceTop { display:flex; gap:12px; margin-bottom:12px; } .ceTop > div { flex:1; } .ceTop .ceTag { flex:0 0 90px; } #ceTag { text-transform:uppercase; } .ceTabs { margin-bottom:12px; }
   @media (min-width:861px) and (max-height:780px) { .dsPv svg { max-width:112px; height:auto; } .ds-crest .dsPv svg { max-width:92px; } .dsRow { margin-bottom:8px; } .dsB { padding:3px 2px; } .dsB svg { max-width:36px; height:auto; } .dsChip img { width:50px; height:50px; } }
   @media (max-width:860px) { .ds { grid-template-columns:1fr; gap:12px; } .dsPv { flex-direction:row; justify-content:center; } .dsPv svg { max-width:100px; height:auto; } .dsPal { grid-template-columns:repeat(7,1fr); } .kitTop { flex-wrap:wrap; } .kitTop .socNone { flex-basis:100%; } #kitPop { align-items:flex-start; overflow-y:auto; } }
+
+  #lobInvBtn { font:700 16px/1.1 'Rajdhani',sans-serif; background:var(--gr); color:#08261A; border:1px solid #7BF0B8; border-radius:7px; padding:8px 20px; cursor:pointer; width:auto; flex:0 0 auto; } #lobInvBtn:hover { background:#53F0A8; }
+  .invCard { width:520px; display:flex; flex-direction:column; } .invCode { display:flex; align-items:center; gap:10px; margin-top:12px; padding:9px 12px; background:#15242F; border-radius:8px; font-size:14px; line-height:1.35; color:var(--mut); } .invCode span { flex:1; } .invCode b { font:700 24px/1 'Rajdhani',sans-serif; letter-spacing:2px; color:var(--go); user-select:all; }
+  #invList { max-height:min(420px,52vh); overflow-y:auto; scrollbar-width:thin; } #invList .secHd { margin:4px 0 8px; } .invCard .socMsg { margin:6px 0; }
+  @media (max-width:700px) { .lhBtns { flex-wrap:wrap; } #lobHead { flex-wrap:wrap; } }
 </style>
 </head>
 <body>
@@ -1739,7 +1744,7 @@
 <div id="kitPop" class="adOverlay" style="display:none"></div>
 <div id="lobby">
   <div id="lobHead">
-    <div class="lhBtns"><button id="lobMenuBtn" title="The room stays open (Esc)">Main Menu</button><button id="lobLeaveBtn" title="Leave this room">Leave Room</button></div>
+    <div class="lhBtns"><button id="lobMenuBtn" title="The room stays open (Esc)">Main Menu</button><button id="lobLeaveBtn" title="Leave this room">Leave Room</button><button id="lobInvBtn" title="Invite players to this room">Invite</button></div>
     <div class="brand"><span class="logo" role="img" aria-label="BallClub2D"></span><h1>ROOM</h1></div>
     <div id="lobCode"></div>
   </div>
@@ -1818,10 +1823,6 @@
       <button id="backToGameBtn" style="display:none;padding:10px 26px;font-size:15px;font-weight:700;background:#4C5E68">Back to Game</button>
     </div>
     <div id="lobMsg"></div>
-  </div>
-  <div id="lobInvite" class="hostOnly" style="display:none">
-    <div class="onColHead">Invite online players</div>
-    <div id="lobInviteList" class="onList"></div>
   </div>
    </div>
   </div>
@@ -3928,7 +3929,7 @@ function startHost(withCode, attempt, fixedCode){
   peer.on('open', function(){
     opened = true;
     roomCode = code;
-    showLobby(); renderLobby();
+    if(!running){ showLobby(); renderLobby(); } else if(lobOverOpen()){ showLobby(true); renderLobby(); }   // mac surerken acilan oda oyunu kapatmasin
     if(typeof onHostReady === 'function'){ try{ onHostReady(code); }catch(e){} }
   });
   peer.on('connection', function(conn){
@@ -4908,7 +4909,7 @@ function renderMyKit(){
   var ck=el('kitFromClub'), k=fbMyTeam&&cleanKitD(fbMyTeam.kit); ck.style.display=k?'':'none'; ck.onclick=function(){ saveMyKitD(k); if(window.roomActive) [0,1].forEach(function(t){ if(iAmCaptain(t)) setTeamKit(t,k); }); renderMyKit(); };
 }
 /* ODA: kaptan formayi secer */
-function closeKitPop(){ el('kitPop').style.display='none'; }
+function closeKitPop(){ el('kitPop').style.display='none'; el('kitPop').innerHTML=''; if(typeof INV!=='undefined') INV.open=false; }
 function openKitPop(t){
   var o=el('kitPop'), d=Object.assign({},kitFor(t,LOBBY.cfg['tc'+t])), other=LOBBY.cfg['k'+(1-t)]; o.style.display='flex';
   o.innerHTML='<div class="adCard kitCard" role="dialog" aria-label="Team kit"><button class="adClose" id="kitX" aria-label="Close">&times;</button><div class="adName">Team kit</div><div class="adDesc">Bots and team-mates wear it too. It is saved as your kit for the next room.</div><div id="kitPopEd"></div><div class="kitErr" id="kitErr" role="status"></div><div class="kitAct"><button class="btn2" id="kitClub" style="display:none">Use club kit</button><button class="btn2 go" id="kitOk">Done</button></div></div>';
@@ -5758,6 +5759,7 @@ function rosterChanged(){
 }
 
 function renderLobby(){
+  if(typeof INV!=='undefined') fbRenderLobbyInvite();
   var cols = { 0:el('colRed'), 1:el('colBlue'), 2:el('colSpec') };
   var hdrs = document.querySelectorAll ? document.querySelectorAll('.lobColHead') : [];
   if(hdrs && hdrs.length>=2){
@@ -6300,7 +6302,7 @@ function sendEvent(a){
 }
 
 /* ================= MENÜ ================= */
-function menuMsg(s){ el('menuMsg').textContent = s; }
+function menuMsg(s){ el('menuMsg').textContent = s; var m=el('invMsg'); if(m) m.textContent=s; }
 function readMenu(){
   myName = el('nameInp').value.trim() || 'Player';
 }
@@ -6946,7 +6948,8 @@ el('leaveBtn').onclick = function(){ softLeaveToMenu(); };
   };
 })();
 var lmb=el('lobMenuBtn'); if(lmb) lmb.onclick = function(){ switchTab('home'); };   // oda acik kalir, BACK TO ROOM ile donulur
-el('lobLeaveBtn').onclick = function(){ softLeaveToMenu(); toast('You left the room'); };
+el('lobInvBtn').onclick = openInvitePop;
+el('lobLeaveBtn').onclick = function(){ closeKitPop(); softLeaveToMenu(); toast('You left the room'); };
 
 // sayfa acilir acilmaz ortak ayar dosyasini oku
 updateCfgSrcLabel();
@@ -7265,23 +7268,36 @@ function fbInviteAll(){
   Object.keys(v).forEach(function(uid){ if(uid!==me){ try{ fbDB.ref('invites/'+uid).set({ from:me, fromName:(fbProfile&&fbProfile.username)||myName, code:roomCode, ts:SV() }); c++; }catch(e){} } });
   var ia=el('inviteAllBtn'); if(ia){ ia.textContent='Invited '+c; ia.disabled=true; setTimeout(function(){ ia.textContent='Invite everyone'; ia.disabled=false; },2500); }
 }
+/* ODA > INVITE: cevrimici oyuncular. Oda yereldeyse ilk davette (ozel oda olarak) internete acilir */
+var INV={ open:false, at:{}, busy:false };
+function openInvitePop(){
+  INV.open=true; var o=el('kitPop'); o.style.display='flex';
+  o.innerHTML='<div class="adCard invCard" role="dialog" aria-label="Invite players"><button class="adClose" id="kitX" aria-label="Close">&times;</button><div class="adName">Invite players</div><div class="invCode" id="invCode"></div><div class="socMsg" id="invMsg" role="status"></div><div id="invList"></div></div>';
+  el('kitX').onclick=closeKitPop; o.onclick=function(e){ if(e.target===o) closeKitPop(); }; fbRenderLobbyInvite();
+}
+function openRoomOnline(done){                             // kadro ve ayarlar korunur
+  if(roomCode){ done(); return; } if(INV.busy) return; INV.busy=true; roomPrivate=true; menuMsg('Opening the room...');
+  clearTimeout(INV.to); INV.to=setTimeout(function(){ if(INV.busy){ INV.busy=false; menuMsg('The room could not be opened. Check your connection and try again.'); fbRenderLobbyInvite(); } },20000);
+  onHostReady=function(code){ onHostReady=null; INV.busy=false; clearTimeout(INV.to); menuMsg(''); if(fbUser&&fbProfile){ fbRegisterRoom(code); fbUpdateRoomCount(); } done(); fbRenderLobbyInvite(); };
+  fbRenderLobbyInvite(); startHost(true);
+}
+function invitePlayer(uid, name){ openRoomOnline(function(){ pushRoomInvite(uid); INV.at[uid]=Date.now(); fbRenderLobbyInvite(); setTimeout(fbRenderLobbyInvite,15500); var m=el('invMsg'); if(m){ m.className='socMsg ok'; m.textContent='Invited '+name+'.'; } }); }
 function fbRenderLobbyInvite(){
-  var wrap=el('lobInvite'), box=el('lobInviteList'); if(!wrap||!box) return;
-  var host = amHostingRoom();
-  wrap.style.display = host ? 'block' : 'none';
-  if(!host) return;
-  var v=fbLastPresence||{}, me=fbUid(), n=0; box.innerHTML='';
-  Object.keys(v).sort(function(a,b){ return (isFriend(b)?1:0)-(isFriend(a)?1:0); }).forEach(function(uid){
-    if(uid===me) return; var p=v[uid]; n++;
-    var row=document.createElement('div'); row.className='onItem';
-    var nm=document.createElement('span'); nm.className='nm';
-    var busy=(p.status && p.status!=='idle');
-    nm.innerHTML='<span class="nmTop"><span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username)+(isFriend(uid)?' <em class="frTag">Friend</em>':'')+'</span>';
-    var ib=document.createElement('button'); ib.className='invBtn'; ib.textContent='Invite';
-    ib.onclick=(function(tu,tn){ return function(){ fbSendInvite(tu,tn,this); }; })(uid,p.username);
-    row.appendChild(nm); row.appendChild(ib); box.appendChild(row);
+  var b0=el('lobInvBtn'); if(b0) b0.style.display=(RANKED.active || (role==='client'&&!roomCode)) ? 'none' : '';
+  var box=el('invList'); if(!INV.open || !box) return;
+  var cd=el('invCode'); cd.innerHTML=roomCode ? '<span>Room code</span><b>'+esc(roomCode)+'</b>' : '<span>This room is only on your device. Inviting someone opens it as a private room.</span>';
+  cd.appendChild(roomCode ? socBtn('Copy code','',function(b){ copyText(roomCode,b); }) : socBtn(INV.busy?'Opening...':'Get a room code','',function(){ openRoomOnline(function(){}); }));
+  if(INV.busy) cd.lastChild.disabled=true;
+  if(!signedIn()){ box.innerHTML='<p class="socNone">Sign in from the main menu to see who is online and invite them here. You can still share the room code.</p>'; return; }
+  var v=fbLastPresence||{}, me=fbUid(), inRoom={}; LOBBY.roster.forEach(function(s){ if(!s.bot) inRoom[s.name]=1; });
+  var ids=Object.keys(v).filter(function(k){ return k!==me; }).sort(function(a,b){ return (isFriend(b)-isFriend(a)) || ((v[a].status&&v[a].status!=='idle')-(v[b].status&&v[b].status!=='idle')) || String(v[a].username).localeCompare(String(v[b].username)); });
+  var st=box.scrollTop; box.innerHTML=ids.length?'<div class="secHd">Players online<span>'+ids.length+'</span></div>':'<p class="socNone">No one else is online right now. Share the room code instead.</p>';
+  ids.forEach(function(u){
+    var p=v[u], nm=p.username||'Player', busy=p.status&&p.status!=='idle', r=socRow(busy?'on busy':'on', nm, statusLabel(p.status)+', '+rankTitle(p.rank)+', level '+(p.level||1));
+    if(isFriend(u)) r.querySelector('b').insertAdjacentHTML('beforeend',' <em class="frTag">Friend</em>');
+    var rec=INV.at[u]&&Date.now()-INV.at[u]<15000, b=socBtn(inRoom[nm]?'In this room':(rec?'Invited':'Invite'), inRoom[nm]||rec?'':'g', function(){ invitePlayer(u,nm); }); b.disabled=!!(inRoom[nm]||rec||INV.busy); r.appendChild(b); box.appendChild(r);
   });
-  if(!n) box.innerHTML='<div class="onEmpty">No one else online.</div>';
+  box.scrollTop=st;
 }
 
 /* ---------- davet gonder / al / kabul ---------- */
@@ -7728,6 +7744,7 @@ function fbLeaveRoom(){
 }
 // lobiden/oyundan menuye YUMUSAK donus (sayfa yeniden yuklenmez, ekran bosalmaz)
 function softLeaveToMenu(){
+  roomCode=null; INV.busy=false; INV.at={}; onHostReady=null;
   running=false; window.roomActive=false;
   LOBBY.started=false;                                    // stat/arketip kilidi acilsin
   TRAINING.on=false; var _tb=el('trainBar'); if(_tb) _tb.style.display='none';
