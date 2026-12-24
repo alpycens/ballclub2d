@@ -1332,6 +1332,18 @@
   @media (min-width:861px) and (max-height:860px) { #rankLadder .rlYou { display:none; } #rankLadder .rlCard { padding:2px 10px !important; } #statRadar { width:200px !important; height:200px !important; } .lobSlot { padding:4px 8px; margin:3px 0; } .lobCol { padding:10px 13px; } #lobCtrls { padding:10px 14px; } #lobMsg:empty { display:none; } }
   .lobCol { flex:1 1 0; min-width:0; } #lobCols input, #lobCols select { min-width:0; max-width:100%; } .trBtn { white-space:nowrap; } #lobby { max-width:96vw; width:1080px; }
   #trainBar { flex-wrap:wrap; justify-content:center; row-gap:5px; max-width:94vw; } #trainBar .trLbl { color:var(--mut); font-size:14px; font-weight:500; } #trField { background:#15242F; color:#fff; border:1px solid rgba(150,185,200,.3); border-radius:6px; padding:5px 8px; font-size:15px; } #trHint { flex-basis:100%; text-align:center; font-size:14px; font-weight:400; color:var(--mut); }
+
+  /* SOSYAL */
+  .navN { display:inline-block; min-width:17px; height:17px; margin-left:6px; border-radius:9px; background:var(--rd); color:#fff; font:700 12px/17px 'Roboto Condensed',sans-serif; text-align:center; vertical-align:2px; }
+  .socGrid { display:grid; grid-template-columns:minmax(0,1fr) 256px; gap:22px; align-items:start; } #tab-social .secHd { margin:0 0 8px; } .socSide .secHd:not(:first-child), #tab-social .socSide > div > .secHd, .socSide > .secHd { margin-top:16px; } .socSide > .secHd:first-child { margin-top:0; }
+  .socRow { display:flex; align-items:center; gap:10px; padding:9px 12px; margin-bottom:6px; background:#2B3F4E; border:1px solid rgba(150,185,200,.2); border-radius:8px; } .socRow.off { background:#22343F; } .socRow .d { width:10px; height:10px; border-radius:50%; background:#657A86; flex:0 0 auto; } .socRow.on .d { background:var(--gr); } .socRow.busy .d { background:#F27A5E; }
+  .socT { flex:1 1 auto; min-width:0; } .socT b { display:block; font:700 19px/1.05 'Rajdhani',sans-serif; color:#fff; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; } .socT small { display:block; font-size:13px; color:var(--mut); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .socB { flex:0 0 auto; width:auto; font:700 15px/1.1 'Rajdhani',sans-serif; padding:7px 11px; border-radius:6px; background:#35505F; border:1px solid rgba(150,185,200,.3); color:#fff; cursor:pointer; white-space:nowrap; } .socB:hover:not(:disabled) { background:#416273; } .socB.g { background:var(--gr); border-color:var(--gr); color:#08261A; } .socB.g:hover:not(:disabled) { background:#53F0A8; } .socB.x { background:none; border-color:transparent; color:var(--mut); padding:7px 6px; } .socB.x:hover { color:#fff; background:#7A3630; } .socB.x.sure { background:#7A3630; color:#fff; } .socB:disabled { opacity:.55; cursor:default; }
+  .socAdd { display:flex; gap:8px; } .socAdd input { flex:1; min-width:0; padding:8px 11px; font-size:15px; } .socAdd button { flex:0 0 auto; width:auto; padding:8px 18px; } .socMsg { min-height:19px; margin-top:6px; font-size:14px; color:var(--mut); } .socMsg.ok { color:var(--gr); } .socMsg.bad { color:#F2A08F; }
+  .socNone { font-size:15px; line-height:1.45; color:var(--mut); margin:0; } .socSide .socRow { padding:6px 10px; } .socSide .socT b { font-size:17px; } .frTag { font-style:normal; font-size:12px; color:var(--gr); margin-left:6px; } #hPop .socRow { padding:7px 9px; gap:6px; }
+  @media (max-width:1180px) { .socGrid { grid-template-columns:minmax(0,1fr); } } @media (max-width:560px) { #socList .socRow { flex-wrap:wrap; } #socList .socT { flex-basis:70%; } }
+  #socList .socB { padding:7px 10px; }
+  @media (max-width:560px) { #socList .socB { padding:7px 8px; } .hTop:has(#lobReturnBtn:not([style*="none"])) .hnWord { display:none; } }
 </style>
 </head>
 <body>
@@ -1364,7 +1376,7 @@
      </div>
    </div></div>
    <div class="hNav"><div class="hIn">
-     <nav class="hnLinks"><button class="hnLink active" data-nav="home">HOME</button><button class="hnLink" data-nav="play">PLAY</button><button class="hnLink" data-nav="player">MY PLAYER</button><button class="hnLink" data-nav="team">CLUBS</button><button class="hnLink" data-nav="ranked">LEADERBOARDS</button><button class="hnLink" data-nav="tourn">TOURNAMENTS</button><button class="hnLink" data-nav="store">STORE</button></nav>
+     <nav class="hnLinks"><button class="hnLink active" data-nav="home">HOME</button><button class="hnLink" data-nav="play">PLAY</button><button class="hnLink" data-nav="player">MY PLAYER</button><button class="hnLink" data-nav="team">CLUBS</button><button class="hnLink" data-nav="social">SOCIAL<span class="navN" id="socN" style="display:none">0</span></button><button class="hnLink" data-nav="ranked">LEADERBOARDS</button><button class="hnLink" data-nav="tourn">TOURNAMENTS</button><button class="hnLink" data-nav="store">STORE</button></nav>
      <div class="hnIcons">
        <button class="hnIcon" data-pop="set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.400 13a7.500 7.500 0 0 0 0-2l2.100-1.600-2-3.500-2.500 1a7.500 7.500 0 0 0-1.700-1L15 3.200h-4l-.4 2.700a7.500 7.500 0 0 0-1.700 1l-2.500-1-2 3.500L6.600 11a7.500 7.500 0 0 0 0 2l-2.100 1.600 2 3.500 2.500-1a7.500 7.500 0 0 0 1.700 1l.4 2.700h4l.4-2.700a7.500 7.500 0 0 0 1.700-1l2.500 1 2-3.500zM13 15.300a3.300 3.300 0 1 1 0-6.600 3.300 3.300 0 0 1 0 6.600z"/></svg></button>
        <button class="hnIcon" data-pop="bell" aria-label="Invites" title="Invites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span id="bellN" class="hnBadgeN" style="display:none">0</span></button>
@@ -1614,6 +1626,23 @@
       <div id="teamMineMsg" class="onHint"></div>
     </div>
   </div>
+  <div class="mtabc" id="tab-social" style="display:none">
+    <div id="socOut" class="emptyPage"><h2>Social</h2><p>Sign in with Google on the right to add friends, invite them to your room and bring them into your club.</p></div>
+    <div id="socIn" class="socGrid" style="display:none">
+      <div class="socMain">
+        <div class="secHd">Friends<span id="socFN"></span></div>
+        <div id="socList"></div>
+      </div>
+      <div class="socSide">
+        <div class="secHd">Add a friend</div>
+        <form id="socForm" class="socAdd" autocomplete="off"><input id="socInp" maxlength="14" placeholder="Username" aria-label="Username"><button class="primary" type="submit">Add</button></form>
+        <div id="socMsg" class="socMsg" role="status"></div>
+        <div id="socReqBox"><div class="secHd">Friend requests</div><div id="socReq"></div></div>
+        <div id="socSentBox"><div class="secHd">Sent</div><div id="socSent"></div></div>
+        <div class="secHd">Players online</div><div id="socOnl"></div>
+      </div>
+    </div>
+  </div>
   <div class="mtabc" id="tab-tourn" style="display:none"><div class="emptyPage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.5 20h7"/></svg><h2>Tournaments</h2><p>There are no tournaments yet. When the first one opens, you will be able to join it here.</p><button class="btn2" data-go="ranked">Play ranked instead</button></div></div>
   <div class="mtabc" id="tab-store" style="display:none"><div class="emptyPage"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16l-1 11H5z"/><path d="M8 9V7a4 4 0 0 1 8 0v2"/></svg><h2>Store</h2><p>The store is not open yet. Nothing in the game needs to be bought: points come from levelling up.</p><button class="btn2" data-go="player">Go to my player</button></div></div>
  </div>
@@ -1663,7 +1692,7 @@
     <div class="laTabs2"><button class="laT on" data-la="rec">RECENT MATCHES</button><button class="laT" data-la="tour">TOURNAMENTS</button></div>
     <div id="laRec"></div>
     <div id="laTour" style="display:none"><p class="laNone">No tournaments yet.</p></div>
-    <div class="laSec"><h4>ONLINE PLAYERS (<span id="laPN">0</span>)</h4><div id="laPl"></div></div>
+    <div class="laSec"><h4><span id="laPT">ONLINE PLAYERS</span> (<span id="laPN">0</span>)</h4><div id="laPl"></div></div>
     <div class="laSec"><h4>GLOBAL LEADERBOARD</h4><div id="laLb"></div></div>
   </div>
  </div>
@@ -2159,6 +2188,7 @@ var roomCode = null;        // kurulan/katilinan oda kodu
 var roomPrivate = false;    // ozel oda (listelenmez)
 var joinSpectate = false;   // odaya izleyici olarak katiliyorum
 // ranked/online durumu (Firebase ile doldurulur)
+var SOC={ fr:{}, req:{}, sent:{}, prof:{}, ready:false, pend:[] };
 var RANKED = { active:false, mode:null, need:0, comp:null, matchId:null, isHost:false, uid:null, reported:false, joined:false, connected:false };
 var onHostReady = null;     // startHost acilinca cagrilan kanca (ranked host kodu)
 var SET_PW = '0623';        // ayar paneli sifresi
@@ -5338,7 +5368,7 @@ function switchTab(id){
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
   // SOL hero (tab-home) HER ZAMAN gorunur; ORTA sekmeler secime gore acilir
   var th=el('tab-home'); if(th) th.style.display='';
-  ['play','team','ranked','player','tourn','store'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
+  ['play','team','ranked','player','social','tourn','store'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
   var isHome=(id==='home');
   var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
   var _ob=el('onlineBox'), _pb=el('pbanner'),
@@ -5352,6 +5382,7 @@ function switchTab(id){
   if(_pb) _pb.style.display='';
   if(typeof renderHome==='function') renderHome();   // sol+sag home panelleri daima guncel
   if(id==='player') showPlayerPane(MP_TAB);
+  if(id==='social'){ SOC.prof={}; renderSocial(); }
   if(id==='ranked') renderRankLadder();
   if(id==='team' && typeof renderTeamTab==='function') renderTeamTab();
   if(typeof setNavActive==='function') setNavActive(id);
@@ -6384,17 +6415,22 @@ function renderLive(){
   var a=el('laRec'); if(!a) return;
   a.innerHTML=MHIST.length ? MHIST.slice(0,3).map(function(m){ var k=m.a>m.b?'W':(m.a<m.b?'L':'D'); return '<div class="laM"><i class="'+k+'">'+({W:'WIN',L:'LOSS',D:'DRAW'})[k]+'</i>'+(+m.a)+'-'+(+m.b)+' vs '+esc(m.o)+'<small>'+esc(m.n)+'</small></div>'; }).join('') : '<p class="laNone">Finish a match and the result shows up here.</p>';
   var pr=(typeof fbLastPresence!=='undefined' && fbLastPresence)||{}, me=fbUser?fbUid():null, ids=Object.keys(pr), oth=ids.filter(function(k){ return k!==me; });
-  el('laPN').textContent=oth.length; if(typeof fbDB!=='undefined' && fbDB) el('stPl').textContent=ids.length;
-  el('laPl').innerHTML=oth.length ? oth.slice(0,3).map(function(k){ var p=pr[k], b=p.status&&p.status!=='idle'; return '<div class="laP'+(b?' busy':'')+'"><span class="d"></span><span>'+esc(p.username||'?')+'</span><b>'+statusLabel(p.status)+'</b></div>'; }).join('') : '<p class="laNone">No one else is online right now.</p>';
+  var fr=oth.filter(isFriend), hasF=Object.keys(SOC.fr).length>0, shown=hasF?fr:oth; el('laPT').textContent=hasF?'ONLINE FRIENDS':'ONLINE PLAYERS';
+  el('laPN').textContent=shown.length; if(typeof fbDB!=='undefined' && fbDB) el('stPl').textContent=ids.length;
+  el('laPl').innerHTML=shown.length ? shown.slice(0,3).map(function(k){ var p=pr[k], b=p.status&&p.status!=='idle'; return '<div class="laP'+(b?' busy':'')+'"><span class="d"></span><span>'+esc(p.username||'?')+'</span><b>'+statusLabel(p.status)+'</b></div>'; }).join('') : '<p class="laNone">'+(hasF?'None of your friends are online right now.':'No one else is online right now.')+'</p>';
+  if(el('tab-social') && el('tab-social').offsetParent) renderSocial();
   var top=window.fbTop||[];
   el('laLb').innerHTML=top.length ? top.slice(0,3).map(function(u,i){ return '<div class="laP lb"><span class="n">#'+(i+1)+'</span><span>'+esc(u.name)+'</span><b>'+Number(u.rank).toLocaleString('en')+'</b></div>'; }).join('') : '<p class="laNone">No ranked players to show yet.</p>';
 }
 function srvState(ok){ var e=el('stSrv'); if(e){ e.textContent=ok?'CONNECTED':'NOT CONNECTED'; e.className=ok?'':'off'; } }
 function renderBell(){
-  var inv=(typeof fbMyTeamInvites!=='undefined' && fbMyTeamInvites)||{}, k=Object.keys(inv), n=el('bellN'), l=el('bellList'); if(!l) return;
-  n.style.display=k.length?'':'none'; n.textContent=k.length;
-  l.innerHTML=k.length ? k.map(function(t){ return '<div class="laP"><span class="d"></span><span>'+esc(inv[t].name||'Club')+' wants you to join</span></div>'; }).join('')+'<button class="btn2" style="margin-top:8px" id="bellGo">Answer in Clubs</button>' : '<p class="laNone">No invites. Club invites appear here, room invites pop up at the top.</p>';
-  var g=el('bellGo'); if(g) g.onclick=function(){ closeHPop(); switchTab('team'); };
+  var inv=(typeof fbMyTeamInvites!=='undefined' && fbMyTeamInvites)||{}, k=Object.keys(inv), q=Object.keys(SOC.req), n=el('bellN'), l=el('bellList'); if(!l) return;
+  var t=k.length+q.length; n.style.display=t?'':'none'; n.textContent=t; l.innerHTML='';
+  var sn=el('socN'); if(sn){ sn.style.display=q.length?'':'none'; sn.textContent=q.length; }
+  q.forEach(function(u){ l.appendChild(reqRow(u)); });
+  k.forEach(function(x){ var d=document.createElement('div'); d.className='laP'; d.innerHTML='<span class="d"></span><span>'+esc(inv[x].name||'Club')+' wants you to join</span>'; l.appendChild(d); });
+  if(k.length){ var g=document.createElement('button'); g.className='btn2'; g.style.marginTop='8px'; g.textContent='Answer in Clubs'; g.onclick=function(){ closeHPop(); switchTab('team'); }; l.appendChild(g); }
+  if(!t) l.innerHTML='<p class="laNone">Nothing new. Friend requests and club invites appear here, room invites pop up at the top.</p>';
 }
 function closeHPop(){ var p=el('hPop'); if(p) p.style.display='none'; Array.prototype.forEach.call(document.querySelectorAll('.hnIcon'),function(b){ b.classList.remove('on'); }); if(!running && listenAction){ listenAction=null; } }
 function bindHome(){
@@ -6421,7 +6457,7 @@ function bindHome(){
   // varsayilan: HOME
   // ustten secilen menuleri ortadaki sahneye tasi (home haric)
   (function(){ var ci=el('csInner'); if(ci){
-    ['tab-play','tab-player','tab-team','tab-ranked','tab-tourn','tab-store'].forEach(function(id){
+    ['tab-play','tab-player','tab-team','tab-ranked','tab-social','tab-tourn','tab-store'].forEach(function(id){
       var t=el(id); if(t) ci.appendChild(t);
     });
   }})();
@@ -6437,6 +6473,7 @@ function doCreateRoom(priv){
   onHostReady = function(code){
     onHostReady = null;
     if(typeof fbRegisterRoom==='function' && fbUser && fbProfile) fbRegisterRoom(code);
+    flushRoomInvites();
   };
   startHost(true);
 }
@@ -6860,7 +6897,7 @@ function fbConfigured(){ return FIREBASE_CFG.apiKey && FIREBASE_CFG.apiKey.index
 function fbUid(){ return fbUser ? fbUser.uid : null; }
 function SV(){ return firebase.database.ServerValue.TIMESTAMP; }
 function onStat(txt, live){ var e=el('onStatus'); if(e){ e.textContent=txt; e.classList.toggle('live', !!live); } }
-function esc(s){ return String(s==null?'':s).replace(/[<>&]/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;'}[c]; }); }
+function esc(s){ return String(s==null?'':s).replace(/[<>&"']/g, function(c){ return {'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c]; }); }
 
 function rankTitle(r){
   r = r||1000;
@@ -6938,7 +6975,7 @@ function fbOnAuth(u){
     el('onSignedIn').style.display='none';
     onStat('Browsing', false);
     fbGuestUI(true);
-    fbClearListeners();
+    fbClearListeners(); stopSocial();
     syncSidePanels();
     return;
   }
@@ -7009,6 +7046,7 @@ function fbEnterOnline(){
   fbWatchMyProfile();
   fbWatchInvites();
   fbStartTeam();
+  fbStartSocial();
   syncSidePanels();
 }
 // Sunucudaki xpTotal bir SAYAC: sadece artan kisim aktif sinifa eklenir (siniflarin XP'si birbirine karismaz)
@@ -7114,12 +7152,12 @@ function fbRenderLobbyInvite(){
   wrap.style.display = host ? 'block' : 'none';
   if(!host) return;
   var v=fbLastPresence||{}, me=fbUid(), n=0; box.innerHTML='';
-  Object.keys(v).forEach(function(uid){
+  Object.keys(v).sort(function(a,b){ return (isFriend(b)?1:0)-(isFriend(a)?1:0); }).forEach(function(uid){
     if(uid===me) return; var p=v[uid]; n++;
     var row=document.createElement('div'); row.className='onItem';
     var nm=document.createElement('span'); nm.className='nm';
     var busy=(p.status && p.status!=='idle');
-    nm.innerHTML='<span class="nmTop"><span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username)+'</span>';
+    nm.innerHTML='<span class="nmTop"><span class="dot'+(busy?' busy':'')+'"></span>'+esc(p.username)+(isFriend(uid)?' <em class="frTag">Friend</em>':'')+'</span>';
     var ib=document.createElement('button'); ib.className='invBtn'; ib.textContent='Invite';
     ib.onclick=(function(tu,tn){ return function(){ fbSendInvite(tu,tn,this); }; })(uid,p.username);
     row.appendChild(nm); row.appendChild(ib); box.appendChild(row);
@@ -7152,6 +7190,99 @@ function fbWatchInvites(){
   });
 }
 function fbClearInvite(){ try{ fbDB.ref('invites/'+fbUid()).remove(); }catch(e){} }
+
+/* ================= SOSYAL: arkadaslar =================
+   friends/<ben>/<o>      karsilikli arkadaslik (iki tarafta da kayit)
+   friendReq/<alici>/<gonderen>   bekleyen istek
+   friendSent/<gonderen>/<alici>  gonderdigim istekler */
+function isFriend(uid){ return !!SOC.fr[uid]; }
+function socMsg(t,k){ var e=el('socMsg'); if(e){ e.textContent=t||''; e.className='socMsg'+(k?' '+k:''); } }
+function fbStartSocial(){
+  if(!fbUser||!fbDB) return;
+  SOC.fr={}; SOC.req={}; SOC.sent={}; SOC.prof={}; SOC.ready=false;
+  var me=fbUid(), first=true;
+  [['friends','fr'],['friendReq','req'],['friendSent','sent']].forEach(function(x){
+    var ref=fbDB.ref(x[0]+'/'+me);
+    var cb=ref.on('value', function(snap){
+      var old=SOC[x[1]], v=snap.val()||{}; SOC[x[1]]=v;
+      if(x[1]==='req'){ if(!first) Object.keys(v).forEach(function(u){ if(!old[u]) toast((v[u].name||'A player')+' wants to be your friend'); }); first=false; }
+      if(x[1]==='fr'){ if(SOC.ready) Object.keys(v).forEach(function(u){ if(!old[u]) toast('You and '+(v[u].name||'a player')+' are now friends'); }); SOC.ready=true; }
+      idleCb('social', function(){ renderBell(); renderLive(); renderSocial(); })();
+    }, function(){ socMsg('Friends could not load. Check the database rules.','bad'); });
+    fbListeners.push({ref:ref, ev:'value', cb:cb});
+  });
+}
+function stopSocial(){ SOC.fr={}; SOC.req={}; SOC.sent={}; SOC.prof={}; SOC.ready=false; SOC.pend=[]; renderBell(); renderSocial(); }
+function socWrite(u, done){ return fbDB.ref().update(u).then(function(){ if(done) done(); }).catch(function(){ socMsg('That did not save. Check the database rules.','bad'); }); }
+function sendFriendReq(uid, name){
+  var me=fbUid(), mine=(fbProfile&&fbProfile.username)||myName;
+  if(uid===me){ socMsg('That is your own username.','bad'); return; }
+  if(isFriend(uid)){ socMsg(name+' is already your friend.'); return; }
+  if(SOC.req[uid]){ acceptFriend(uid); return; }                       // o zaten istemis: dogrudan arkadas
+  if(SOC.sent[uid]){ socMsg('You already sent '+name+' a request.'); return; }
+  var u={}; u['friendReq/'+uid+'/'+me]={name:mine, ts:SV()}; u['friendSent/'+me+'/'+uid]={name:name, ts:SV()};
+  socWrite(u, function(){ socMsg('Request sent to '+name+'.','ok'); });
+}
+function addFriendByName(name){
+  name=String(name||'').trim();
+  if(!/^[a-zA-Z0-9_]{3,14}$/.test(name)){ socMsg('Usernames are 3-14 letters, numbers or underscores.','bad'); return; }
+  socMsg('Looking for '+name+'...');
+  return fbDB.ref('usernames/'+name.toLowerCase()).once('value').then(function(s){
+    var uid=s.val(); if(!uid){ socMsg('No player is called '+name+'. Check the spelling.','bad'); return; }
+    return fbDB.ref('users/'+uid+'/username').once('value').then(function(n){ el('socInp').value=''; sendFriendReq(uid, n.val()||name); });
+  }).catch(function(){ socMsg('Search failed. Check your connection.','bad'); });
+}
+function acceptFriend(uid){
+  var r=SOC.req[uid]; if(!r) return; var me=fbUid(), u={};
+  u['friends/'+me+'/'+uid]={name:r.name||'Player', ts:SV()}; u['friends/'+uid+'/'+me]={name:fbProfile.username||myName, ts:SV()};
+  u['friendReq/'+me+'/'+uid]=null; u['friendSent/'+uid+'/'+me]=null; u['friendReq/'+uid+'/'+me]=null; u['friendSent/'+me+'/'+uid]=null;
+  socWrite(u, function(){ socMsg(''); });
+}
+function declineFriend(uid){ var me=fbUid(), u={}; u['friendReq/'+me+'/'+uid]=null; u['friendSent/'+uid+'/'+me]=null; socWrite(u); }
+function cancelFriendReq(uid){ var me=fbUid(), u={}; u['friendReq/'+uid+'/'+me]=null; u['friendSent/'+me+'/'+uid]=null; socWrite(u); }
+function removeFriend(uid){ var me=fbUid(), u={}; u['friends/'+me+'/'+uid]=null; u['friends/'+uid+'/'+me]=null; socWrite(u); }
+/* Odaya davet: acik odam varsa oraya, yoksa ozel oda kurup davet et */
+function inviteToRoom(uid, name, btn){
+  if(!fbUser) return;
+  if(window.roomActive && roomCode){ pushRoomInvite(uid); toast('Invited '+name+' to your room'); if(btn){ btn.disabled=true; btn.textContent='Invited'; setTimeout(function(){ btn.disabled=false; btn.textContent='Invite to room'; },4000); } return; }
+  SOC.pend=[{u:uid,n:name,t:Date.now()}]; toast('Creating a private room for you and '+name); doCreateRoom(true);
+}
+function pushRoomInvite(uid){ try{ fbDB.ref('invites/'+uid).set({ from:fbUid(), fromName:(fbProfile&&fbProfile.username)||myName, code:roomCode, ts:SV() }); }catch(e){} }
+function flushRoomInvites(){ var p=SOC.pend; SOC.pend=[]; if(!fbUser||!roomCode) return; p.forEach(function(x){ if(Date.now()-x.t<60000){ pushRoomInvite(x.u); toast('Invited '+x.n+' to your room'); } }); }
+function socBtn(txt, cls, fn){ var b=document.createElement('button'); b.type='button'; b.className='socB '+(cls||''); b.textContent=txt; b.onclick=function(e){ e.stopPropagation(); fn(b); }; return b; }
+function socRow(cls, name, sub){ var r=document.createElement('div'); r.className='socRow '+(cls||''); r.innerHTML=(cls!==undefined?'<span class="d"></span>':'')+'<span class="socT"><b>'+esc(name)+'</b>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</span>'; return r; }
+function reqRow(u){ var r=socRow(undefined, SOC.req[u].name||'Player', 'Wants to be your friend'); r.appendChild(socBtn('Accept','g',function(){ acceptFriend(u); })); r.appendChild(socBtn('Decline','',function(){ declineFriend(u); })); return r; }
+/* cevrimdisi arkadasin seviye/rutbe/kulup bilgisi: sayfa acilinca bir kez okunur */
+function socProfile(uid){
+  if(SOC.prof[uid]!==undefined) return SOC.prof[uid]; SOC.prof[uid]=null;
+  fbDB.ref('users/'+uid).once('value').then(function(s){ var v=s.val()||{}; SOC.prof[uid]={rank:v.rank||1000, team:v.team||null}; clearTimeout(socProfile._t); socProfile._t=setTimeout(renderSocial,60); }).catch(function(){});
+  return null;
+}
+function renderSocial(){
+  var inn=el('socIn'); if(!inn) return; var ok=signedIn();
+  el('socOut').style.display=ok?'none':''; inn.style.display=ok?'':'none'; if(!ok || !el('tab-social').offsetParent) return;
+  if(document.querySelector('#socList .sure')) return;                 // "Remove?" onayi beklerken satiri degistirme
+  var pr=fbLastPresence||{}, me=fbUid(), ids=Object.keys(SOC.fr), box=el('socList'), cap=iAmTeamCaptain(), mem=(fbMyTeam&&fbMyTeam.members)||{};
+  ids.sort(function(a,b){ return (pr[b]?1:0)-(pr[a]?1:0) || String(SOC.fr[a].name).localeCompare(String(SOC.fr[b].name)); });
+  var on=ids.filter(function(k){ return pr[k]; }).length; el('socFN').textContent=ids.length?on+' of '+ids.length+' online':''; box.innerHTML='';
+  if(!ids.length) box.innerHTML='<p class="socNone">You have no friends here yet. Type a username on the right, or add someone who is online now.</p>';
+  ids.forEach(function(u){
+    var p=pr[u], f=socProfile(u), name=(p&&p.username)||SOC.fr[u].name||'Player', busy=p&&p.status&&p.status!=='idle', rk=(f&&f.rank)||(p&&p.rank);
+    var team=f&&f.team&&fbAllTeams[f.team], sub=[p?statusLabel(p.status):'Offline']; if(rk) sub.push(rankTitle(rk)+' '+rk); if(p&&p.level) sub.push('level '+p.level); if(team) sub.push(team.name);
+    var r=socRow(p?(busy?'on busy':'on'):'off', name, sub.join(', '));
+    if(p) r.appendChild(socBtn('Invite to room','g',function(b){ inviteToRoom(u,name,b); }));
+    if(cap && !mem[u] && !(f&&f.team)) r.appendChild(socBtn('Invite to club','',function(b){ teamInvitePlayer(u,name,b); }));
+    else if(mem[u]) r.appendChild(Object.assign(document.createElement('small'),{className:'frTag',textContent:'In your club'}));
+    r.appendChild(socBtn('Remove','x',function(b){ if(b.classList.contains('sure')){ b.classList.remove('sure'); removeFriend(u); return; } b.classList.add('sure'); b.textContent='Remove?'; setTimeout(function(){ if(b.isConnected && b.classList.contains('sure')){ b.classList.remove('sure'); b.textContent='Remove'; renderSocial(); } },3000); }));
+    box.appendChild(r);
+  });
+  var q=Object.keys(SOC.req), rb=el('socReq'); el('socReqBox').style.display=q.length?'':'none'; rb.innerHTML=''; q.forEach(function(u){ rb.appendChild(reqRow(u)); });
+  var t=Object.keys(SOC.sent), sb=el('socSent'); el('socSentBox').style.display=t.length?'':'none'; sb.innerHTML='';
+  t.forEach(function(u){ var r=socRow(undefined, SOC.sent[u].name||'Player','Waiting for an answer'); r.appendChild(socBtn('Cancel','',function(){ cancelFriendReq(u); })); sb.appendChild(r); });
+  var ob=el('socOnl'), ot=Object.keys(pr).filter(function(k){ return k!==me && !isFriend(k) && !SOC.sent[k] && !SOC.req[k]; }); ob.innerHTML=ot.length?'':'<p class="socNone">No one new is online right now.</p>';
+  ot.slice(0,8).forEach(function(k){ var r=socRow(pr[k].status&&pr[k].status!=='idle'?'on busy':'on', pr[k].username||'Player', rankTitle(pr[k].rank)+', level '+(pr[k].level||1)); r.appendChild(socBtn('Add','',function(){ sendFriendReq(k, pr[k].username||'Player'); })); ob.appendChild(r); });
+}
+el('socForm').onsubmit=function(e){ e.preventDefault(); if(signedIn()) addFriendByName(el('socInp').value); };
 
 /* ================= TAKIM (kulup) sistemi ================= */
 var TEAM_COLORS=['#E56E56','#5689E5','#6FB667','#D8BE73','#B86BD6','#E59B56','#4FC2C2','#D45A7A'];
