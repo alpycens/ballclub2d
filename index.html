@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -817,10 +817,9 @@
   #navToast.show { opacity:1; }
   /* ===== Aşama 2-4: HOME dashboard (Higgsfield mockup birebir) ===== */
   #bgPitch { display:none !important; }
-  #bgShade { display:block !important; background:radial-gradient(1200px 820px at 50% -6%, rgba(24,39,66,0.58) 0%, rgba(12,20,38,0.80) 52%, rgba(7,12,24,0.92) 100%) !important; }
+  #bgShade { display:block !important; background:radial-gradient(1200px 820px at 50% -6%, rgba(20,30,52,0.80) 0%, rgba(12,20,38,0.88) 52%, rgba(7,12,24,0.94) 100%) !important; }
   #heroBg { position:fixed; inset:0; z-index:0; pointer-events:none;
-    background:#070c18 url("https://d8j0ntlcm91z4.cloudfront.net/user_3NarqgfTLYQuxKXOxva75g0C21x/hf_20261218_205628_38275bf8-4c55-4874-ba29-809f8eb9e561.png") center/cover no-repeat;
-    filter:saturate(0.5) brightness(0.55); }
+    background:#070c18 url("https://d8j0ntlcm91z4.cloudfront.net/user_3NarqgfTLYQuxKXOxva75g0C21x/hf_20261218_205628_38275bf8-4c55-4874-ba29-809f8eb9e561.png") center/cover no-repeat; }
   body.ingame #heroBg { display:none; }
   body { background:#070c18; }
   #menu { padding-bottom:46px !important; }
@@ -935,6 +934,55 @@
     border-radius:16px; padding:22px; box-shadow:0 18px 60px rgba(0,0,0,0.55); scrollbar-width:thin; }
   .csInner .mtabc { display:block; }
   @media (max-width:860px){ #centerStage { width:100%; } .csInner { max-width:100%; max-height:none; } }
+  /* ===== MENU DUZENI: sol = ben, orta = secilen bolum, sag = sosyal ===== */
+  #menu { align-items:flex-start !important; padding:84px 18px 18px !important; }
+  #menuLeft { width:290px; } #menuRight { width:320px; }
+  #menuLeft, #menuRight { max-height:calc(100vh - 102px); box-sizing:border-box; margin:0; }
+  #centerStage { align-self:flex-start; }
+  .csInner { max-width:700px; max-height:calc(100vh - 102px); box-sizing:border-box; border:1px solid #3D4473;
+    background:linear-gradient(168deg,#2C3462 0%,#20264C 55%,#181D38 100%); }
+  #homeCenter { max-width:700px; box-sizing:border-box; padding:30px; }
+  #homeCenter .heroTitle { font-size:clamp(28px,3vw,42px); margin:0 0 22px; }
+  #pbanner { cursor:pointer; margin-bottom:12px; }
+  .meStats { display:grid; grid-template-columns:repeat(3,1fr); gap:7px; margin-bottom:12px; }
+  .meStats .pcStat { background:rgba(0,0,20,0.28); border-radius:8px; padding:8px 0; text-align:center; }
+  .mePts { width:100%; margin:0 0 14px; padding:10px; border:none; border-radius:10px; background:#D8BE73; color:#1a1405; font-weight:800; font-size:13px; cursor:pointer; }
+  .mePts:hover { filter:brightness(1.08); }
+  .playNow { display:flex; flex-direction:column; align-items:flex-start; gap:3px; width:100%; padding:22px 24px; border:none; border-bottom:4px solid #2f6f38;
+    border-radius:16px; background:linear-gradient(180deg,#6DBB66,#4C9A50); color:#fff; cursor:pointer; text-align:left; }
+  .playNow b { font-size:30px; font-weight:900; font-style:italic; line-height:1; } .playNow small { font-size:13px; }
+  .playNow:hover { filter:brightness(1.07); }
+  .linkBtn { background:none !important; border:none !important; box-shadow:none !important; width:auto; padding:12px 2px; color:#C9D6F5; font-size:13px; font-weight:600; text-decoration:underline; text-underline-offset:3px; cursor:pointer; }
+  .linkBtn:hover { color:#fff; }
+  .tiles { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .tile, .trainCard { display:flex; flex-direction:column; align-items:flex-start; gap:4px; padding:15px 16px; text-align:left; cursor:pointer; color:#fff;
+    background:rgba(255,255,255,0.07); border:1px solid rgba(255,255,255,0.14); border-radius:12px; }
+  .tile:hover, .trainCard:hover { background:rgba(255,255,255,0.12); border-color:#D8BE73; }
+  .tile b, .trainCard b { font-size:16px; font-weight:800; } .tile span, .trainCard small { font-size:12px; color:#B9C6E6; font-weight:500; line-height:1.35; }
+  .secHd { display:flex; align-items:baseline; gap:10px; margin:18px 0 9px; font-size:13px; font-weight:800; color:#E9D9A6; }
+  .secHd:first-child { margin-top:0; } .secHd span { font-size:12px; font-weight:500; color:#B9C6E6; }
+  #tab-play .modeGrid { grid-template-columns:repeat(6,1fr); }
+  #tab-play .modeCard { min-height:66px; }
+  #onlineActs { display:grid !important; grid-template-columns:repeat(3,1fr); gap:8px; margin-top:0 !important; }
+  #onlineActs #createChoice { grid-column:1/-1; order:9; } #onlineActs .acArrow { display:none; }
+  #tab-play .actCard { min-height:58px; margin:0; } #tab-play .acSub { white-space:normal; line-height:1.25; }
+  .roomsBox { margin-top:10px; } .roomsBox .onCol { width:100%; }
+  .trainRow { display:grid; grid-template-columns:1fr 1fr; gap:8px; }
+  .rankCols { display:grid; grid-template-columns:1.35fr 1fr; gap:14px; align-items:start; }
+  .rankCols .lbBox { margin:0; padding:14px; background:rgba(0,0,20,0.25); border:1px solid rgba(255,255,255,0.12); border-radius:12px; }
+  .hubTabs .hubTab { font-size:13px; }
+  #onRoomsList:empty::after { content:'No open rooms right now. Create one and share the code.'; font-size:12px; color:#B9C6E6; }
+  #lbList:empty::after { content:'Sign in to see the top players.'; font-size:12px; color:#B9C6E6; }
+  #onPlayersList:empty::after { content:'Nobody listed yet.'; font-size:12px; color:#B9C6E6; }
+  #statRadar { background:transparent !important; border:none !important; box-shadow:none !important; }
+  #rankLadder { margin:0; padding:12px !important; } #rankLadder .rlHead { font-size:14px; } #rankLadder .rlHead span { display:none; }
+  #rankLadder .rlCard { padding:5px 10px !important; margin:4px 0 !important; } #tab-ranked .rankedHero { padding:14px 16px; margin-bottom:12px; }
+  #tab-profil { display:block; }
+  .onCols .onCol { width:100%; flex:1 1 100%; }
+  .hnLink:focus-visible, .tile:focus-visible, .trainCard:focus-visible, .playNow:focus-visible, .hubTab:focus-visible, .linkBtn:focus-visible { outline:2px solid #D8BE73; outline-offset:2px; }
+  @media (max-width:1120px){ #menuLeft { width:230px; } #menuRight { width:250px; } #tab-play .modeGrid { grid-template-columns:repeat(3,1fr); } }
+  @media (max-width:860px){ #menu { padding-top:80px !important; } #centerStage { order:-1; } #menuLeft, #menuRight { width:100%; max-width:100%; max-height:none; flex:0 0 auto; overflow:visible; } #centerStage { flex:0 0 auto; }
+    #homeCenter { padding:20px; } .csInner { padding:16px; } #onlineActs, .rankCols, .trainRow { grid-template-columns:1fr; } }
   /* ranked matchmaking one plani */
   .rankedHero { background:linear-gradient(135deg,rgba(124,58,237,0.30),rgba(37,99,235,0.22)) , rgba(18,24,40,0.9);
     border:1px solid rgba(150,130,255,0.40); border-radius:16px; padding:18px 18px 16px; margin-bottom:16px;
@@ -1097,11 +1145,9 @@
    <nav class="hnLinks">
      <button class="hnLink active" data-nav="home">HOME</button>
      <button class="hnLink" data-nav="play">PLAY</button>
-     <button class="hnLink" data-nav="arch">ARCHETYPES</button>
-     <button class="hnLink" data-nav="team">CLUBS</button>
-     <button class="hnLink" data-nav="ranked">LEADERBOARDS</button>
-     <button class="hnLink" data-nav="soon">TOURNAMENTS</button>
-     <button class="hnLink" data-nav="soon">STORE</button>
+     <button class="hnLink" data-nav="player">MY PLAYER</button>
+     <button class="hnLink" data-nav="team">CLUB</button>
+     <button class="hnLink" data-nav="ranked">RANKED</button>
    </nav>
    <div class="hnRight">
      <button class="hnLobbyBtn" id="lobReturnBtn" style="display:none">&#8617; LOBBY</button>
@@ -1112,11 +1158,6 @@
      </button>
    </div>
  </div>
-<div id="homeStatus">
-   <span class="hsItem"><b id="hsOnline">0</b> ONLINE PLAYERS</span>
-   <span class="hsItem">SERVER STATUS: <b class="hsOk">OPERATIONAL</b> [EU-WEST: 18ms]</span>
-   <span class="hsItem">Press Enter to Chat</span>
- </div>
  <div id="archDetail" class="adOverlay" style="display:none"></div>
  <div id="hpPop" class="adOverlay" style="display:none"></div>
  <div id="menuTitle">
@@ -1126,7 +1167,7 @@
   <div id="pbanner">
     <span class="logo pbLogo" role="img" aria-label="BallClub2D"></span>
     <div class="pbInfo">
-      <div class="pbTop"><span id="pbName">BALLCLUB2D</span><span id="pbArch" class="pbArch"></span></div>
+      <div class="pbTop"><span id="pbName">Player</span><span id="pbArch" class="pbArch"></span></div>
       <div class="pbXp">
         <span class="pbLvl" id="pbLvl">Lv 1</span>
         <div class="pbBar"><div id="pbXpFill"></div></div>
@@ -1144,26 +1185,13 @@
   </div>
 
   <div class="mtabc" id="tab-home">
-    <div class="heroBox">
-      <h1 class="heroTitle">YOUR CLUB.<br>YOUR LEGACY.</h1>
-      <div class="heroSub">Build your team. Dominate the pitch. Climb the ranks.</div>
-      <div class="heroBtns">
-        <button class="heroPlay" id="heroRanked"><span class="hpIcon"><svg viewBox="0 0 24 24" fill="#06310f" stroke="none"><path d="M8 5v14l11-7z"/></svg></span><span class="hpTxt"><b>PLAY RANKED</b><small>2v2 / 3v3 searching</small></span></button>
-        <button class="heroCreate" id="heroCreate">CREATE A CLUB</button>
-        <button class="heroCreate heroLobby" id="heroLobby">CREATE LOBBY</button>
-        <button class="heroCreate heroTrain" id="trainFK">FREE KICK TRAINING</button>
-        <button class="heroCreate heroTrain" id="trainPass">PASS TRAINING</button>
-      </div>
-    </div>
-    <div class="hmPanel"><div class="hmPitch"><svg viewBox='0 0 320 150' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='150' fill='url(#mpg)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='134' rx='3'/><line x1='160' y1='8' x2='160' y2='142'/><circle cx='160' cy='75' r='26'/><rect x='8' y='45' width='34' height='60'/><rect x='278' y='45' width='34' height='60'/></g><g stroke='rgba(255,255,255,0.5)' stroke-width='1.4' stroke-dasharray='4 4' fill='none'><path d='M70 45 L150 72'/><path d='M70 105 L150 78'/><path d='M250 45 L172 72'/><path d='M250 105 L172 78'/></g><g><circle cx='70' cy='45' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='70' cy='105' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='100' cy='75' r='7' fill='#E05a4a' stroke='#10151f' stroke-width='1.5'/><circle cx='250' cy='45' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='250' cy='105' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/><circle cx='220' cy='75' r='7' fill='#4f86e0' stroke='#10151f' stroke-width='1.5'/></g><circle cx='160' cy='75' r='10' fill='rgba(255,240,180,0.4)'/><circle cx='160' cy='75' r='5.5' fill='#fff' stroke='#1b2125' stroke-width='1.2'/></svg></div><div class="hmPitchLbl"><span class="liveDot"></span> LIVE MATCHMAKING PREVIEW</div></div>
-    <div class="divHdr">COMPETITIVE DIVISIONS</div>
-    <div class="divRow" id="divRow"></div>
+    <div class="meStats" id="meStats"></div>
+    <button class="mePts" id="mePts" style="display:none"></button>
+    <div class="divHdr">MY RANK</div>
     <div class="divCard" id="divCard"></div>
   </div>
   <div class="mtabc" id="tab-play" style="display:none">
-    <label>Your nickname</label>
-    <input id="nameInp" maxlength="14" placeholder="Player">
-    <div class="modeHdr">CHOOSE A MODE</div>
+    <div class="secHd">AGAINST BOTS<span>Pick a size, change anything in the room</span></div>
     <div class="modeGrid">
       <button class="modeCard m-solo" id="modeSolo"><span class="mcName">Solo</span><span class="mcSub">Quick vs bots</span></button>
       <button class="modeCard m-1" id="mode1"><span class="mcName">1v1</span><span class="mcSub">Duel</span></button>
@@ -1172,7 +1200,8 @@
       <button class="modeCard m-4" id="mode4"><span class="mcName">4v4</span><span class="mcSub">Four a side</span></button>
       <button class="modeCard m-5" id="mode5"><span class="mcName">5v5</span><span class="mcSub">Five a side</span></button>
     </div>
-    <div class="actList" style="margin-top:14px">
+    <div class="secHd">ONLINE<span>Play with real people</span></div>
+    <div class="actList" id="onlineActs">
       <button class="actCard ac-ranked" id="playRankedBtn">
         <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M10 15h4M9 20h6M12 15v5"/></svg></span>
         <span class="acInfo"><span class="acTitle">Play Ranked</span><span class="acSub">Climb the ranks · 3v3 / 4v4</span></span><span class="acArrow">›</span>
@@ -1203,9 +1232,20 @@
     </div>
     <div id="menuMsg"></div>
 
+    <div class="roomsBox">
+      <div class="onCol">
+        <div class="onColHead">Open rooms <span id="onRoomsN">0</span></div>
+        <div id="onRoomsList" class="onList"></div>
+      </div>
+    </div>
     <div id="ongoingBox" style="margin-top:14px; display:none">
-      <div class="onColHead">▶ Live matches <span id="ongoingN">0</span></div>
+      <div class="onColHead">Live matches <span id="ongoingN">0</span></div>
       <div id="ongoingList" class="onList"></div>
+    </div>
+    <div class="secHd">TRAINING<span>Alone on the pitch, no score, no XP</span></div>
+    <div class="trainRow">
+      <button class="trainCard" id="trainFK"><b>Free kicks</b><small>Beat the wall and the keeper. Set the wall from 0 to 6.</small></button>
+      <button class="trainCard" id="trainPass"><b>Passing</b><small>Three team-mates give the ball back to you.</small></button>
     </div>
   </div>
 
@@ -1229,14 +1269,52 @@
       </div>
       <div class="onHint">3v3 needs 6 players, 4v4 needs 8.</div>
     </div>
-    <div id="rankLadder">
+    <div class="rankCols"><div id="rankLadder">
       <div class="rlHead">RANKED LEAGUES<span>CLIMB THE RANKS</span></div>
       <div id="rlYou" class="rlYou"></div>
       <div id="rlList" class="rlList"></div>
     </div>
+    <div class="lbBox">
+      <div class="onColHead">Top players</div>
+      <div id="lbList" class="onList"></div>
+    </div>
+    </div>
   </div>
 
-  <div class="mtabc" id="tab-profil" style="display:none">
+  <div class="mtabc" id="tab-player" style="display:none">
+    <div class="hubTabs">
+      <button class="hubTab" data-mp="pos">POSITION</button>
+      <button class="hubTab" data-mp="arch">ARCHETYPES</button>
+      <button class="hubTab" data-mp="stats">ATTRIBUTES</button>
+      <button class="hubTab" data-mp="prof">PROFILE</button>
+    </div>
+     <div id="hubPlayer" class="mpPane" data-mp="pos">
+       <div class="hpHead">
+         <div><div class="hcHeadline" id="hpArchName">CM</div></div>
+         <div class="hpPos" id="hpPos">Midfielder</div>
+       </div>
+       <div class="hcSub2" style="margin-bottom:12px">Tap a position to choose an archetype for it and spend your points.</div>
+       <div class="hmPanel hpPitch hpPitchBig"><div class="hmPitch"><svg viewBox='0 0 320 185' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='185' fill='url(#mpg2)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='169' rx='3'/><line x1='160' y1='8' x2='160' y2='177'/><circle cx='160' cy='92' r='30'/><rect x='8' y='58' width='36' height='70'/><rect x='276' y='58' width='36' height='70'/></g></svg></div><div class="hmForm" id="hpForm">
+         <button class="pos gk"  style="left:6%;top:50%"  data-cat=""><i>GK</i></button>
+         <button class="pos def" style="left:20%;top:16%" data-cat="DEF"><i>RB</i></button>
+         <button class="pos def" style="left:20%;top:39%" data-cat="DEF"><i>CB</i></button>
+         <button class="pos def" style="left:20%;top:61%" data-cat="DEF"><i>CB</i></button>
+         <button class="pos def" style="left:20%;top:84%" data-cat="DEF"><i>LB</i></button>
+         <button class="pos mid" style="left:39%;top:37%" data-cat="MID"><i>CDM</i></button>
+         <button class="pos mid" style="left:39%;top:63%" data-cat="MID"><i>CM</i></button>
+         <button class="pos fwd" style="left:61%;top:20%" data-cat="FWD"><i>RW</i></button>
+         <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
+         <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
+         <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
+       </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> TAP YOUR POSITION &middot; 4-2-3-1</div></div>
+     </div>
+  <div class="mpPane" id="tab-arch" data-mp="arch">
+    
+    <div class="onHint" style="margin-bottom:10px">Each archetype starts with its own stats (max 75). You earn 1 point per level (none at Lv 1); a single stat caps at 120.</div>
+    <div id="archList"></div>
+  </div>
+
+  <div class="mpPane" id="tab-profil" data-mp="stats">
     <div class="radarWrap">
       <canvas id="statRadar" width="248" height="248"></canvas>
       <div class="ovrBadge"><span id="ovrVal">—</span><small>OVR</small></div>
@@ -1246,6 +1324,12 @@
       <div id="statRows"></div>
       <button id="statReset">Reset to archetype minimums</button>
     </div>
+  </div>
+
+    <div class="mpPane" data-mp="prof">
+    <div id="nickBox">    <div class="settitle">NICKNAME</div>
+    <input id="nameInp" maxlength="14" placeholder="Player">
+</div>
     <div id="kitBox">
       <div class="settitle">MY SHIRT NUMBER</div>
       <div class="kitRow">
@@ -1260,16 +1344,10 @@
       <div id="careerList"></div>
       <div class="onHint" style="margin-top:6px">GP games · G goals · A assists · T tackles/interceptions</div>
     </div>
+    </div>
   </div>
-
-  <div class="mtabc" id="tab-arch" style="display:none">
-    <div class="settitle" style="margin-bottom:6px">PICK AN ARCHETYPE</div>
-    <div class="onHint" style="margin-bottom:10px">Each archetype starts with its own stats (max 75). You earn 1 point per level (none at Lv 1); a single stat caps at 120.</div>
-    <div id="archList"></div>
-  </div>
-
   <div class="mtabc" id="tab-team" style="display:none">
-    <div id="teamSignedOut" class="onHint" style="display:none">Sign in with Google on the right to create or join a team.</div>
+    <div id="teamSignedOut" class="onHint" style="display:none">Clubs are for signed-in players. Use Sign in with Google in the panel on the right, then create a club or join one here.</div>
 
     <!-- takimim yokken -->
     <div id="teamNone" style="display:none">
@@ -1325,85 +1403,22 @@
  </div>
  <div id="centerStage">
    <div id="homeCenter">
-     <div class="hubTabs">
-       <button class="hubTab" data-hub="play">PLAY</button>
-       <button class="hubTab on" data-hub="player">MY PLAYER</button>
-     </div>
-     <div id="hubPlay" class="hubPane" style="display:none">
-       <div class="hcHero">
-         <div class="hcKicker">QUICK MATCH</div>
-         <div class="hcHeadline">Pick a mode. Jump straight in.</div>
-         <div class="hcSub2">Play instantly against bots, or climb the ranked ladder.</div>
-       </div>
-       <div class="qpGrid">
-         <button class="qpCard m-solo" data-a="1" data-b="2" data-fs="small"><span class="qpN">Solo</span><span class="qpS">Quick vs bots</span></button>
-         <button class="qpCard m-1" data-a="0" data-b="1" data-fs="small"><span class="qpN">1v1</span><span class="qpS">Duel</span></button>
-         <button class="qpCard m-2" data-a="1" data-b="2" data-fs="big"><span class="qpN">2v2</span><span class="qpS">Two a side</span></button>
-         <button class="qpCard m-3" data-a="2" data-b="3" data-fs="big"><span class="qpN">3v3</span><span class="qpS">Three a side</span></button>
-         <button class="qpCard m-4" data-a="3" data-b="4" data-fs="huge"><span class="qpN">4v4</span><span class="qpS">Four a side</span></button>
-         <button class="qpCard m-5" data-a="4" data-b="5" data-fs="massive"><span class="qpN">5v5</span><span class="qpS">Five a side</span></button>
-       </div>
-       <div class="qpRow">
-         <button class="qpBig qpRanked" id="qpRanked"><span class="qpBigT">PLAY RANKED</span><span class="qpBigS">Climb the ladder &middot; 3v3 / 4v4</span></button>
-         <button class="qpBig qpRoom" id="qpRoom"><span class="qpBigT">CREATE LOBBY</span><span class="qpBigS">Host &middot; invite &amp; bots</span></button>
-       </div>
-     </div>
-     <div id="hubPlayer" class="hubPane">
-       <div class="hpHead">
-         <div><div class="hcKicker">MY PLAYER</div><div class="hcHeadline" id="hpArchName">CM</div></div>
-         <div class="hpPos" id="hpPos">Midfielder</div>
-       </div>
-       <div class="hcSub2" style="margin-bottom:12px">Tap a position to pick your archetype and spend points.</div>
-       <div class="hmPanel hpPitch hpPitchBig"><div class="hmPitch"><svg viewBox='0 0 320 185' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='185' fill='url(#mpg2)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='169' rx='3'/><line x1='160' y1='8' x2='160' y2='177'/><circle cx='160' cy='92' r='30'/><rect x='8' y='58' width='36' height='70'/><rect x='276' y='58' width='36' height='70'/></g></svg></div><div class="hmForm" id="hpForm">
-         <button class="pos gk"  style="left:6%;top:50%"  data-cat=""><i>GK</i></button>
-         <button class="pos def" style="left:20%;top:16%" data-cat="DEF"><i>RB</i></button>
-         <button class="pos def" style="left:20%;top:39%" data-cat="DEF"><i>CB</i></button>
-         <button class="pos def" style="left:20%;top:61%" data-cat="DEF"><i>CB</i></button>
-         <button class="pos def" style="left:20%;top:84%" data-cat="DEF"><i>LB</i></button>
-         <button class="pos mid" style="left:39%;top:37%" data-cat="MID"><i>CDM</i></button>
-         <button class="pos mid" style="left:39%;top:63%" data-cat="MID"><i>CM</i></button>
-         <button class="pos fwd" style="left:61%;top:20%" data-cat="FWD"><i>RW</i></button>
-         <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
-         <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
-         <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
-       </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> TAP YOUR POSITION &middot; 4-2-3-1</div></div>
+     <h1 class="heroTitle">YOUR CLUB.<br>YOUR LEGACY.</h1>
+     <button class="playNow" id="playNow"><b id="pnMode">PLAY 3v3</b><small id="pnSub">Against bots, same as last time</small></button>
+     <button class="linkBtn" id="pnAll">Choose another way to play</button>
+     <div class="tiles">
+       <button class="tile" data-go="player"><b>My player</b><span id="tlPlayer"></span></button>
+       <button class="tile" data-go="team"><b>Club</b><span id="tlClub"></span></button>
+       <button class="tile" data-go="ranked"><b>Ranked</b><span id="tlRank"></span></button>
+       <button class="tile" data-go="play" data-focus="trainFK"><b>Training</b><span>Free kicks and passing</span></button>
      </div>
    </div>
    <div class="csInner" id="csInner"></div>
  </div>
  <div id="menuRight">
-  <div id="homeRight">
-    <div class="hcPanel">
-      <div class="hcHdr"><span class="hcCrest"></span><div class="hcHd"><div class="hcLbl">MY CLUB</div><div class="hcName" id="hcName">No club yet</div></div></div>
-      <div class="hcStats">
-        <div class="hcRow"><span>CLUB RATING</span><b id="hcRating">&mdash;</b></div>
-        <div class="hcRow"><span>MEMBERS</span><b id="hcMembers">&mdash;</b></div>
-        <div class="hcRow"><span>ONLINE NOW</span><b id="hcOnline">&mdash;</b></div>
-      </div>
-      <button class="hcBtn" id="hcManage">CREATE A CLUB</button>
-      <button class="hcBtn ghost" id="hcInvite">BROWSE CLUBS</button>
-      <div class="hcTrophLbl">RECENT CLUB TROPHIES</div>
-      <div class="hcTrophies"><span class="troph"><svg viewBox="0 0 24 24" fill="#F4C843" stroke="none"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#F4C843" stroke-width="1.6"/><rect x="10" y="12.5" width="4" height="4"/><rect x="8" y="18" width="8" height="2.4" rx="1"/></svg></span><span class="troph"><svg viewBox="0 0 24 24" fill="#F4C843" stroke="none"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#F4C843" stroke-width="1.6"/><rect x="10" y="12.5" width="4" height="4"/><rect x="8" y="18" width="8" height="2.4" rx="1"/></svg></span><span class="troph"><svg viewBox="0 0 24 24" fill="#F4C843" stroke="none"><path d="M7 4h10v4a5 5 0 0 1-10 0z"/><path d="M7 5H4v1a3 3 0 0 0 3 3M17 5h3v1a3 3 0 0 1-3 3" fill="none" stroke="#F4C843" stroke-width="1.6"/><rect x="10" y="12.5" width="4" height="4"/><rect x="8" y="18" width="8" height="2.4" rx="1"/></svg></span></div>
-    </div>
-    <div class="laPanel">
-      <div class="laTitle">LIVE ACTIVITY</div>
-      <div class="laTabs"><button class="laTab active" data-la="matches">RECENT MATCHES</button><button class="laTab" data-la="tourn">TOURNAMENTS</button></div>
-      <div class="laMatches">
-        <div class="laMatch"><span class="laRes win">WIN</span><span class="laTxt">3-1 vs KICKERS FC</span></div>
-        <div class="laMatch"><span class="laRes win">WIN</span><span class="laTxt">2-0 vs TITANS</span></div>
-        <div class="laMatch"><span class="laRes loss">LOSS</span><span class="laTxt">1-2 vs UNITED</span></div>
-      </div>
-      <div class="laSub">UPCOMING TOURNAMENT</div>
-      <div class="laTourn">WEEKLY CHAMPIONS CUP &middot; <b>STARTS IN 02h 14m</b></div>
-      <div class="laSub">ONLINE FRIENDS <span id="laFriendsN">(0)</span></div>
-      <div class="laFriends" id="laFriends"></div>
-      <div class="laSub">GLOBAL LEADERBOARD</div>
-      <div class="laLeader" id="laLeader"></div>
-    </div>
-  </div>
   <div id="onlineBox" style="display:none">
     <div class="onTop">
-      <span class="onTitle">🌐 ONLINE</span>
+      <span class="onTitle">ONLINE</span>
       <span id="onStatus" class="onStat">Offline</span>
     </div>
     <!-- oturum kapaliyken -->
@@ -1434,10 +1449,10 @@
       <div class="onRec" id="onRec"></div>
     </div>
 
-    <div id="onGuestNote" class="onHint" style="margin:2px 0 10px;">Browsing works without signing in. Sign in to appear online, chat and play ranked.</div>
+    <div id="onGuestNote" class="onHint" style="margin:2px 0 10px;">You can play without signing in. Sign in to chat, join a club and play ranked.</div>
 
     <div class="gchatBox">
-      <div class="onColHead">💬 Global chat</div>
+      <div class="onColHead">Global chat</div>
       <div id="gchatLog" class="gchatLog"></div>
       <div class="gchatRow">
         <input id="gchatInp" maxlength="140" placeholder="Message everyone...">
@@ -1451,16 +1466,8 @@
         <button id="inviteAllBtn" class="primary" style="display:none; width:100%; padding:6px 0; font-size:11.5px; margin-bottom:6px;">Invite everyone</button>
         <div id="onPlayersList" class="onList"></div>
       </div>
-      <div class="onCol">
-        <div class="onColHead">Open rooms <span id="onRoomsN">0</span></div>
-        <div id="onRoomsList" class="onList"></div>
-      </div>
     </div>
 
-    <div class="lbBox">
-      <div class="onColHead">🏆 Rank leaderboard</div>
-      <div id="lbList" class="onList"></div>
-    </div>
   </div>
  </div>
 </div>
@@ -1948,11 +1955,14 @@ var PEER_OPTS = {
 
 var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
 
-var canvasRes = 1;
+var canvasRes = 1, _lastScaleK = 1;
 function applyCanvasRes(scaleK){
   if(!cv) return;
   var dpr = (window.devicePixelRatio || 1);
-  var r = Math.max(1, Math.min(3, dpr * (scaleK || 1)));
+  _lastScaleK = scaleK;
+  var r = Math.max(1, Math.min(2, dpr * (scaleK || 1)));
+  r = Math.min(r, Math.sqrt(3000000/(VIEW_W*VIEW_H)));        // en fazla ~3 milyon piksel
+  r = Math.max(0.55, r*(typeof QUAL!=='undefined' && QUAL ? QUAL.k : 1));
   canvasRes = r;
   var bw = Math.round(VIEW_W*r), bh = Math.round(VIEW_H*r);
   if(cv.width !== bw || cv.height !== bh){
@@ -2776,61 +2786,74 @@ function catchTime(p){
   var l=a[a.length-1]; return {x:l.x,y:l.y,n:l.n+Math.max(0,(Math.hypot(l.x-p.x,l.y-p.y)-PR-BR)/s-l.n)};
 }
 // VURUS ONGORUSU: top (vx,vy) ile giderse ona ILK kim yetisir / gol olur mu? -> deger
+// (cok sik cagrilir: nesne uretmez, oyuncu bilgisi tick basina bir kez hazirlanir)
+var _ep={t:-1,n:0,x:[],y:[],tm:[],gk:[],q:[],kx0:[],kx1:[],ky0:[],ky1:[]};
+function evalPrep(){
+  if(_ep.t===G.t && _ep.g===G) return; _ep.t=G.t; _ep.g=G; _ep.n=G.players.length;
+  for(var i=0;i<_ep.n;i++){ var q=G.players[i]; _ep.q[i]=q; _ep.x[i]=q.x+q.vx*3; _ep.y[i]=q.y+q.vy*3; _ep.tm[i]=q.team; _ep.gk[i]=q.keeper;
+    if(q.keeper){ var k=penBox(q.team); _ep.kx0[i]=k.x0-20; _ep.kx1[i]=k.x1+20; _ep.ky0[i]=k.y0-20; _ep.ky1[i]=k.y1+20; } }
+}
+var _er={v:0,who:null};
+function _res(v,w){ _er.v=v; _er.who=w; return _er; }
+var _d3=Math.pow(BDAMP,3);
 function evalKick(p, t, x, y, vx, vy){
-  var o={x:x,y:y,vx:vx,vy:vy}, d3=Math.pow(BDAMP,3), P=G.players, i, q;
-  // kimse dokunmazsa top nereye gider: kendi kaleme donuk vurus YASAK, rakip kaleye isabet = sut
-  var f={x:x,y:y,vx:vx,vy:vy}, onT=false, ownX=t===0?PX0:PX1, fw=t===0?1:-1;
-  for(var m=0;m<26;m++){ f.x+=f.vx*3; f.y+=f.vy*3; f.vx*=d3; f.vy*=d3; wallY(f);
-    if((f.x-ownX)*fw<4 && f.y>GY0-26 && f.y<GY1+26) return {v:-4000,who:null};
-    if(f.x<PX0-2||f.x>PX1+2){ onT=inMouthY(f.y) && (f.x-ownX)*fw>0; break; } }
-  for(var n=3;n<=75;n+=3){
-    o.x+=o.vx*3; o.y+=o.vy*3; o.vx*=d3; o.vy*=d3; wallY(o);
-    if(o.x<PX0-2 || o.x>PX1+2){
-      if(inMouthY(o.y)){ var g=(o.x<PX0)?1:0; return g===t ? {v:1000-n,who:null,goal:true} : {v:-4000,who:null}; }
-      o.x=o.x<PX0?PX0+BR:PX1-BR; o.vx=-o.vx*BOUNCE;
+  evalPrep();
+  var fx=x, fy=y, fvx=vx, fvy=vy, onT=false, ownX=t===0?PX0:PX1, fw=t===0?1:-1, yT=PY0+BR, yB=PY1-BR, m, n, i;
+  // kimse dokunmazsa: kendi kaleme donuk vurus YASAK, rakip kaleye isabet = sut
+  for(m=0;m<26;m++){
+    fx+=fvx*3; fy+=fvy*3; fvx*=_d3; fvy*=_d3;
+    if(fy<yT){ fy=2*yT-fy; fvy=-fvy*BOUNCE; } else if(fy>yB){ fy=2*yB-fy; fvy=-fvy*BOUNCE; }
+    if((fx-ownX)*fw<4 && fy>GY0-26 && fy<GY1+26) return _res(-4000,null);
+    if(fx<PX0-2||fx>PX1+2){ onT=fy>GY0+2 && fy<GY1-2 && (fx-ownX)*fw>0; break; }
+  }
+  for(n=3;n<=75;n+=3){
+    x+=vx*3; y+=vy*3; vx*=_d3; vy*=_d3;
+    if(y<yT){ y=2*yT-y; vy=-vy*BOUNCE; } else if(y>yB){ y=2*yB-y; vy=-vy*BOUNCE; }
+    if(x<PX0-2 || x>PX1+2){
+      if(y>GY0+2 && y<GY1-2) return _res(((x<PX0)?1:0)===t ? 1000-n : -4000, null);
+      x=x<PX0?PX0+BR:PX1-BR; vx=-vx*BOUNCE;
     }
-    var mate=null, md=1e9, od=1e9, foe=null;
-    for(i=0;i<P.length;i++){
-      q=P[i]; var self=(q===p);
-      if(self && n<18) continue;
-      if(q.keeper){ var kb=penBox(q.team); if(o.x<kb.x0-20||o.x>kb.x1+20||o.y<kb.y0-20||o.y>kb.y1+20) continue; }
-      var rt=q.team===t ? 5 : 3, k=Math.max(0,n-rt-(self?10:0));
-      var need=Math.hypot(q.x+q.vx*3-o.x,q.y+q.vy*3-o.y)-PR-BR-2.25*k;
-      if(q.team===t){ if(need<md){ md=need; mate=q; } } else if(need<od){ od=need; foe=q; }
+    var mate=-1, md=1e9, od=1e9, foe=-1;
+    for(i=0;i<_ep.n;i++){
+      var self=_ep.q[i]===p; if(self && n<18) continue;
+      if(_ep.gk[i] && (x<_ep.kx0[i]||x>_ep.kx1[i]||y<_ep.ky0[i]||y>_ep.ky1[i])) continue;
+      var own=_ep.tm[i]===t, k=n-(own?5:3)-(self?10:0); if(k<0) k=0;
+      var dx=_ep.x[i]-x, dy=_ep.y[i]-y, need=Math.sqrt(dx*dx+dy*dy)-PR-BR-2.25*k;
+      if(own){ if(need<md){ md=need; mate=i; } } else if(need<od){ od=need; foe=i; }
     }
     if(md<=0 || od<=0){
-      var adv=advOf(t,o.x), spd=Math.hypot(o.vx,o.vy);
-      if(od<=0 && od<=md+6 && onT && foe.keeper)                       // kaleciye giden isabetli sut: kose ve sertlik onemli
-        return {v:100+90*adv+Math.max(-45,od)*1.6+Math.max(0,spd-5)*9,who:null,shot:true};
-      if(od<=0 && od<=md+6) return {v:-45-130*(1-adv)*(1-adv),who:null};
-      var free=Math.min(70,od);                                       // rakip ne kadar gec kaliyor
-      var v=(mate===p?18:52)+85*adv+free*0.75-Math.max(0,spd-4.2)*11;
-      if(mate.keeper) v-=45;
-      if(adv>0.66 && Math.abs(o.y-(GY0+GY1)/2)<GOAL_H) v+=28;          // kale onu
-      return {v:v,who:mate};
+      var a=(x-PX0)/(PX1-PX0), adv=t===0?a:1-a, spd=Math.sqrt(vx*vx+vy*vy);
+      if(od<=0 && od<=md+6){
+        if(onT && _ep.gk[foe])                                         // kaleciye giden isabetli sut: kose ve sertlik onemli
+          return _res(100+90*adv+Math.max(-45,od)*1.6+Math.max(0,spd-5)*9,null);
+        return _res(-45-130*(1-adv)*(1-adv),null);
+      }
+      var mq=_ep.q[mate], v=(mq===p?18:52)+85*adv+Math.min(70,od)*0.75-Math.max(0,spd-4.2)*11;   // rakip ne kadar gec kaliyor
+      if(mq.keeper) v-=45;
+      if(adv>0.66 && Math.abs(y-(GY0+GY1)/2)<GOAL_H) v+=28;            // kale onu
+      return _res(v,mq);
     }
   }
-  return {v:5+60*advOf(t,o.x),who:null};
+  var a2=(x-PX0)/(PX1-PX0); return _res(5+60*(t===0?a2:1-a2),null);
 }
 function kickSpeeds(p){                                             // [istenen hiz, gercek itki]
   var f=(p.fShot||1)*SPD_B;
   return [PASS_SPD*0.5,PASS_SPD*0.75,PASS_SPD,SHOOT_SPD].map(function(s){ return [s, s*f*(s>=SHOOT_SPD?G_SHOT:G_PASS)]; });
 }
-// en iyi vurus yonunu ara (24 yon x 4 siddet)
+// en iyi vurus yonunu ara: 24 yon x 4 siddet. Ayni tick'te en fazla bir bot plan yapar (ani takilma olmasin)
 function planKick(p, t, x, y, onlyWho){
-  if(p.plan && p.plan.w===onlyWho && G.t-p.plan.t<6 && Math.hypot(p.plan.x-x,p.plan.y-y)<14) return p.plan;
-  var S=kickSpeeds(p), me=Math.atan2(y-p.y,x-p.x), best=null;
+  var pl=p.plan, ok=pl && pl.tm===t && Math.abs(pl.x-x)+Math.abs(pl.y-y)<20;
+  if(ok && G.t-pl.t<8) return pl;
+  // bu tick'te baska bir bot plan yaptiysa ve elimdeki plan cok eski degilse bir tick bekle
+  if(ok && G._pt===G.t && G.t-pl.t<12) return pl;
+  G._pt=G.t;
+  var S=kickSpeeds(p), me=Math.atan2(y-p.y,x-p.x), bv=-1e9, bc=1, bs=0;
   for(var a=0;a<24;a++){
-    var an=a*Math.PI/12, c=Math.cos(an), s=Math.sin(an);
-    var turn=Math.abs(Math.atan2(Math.sin(an-me),Math.cos(an-me)));   // ne kadar dolanmam gerek
-    for(var k=0;k<4;k++){
-      var r=evalKick(p,t,x,y,c*S[k][1],s*S[k][1]), v=r.v;
-      if(onlyWho) v=(r.who===onlyWho?300:0)+v*0.2;
-      v-=turn*16;
-      if(!best || v>best.v) best={v:v,ax:x+c*200,ay:y+s*200};
-    }
+    var an=a*Math.PI/12, c=Math.cos(an), sn=Math.sin(an);
+    var turn=Math.abs(Math.atan2(Math.sin(an-me),Math.cos(an-me)))*16;   // ne kadar dolanmam gerek
+    for(var k=0;k<4;k++){ var v=evalKick(p,t,x,y,c*S[k][1],sn*S[k][1]).v-turn; if(v>bv){ bv=v; bc=c; bs=sn; } }
   }
-  best.t=G.t; best.x=x; best.y=y; best.w=onlyWho; p.plan=best; return best;
+  return (p.plan={v:bv,ax:x+bc*200,ay:y+bs*200,t:G.t,x:x,y:y,tm:t});
 }
 // INSAN "bana pas" dedi: bu vurusun yolu insanin ne kadar yakinindan gecer? (duruyormus gibi hesapla)
 function passMiss(h, t, x, y, vx, vy){
@@ -2865,8 +2888,8 @@ function proOnBall(p, t, cmdPl){
   if(p.kcd<=0 && p.holdMs>=BRAIN_REACT[BOT_DIFF]){
     var S=kickSpeeds(p), best=null;
     for(var k=0;k<4;k++){
-      var r=evalKick(p,t,b.x,b.y,b.vx+cx*S[k][1]+p.vx*0.25,b.vy+cy*S[k][1]+p.vy*0.25), v=r.v;
-      if(cmdPl) v=(r.who===cmdPl?300:0)+v*0.2;
+      var r=evalKick(p,t,b.x,b.y,b.vx+cx*S[k][1]+p.vx*0.25,b.vy+cy*S[k][1]+p.vy*0.25), v=r.v, rw=r.who;
+      if(cmdPl) v=(rw===cmdPl?300:0)+v*0.2;
       if(!best||v>best.v) best={v:v,s:S[k][0]};
     }
     var e=BRAIN_ERR[BOT_DIFF], val=best.v+(e?rnd(-e,e):0);
@@ -2922,7 +2945,7 @@ function proTeamPlan(t, team, humanHolder, waitHuman, cmdBot){
   S.ch=best?best.id:null;
   if(humanHolder) S.att=true; else if(own<opp-5) S.att=true; else if(opp<own-5) S.att=false;
   if(S.att===undefined) S.att=true;
-  if(S.t!==undefined && G.t-S.t<6 && S.t<=G.t && S.last===S.ch && S.a0===S.att) return S;
+  if(S.t!==undefined && G.t-S.t<8 && S.t<=G.t && S.last===S.ch && S.a0===S.att) return S;
   S.t=G.t; S.last=S.ch; S.a0=S.att; S.spot={};
   var free=team.filter(function(q){ return q.bot && !q.keeper && q!==best; });
   var fw=t===0?1:-1, a=ballPath(), bp=a[Math.min(a.length-1,5)], bx=bp.x, by=bp.y;
@@ -3790,6 +3813,7 @@ function startGameUI(){
 
 function loop(now){
   if(!running) return;
+  qualityTick(now);
   var dtms = Math.min(50, now - lastT); lastT = now;
   if(role==='host'){
     if(G.paused){
@@ -4038,29 +4062,7 @@ function pollKickSounds(v){
 }
 
 /* ================= ÇİZİM ================= */
-function render(v){
-  pollGoalSound(v);
-  pollKickSounds(v);
-  updateCrowdFromState(v);
-  trackMyStats(v);
-  updateCamera(v);
-  ctx.clearRect(0,0,VIEW_W,VIEW_H);
-  ctx.lineJoin='round'; ctx.lineCap='round';
-  // saha disi zemin + stadyum projektor isiklari
-  var PT=pitchTheme(); ctx.fillStyle=PT.out; ctx.fillRect(0,0,VIEW_W,VIEW_H);
-  (function(){
-    var pts=[[VIEW_W*0.5,-10],[VIEW_W*0.16,-10],[VIEW_W*0.84,-10]];
-    for(var li=0;li<pts.length;li++){
-      var rg=ctx.createRadialGradient(pts[li][0],pts[li][1],12,pts[li][0],pts[li][1],VIEW_H*0.95);
-      rg.addColorStop(0,'rgba(180,205,245,0.14)'); rg.addColorStop(0.5,'rgba(150,180,230,0.05)'); rg.addColorStop(1,'rgba(0,0,0,0)');
-      ctx.fillStyle=rg; ctx.fillRect(0,0,VIEW_W,VIEW_H);
-    }
-  })();
-  // ---- DUNYA KATMANI (kamera) ----
-  ctx.save();
-  ctx.translate(VIEW_W/2, VIEW_H/2);
-  ctx.scale(CAM.zoom, CAM.zoom);
-  ctx.translate(-CAM.x, -CAM.y);
+function paintPitch(PT){
   // saha
   ctx.fillStyle=PT.grass; ctx.fillRect(0,0,W,H);
   // koyu şerit doku
@@ -4085,6 +4087,66 @@ function render(v){
   ctx.strokeRect(PX1-PEN_W, GY0-PEN_EXT, PEN_W, GOAL_H+2*PEN_EXT);
   // kaleler
   drawGoal(PX0, -1); drawGoal(PX1, 1);
+}
+/* ===== CIZIM ONBELLEGI: degismeyen katmanlar bir kez cizilir, her karede sadece kopyalanir ===== */
+var _bake = { light:null, lk:'', pitch:null, pk:'', chip:{} };
+function mkCanvas(w,h){ var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
+function withCtx(c2, fn){ var o=ctx; ctx=c2; try{ fn(); } finally { ctx=o; } }
+function bakedPitch(PT){
+  var k=[W,H,GOAL_H,PT.grass,PT.stripe,PT.line,PT.out].join('|');
+  if(_bake.pk===k) return _bake.pitch;
+  var S=2, m=40, c=mkCanvas((W+2*m)*S,(H+2*m)*S), g=c.getContext('2d');
+  g.setTransform(S,0,0,S,m*S,m*S); g.lineJoin='round'; g.lineCap='round';
+  withCtx(g, function(){ paintPitch(PT); });
+  _bake.pitch=c; _bake.pk=k; return c;
+}
+function bakedLight(){                                    // projektor + kenar karartma (dusuk cozunurluk yeter)
+  var k=VIEW_W+'x'+VIEW_H; if(_bake.lk===k) return _bake.light;
+  var c=mkCanvas(VIEW_W/4,VIEW_H/4), g=c.getContext('2d'); g.setTransform(c.width/VIEW_W,0,0,c.height/VIEW_H,0,0);
+  var vg=g.createRadialGradient(VIEW_W/2,VIEW_H*0.46,VIEW_H*0.35,VIEW_W/2,VIEW_H*0.5,VIEW_H*0.95);
+  vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.34)'); g.fillStyle=vg; g.fillRect(0,0,VIEW_W,VIEW_H);
+  _bake.light=c; _bake.lk=k; return c;
+}
+function chipSprite(col){                                 // oyuncu diski: golge + taban + parlama
+  if(_bake.chip[col]) return _bake.chip[col];
+  var S=4, R=PR+8, c=mkCanvas(R*2*S,R*2*S), g=c.getContext('2d'); g.setTransform(S,0,0,S,R*S,R*S);
+  g.fillStyle='rgba(0,0,0,0.3)'; g.beginPath(); g.ellipse(1,PR*0.5,PR*0.98,PR*0.6,0,0,Math.PI*2); g.fill();
+  g.fillStyle=col; g.beginPath(); g.arc(0,0,PR,0,Math.PI*2); g.fill();
+  var pg=g.createRadialGradient(-PR*0.38,-PR*0.42,PR*0.1,0,0,PR*1.12);
+  pg.addColorStop(0,'rgba(255,255,255,0.5)'); pg.addColorStop(0.42,'rgba(255,255,255,0.08)'); pg.addColorStop(0.72,'rgba(0,0,0,0)'); pg.addColorStop(1,'rgba(0,0,0,0.34)');
+  g.fillStyle=pg; g.beginPath(); g.arc(0,0,PR,0,Math.PI*2); g.fill();
+  g.lineWidth=1.3; g.strokeStyle='rgba(255,255,255,0.35)'; g.beginPath(); g.arc(0,0,PR-2,0,Math.PI*2); g.stroke();
+  return (_bake.chip[col]=c);
+}
+var _dom={};                                              // DOM'a sadece deger degisince yaz
+function setTxt(id,t){ t=String(t); if(_dom[id]!==t){ _dom[id]=t; var e=el(id); if(e) e.textContent=t; } }
+function setSty(id,k,t){ var q=id+'.'+k; if(_dom[q]!==t){ _dom[q]=t; var e=el(id); if(e) e.style[k]=t; } }
+/* Otomatik kalite: kare suresi uzun sure yuksekse cizim cozunurlugunu kademeli dusur */
+var QUAL={ k:1, n:0, slow:0, last:0 };
+function qualityTick(now){
+  var d=now-QUAL.last; QUAL.last=now; if(d<=0||d>200) return;
+  QUAL.n++; if(d>21) QUAL.slow++;
+  if(QUAL.n>=150){
+    if(QUAL.slow>60 && QUAL.k>0.55){ QUAL.k=Math.max(0.55,QUAL.k-0.15); applyCanvasRes(_lastScaleK); }
+    QUAL.n=0; QUAL.slow=0;
+  }
+}
+function render(v){
+  pollGoalSound(v);
+  pollKickSounds(v);
+  updateCrowdFromState(v);
+  trackMyStats(v);
+  updateCamera(v);
+  ctx.clearRect(0,0,VIEW_W,VIEW_H);
+  ctx.lineJoin='round'; ctx.lineCap='round';
+  // saha disi zemin + stadyum projektor isiklari
+  var PT=pitchTheme(); ctx.fillStyle=PT.out; ctx.fillRect(0,0,VIEW_W,VIEW_H);
+  // ---- DUNYA KATMANI (kamera) ----
+  ctx.save();
+  ctx.translate(VIEW_W/2, VIEW_H/2);
+  ctx.scale(CAM.zoom, CAM.zoom);
+  ctx.translate(-CAM.x, -CAM.y);
+  ctx.drawImage(bakedPitch(PT), -40, -40, W+80, H+80);
   // top gölgesi + parlak top
   var bx=v.b[0], by=v.b[1];
   ctx.fillStyle='rgba(0,0,0,0.26)';
@@ -4109,23 +4171,7 @@ function render(v){
       ctx.beginPath(); ctx.arc(p.x,p.y,KICK_RANGE,0,Math.PI*2); ctx.stroke();
     }
     var teamCol = (v.tc && v.tc[p.t]) ? v.tc[p.t] : TEAM_COL[p.t];
-    // zemin golgesi (3D-chip)
-    ctx.fillStyle='rgba(0,0,0,0.3)';
-    ctx.beginPath(); ctx.ellipse(p.x+1, p.y+PR*0.5, PR*0.98, PR*0.6, 0, 0, Math.PI*2); ctx.fill();
-    // taban: takim rengi
-    ctx.fillStyle = teamCol;
-    ctx.beginPath(); ctx.arc(p.x,p.y,PR,0,Math.PI*2); ctx.fill();
-    // 3D bevel: ust-sol parlama -> alt-sag koyu kenar
-    var pg = ctx.createRadialGradient(p.x-PR*0.38, p.y-PR*0.42, PR*0.1, p.x, p.y, PR*1.12);
-    pg.addColorStop(0,'rgba(255,255,255,0.5)');
-    pg.addColorStop(0.42,'rgba(255,255,255,0.08)');
-    pg.addColorStop(0.72,'rgba(0,0,0,0)');
-    pg.addColorStop(1,'rgba(0,0,0,0.34)');
-    ctx.fillStyle = pg;
-    ctx.beginPath(); ctx.arc(p.x,p.y,PR,0,Math.PI*2); ctx.fill();
-    // ic parlak halka (bevel) + dis koyu kontur
-    ctx.lineWidth=1.3; ctx.strokeStyle='rgba(255,255,255,0.35)';
-    ctx.beginPath(); ctx.arc(p.x,p.y,PR-2,0,Math.PI*2); ctx.stroke();
+    ctx.drawImage(chipSprite(teamCol), p.x-PR-8, p.y-PR-8, 2*PR+16, 2*PR+16);
     ctx.strokeStyle = flash ? '#FFFFFF' : 'rgba(10,14,20,0.92)';
     ctx.lineWidth = flash ? 3 : 2;
     ctx.beginPath(); ctx.arc(p.x,p.y,PR+0.2,0,Math.PI*2); ctx.stroke();
@@ -4185,11 +4231,7 @@ function render(v){
   }
   ctx.restore();   // ---- EKRAN KATMANI (HUD) ----
   // stadyum vignette (kenarlar koyu)
-  (function(){
-    var vg=ctx.createRadialGradient(VIEW_W/2,VIEW_H*0.46,VIEW_H*0.35,VIEW_W/2,VIEW_H*0.5,VIEW_H*0.95);
-    vg.addColorStop(0,'rgba(0,0,0,0)'); vg.addColorStop(1,'rgba(0,0,0,0.34)');
-    ctx.fillStyle=vg; ctx.fillRect(0,0,VIEW_W,VIEW_H);
-  })();
+  ctx.drawImage(bakedLight(), 0, 0, VIEW_W, VIEW_H);
 
   // duraklatma / geri sayim
   if(v.pa){
@@ -4228,8 +4270,7 @@ function render(v){
       ctx.fillText('Press P to resume', VIEW_W/2, VIEW_H/2+42);
     }
   }
-  var pb2 = el('pauseBtn2');
-  pb2.textContent = v.pa ? ((v.ri||0) > 0 ? 'Resuming...' : 'Resume Match') : 'Pause Match';
+  setTxt('pauseBtn2', v.pa ? ((v.ri||0) > 0 ? 'Resuming...' : 'Resume Match') : 'Pause Match');
   // mesaj
   if(v.m && !v.pa){
     ctx.fillStyle='rgba(27,33,37,0.75)';
@@ -4285,23 +4326,16 @@ function render(v){
     ctx.globalAlpha = 1;
   })();
 
-  el('scR').textContent=v.s[0]; el('scB').textContent=v.s[1];
-  var dots = document.querySelectorAll ? null : null;
+  setTxt('scR',v.s[0]); setTxt('scB',v.s[1]);
   var tcs = (v.tc && v.tc.length===2) ? v.tc : TEAM_COL;
-  var d0 = el('dotR'), d1 = el('dotB');
-  if(d0) d0.style.background = tcs[0];
-  if(d1) d1.style.background = tcs[1];
-  var clk=el('clock');
-  if(clk){
-    if(v.mm>0){ var rem=Math.max(0, v.mm*60000-(v.ck||0)); clk.textContent=fmtTime(rem); clk.style.color = rem<15000?'#E56E56':'#9FB3BB'; }
-    else { clk.textContent=fmtTime(v.ck||0); clk.style.color='#9FB3BB'; }
-  }
+  setSty('dotR','background',tcs[0]); setSty('dotB','background',tcs[1]);
+  if(v.mm>0){ var rem=Math.max(0, v.mm*60000-(v.ck||0)); setTxt('clock',fmtTime(rem)); setSty('clock','color', rem<15000?'#E56E56':'#9FB3BB'); }
+  else { setTxt('clock',fmtTime(v.ck||0)); setSty('clock','color','#9FB3BB'); }
   var mep=null;
   for(var k=0;k<v.p.length;k++) if(v.p[k].i===myPid){ mep=v.p[k]; break; }
   if(mep){
-    var f=el('stamFill');
-    f.style.width = Math.max(0,Math.min(100,mep.st)) + '%';   // yuzde
-    f.style.background = mep.lk ? '#B04B4B' : (mep.st<STAM_UNLOCK ? '#D89A3E' : '#E5B356');
+    setSty('stamFill','width', Math.max(0,Math.min(100,mep.st)) + '%');
+    setSty('stamFill','background', mep.lk ? '#B04B4B' : (mep.st<STAM_UNLOCK ? '#D89A3E' : '#E5B356'));
   }
 }
 
@@ -4683,7 +4717,7 @@ function addXp(n){
   myXpTotal = Math.max(0, myXpTotal + n);
   if(CLASS && CLASS[myCat]) CLASS[myCat].xp = myXpTotal;   // XP aktif sinifa gider
   recalcLevel(); savePlayer();
-  if(fbUser && fbDB){ try{ fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(myXpTotal); }catch(e){} }
+  if(fbUser && fbDB){ try{ if(fbXpSeen!==null) fbXpSeen+=n; fbDB.ref('users/'+fbUser.uid+'/xpTotal').set(fbXpSeen!==null?fbXpSeen:myXpTotal); }catch(e){} }
   renderProfile();
 }
 
@@ -4707,13 +4741,6 @@ function fillHubChips(){
   var a=archetypeById(myArch);
   var an=el('hpArchName'); if(an) an.textContent=a.name;
   var ps=el('hpPos'); if(ps) ps.textContent=(CAT_NAMES&&CAT_NAMES[a.cat])||a.cat;
-}
-function showHubTab(which){
-  var pl=el('hubPlay'), pr=el('hubPlayer');
-  if(pl) pl.style.display = which==='player'?'none':'';
-  if(pr) pr.style.display = which==='player'?'':'none';
-  Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(t){ t.classList.toggle('on', t.getAttribute('data-hub')===which); });
-  if(which==='player'){ updateHpHead(); }
 }
 function renderProfile(){
   renderStatRows();
@@ -4777,11 +4804,11 @@ function pushMyStats(){
 var STAT_SHORT = { shot:'SHO', curve:'CUR', sprint:'PAC', drib:'DRI', power:'STR', energy:'STA', recovery:'REG', control:'FTC' };
 function ovr(){ var s=0; STAT_KEYS.forEach(function(k){ s+=(myStats[k]||65); }); return Math.round(s/STAT_KEYS.length); }
 function renderLevelBanner(){
-  var nm = (fbProfile&&fbProfile.username) ? fbProfile.username : ((el('nameInp')&&el('nameInp').value)||'BALLCLUB2D');
+  var nm = (fbProfile&&fbProfile.username) ? fbProfile.username : ((el('nameInp')&&el('nameInp').value)||'Player');
   if(el('pbName')) el('pbName').textContent = nm || 'Player';
   if(el('pbArch')) el('pbArch').textContent = archetypeById(myArch).name;
   if(el('pbLvl')) el('pbLvl').textContent = 'Lv ' + myLevel;
-  if(el('hnPName')) el('hnPName').textContent = (nm && nm!=='BALLCLUB2D') ? nm : 'Player';
+  if(el('hnPName')) el('hnPName').textContent = nm;
   if(el('hnPLvl')) el('hnPLvl').textContent = 'Lv ' + myLevel;
   var pct = myLevel>=LVL_MAX ? 100 : Math.round((myXp/myXpNeed)*100);
   if(el('pbXpFill')) el('pbXpFill').style.width = Math.max(0,Math.min(100,pct))+'%';
@@ -4886,7 +4913,9 @@ function openArchDetail(id){
 function closeArchDetail(){ var ov=el('archDetail'); if(ov){ ov.style.display='none'; ov.innerHTML=''; } }
 // ===== HOME: mevki secince acilan oyuncu-kurucu popup =====
 function updateHpHead(){ var a=archetypeById(myArch); var an=el('hpArchName'); if(an) an.textContent=a.name; var ps=el('hpPos'); if(ps) ps.textContent=((CAT_NAMES&&CAT_NAMES[a.cat])||a.cat)+' · Lv '+myLevel; }
-function openHpPop(cat){
+var HP_CHOOSE=false;
+function openHpPop(cat, choose){
+  HP_CHOOSE=!!choose;
   if(!cat) return;                                  // GK: arketip yok
   if(archetypeById(myArch).cat!==cat){
     var first=ARCHETYPES.filter(function(a){return a.cat===cat;})[0];
@@ -4899,15 +4928,15 @@ function renderHpPop(cat){
   var ov=el('hpPop'); if(!ov) return;
   var label=(CAT_NAMES&&CAT_NAMES[cat])||cat;
   var a=archetypeById(myArch);
-  // sadece secili arketip gorunur; diger secenekler gizli (secim arketip kartlarindan yapilir)
-  var chips=ARCHETYPES.filter(function(x){return x.cat===cat && x.id===myArch;}).map(function(x){
-    return '<button class="archChip on" data-id="'+x.id+'">'+esc(x.name)+'</button>';
+  // karttan gelindiyse sadece secili arketip; sahadaki mevkiden gelindiyse o hattin secenekleri
+  var chips=ARCHETYPES.filter(function(x){return x.cat===cat && (HP_CHOOSE || x.id===myArch);}).map(function(x){
+    return '<button class="archChip'+(x.id===myArch?' on':'')+'" data-id="'+x.id+'">'+esc(x.name)+'</button>';
   }).join('');
   ov.innerHTML='<div class="adCard hpPopCard">'
     +'<button class="adClose" id="hpClose">&times;</button>'
     +'<div class="adHd"><span class="adName">'+esc(a.name)+'</span><span class="adCat">'+esc(label)+' &middot; Lv '+myLevel+'</span></div>'
     +'<div class="hcSub2" style="margin:2px 0 10px">'+esc(a.desc||'')+'</div>'
-    +'<div class="archChips"><div class="acRow">'+chips+'</div></div>'
+    +(HP_CHOOSE ? '<div class="archChips"><div class="acRow">'+chips+'</div></div>' : '')
     +'<div class="hpStatsTop"><span class="sideTitle">ATTRIBUTES</span><span id="hstatLeft"></span></div>'
     +'<div id="hstatRows" class="hstatRows"></div>'
     +'<button id="hstatReset" class="miniBtn hpReset">Reset points to start</button>';
@@ -4940,7 +4969,16 @@ function drawStatRadar(){
   cx.strokeStyle='#8ED17B'; cx.lineWidth=2; cx.stroke();
   for(var i=0;i<n;i++){ var k=STAT_KEYS[i]; var f=Math.max(0,Math.min(1,((myStats[k]||65)-50)/(STAT_MAX-50))); var p=pt(i,R*f); cx.fillStyle='#CDE6B4'; cx.beginPath(); cx.arc(p[0],p[1],3,0,Math.PI*2); cx.fill(); }
 }
+var MP_TAB='pos';
+function showPlayerPane(k){
+  MP_TAB=k;
+  Array.prototype.forEach.call(document.querySelectorAll('.mpPane'),function(x){ x.style.display = x.getAttribute('data-mp')===k ? '' : 'none'; });
+  Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(x){ x.classList.toggle('on', x.getAttribute('data-mp')===k); });
+  if(k==='arch') renderArchList(); else renderProfile();
+  if(typeof updateHpHead==='function') updateHpHead();
+}
 function switchTab(id){
+  if(id==='arch'){ MP_TAB='arch'; id='player'; } else if(id==='profil'){ MP_TAB='stats'; id='player'; }
   if(typeof closeArchDetail==='function') closeArchDetail();
   if(document.body.classList.contains('lobbyMode')){ document.body.classList.remove('lobbyMode'); var _lb=el('lobby'); if(_lb) _lb.style.display='none'; }
   // lobi acikken menuye gecince lobi KAPANMAZ (oda yasiyor), "Lobiye don" butonu gorunur
@@ -4949,23 +4987,20 @@ function switchTab(id){
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
   // SOL hero (tab-home) HER ZAMAN gorunur; ORTA sekmeler secime gore acilir
   var th=el('tab-home'); if(th) th.style.display='';
-  ['play','team','ranked','profil','arch'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
+  ['play','team','ranked','player'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
   var isHome=(id==='home');
   var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
-  var _hr=el('homeRight'), _ob=el('onlineBox'), _pb=el('pbanner'), _hs=el('homeStatus'),
+  var _ob=el('onlineBox'), _pb=el('pbanner'),
       _ml=el('menuLeft'), _cs=el('centerStage'), _ci=el('csInner');
   var _hc=el('homeCenter');
   if(_ml) _ml.style.display='';                 // sol panel sabit
   if(_cs) _cs.style.display='flex';              // orta alan her zaman acik
   if(_ci) _ci.style.display= isHome ? 'none' : '';   // home'da csInner gizli
   if(_hc) _hc.style.display= isHome ? 'block' : 'none'; // home'da Quick Match paneli
-  if(_hr) _hr.style.display= ready ? '' : 'none'; // sag panel sabit: kulup paneli (giris+kullanici adi varsa)
-  if(_ob) _ob.style.display= ready ? 'none' : ''; // giris/claim yoksa sign-in kutusu
-  if(_pb) _pb.style.display='none';
-  if(_hs) _hs.style.display='';
+  if(_ob) _ob.style.display='';                  // sag panel sabit: cevrimici oyuncular + sohbet (giris yapinca da)
+  if(_pb) _pb.style.display='';
   if(typeof renderHome==='function') renderHome();   // sol+sag home panelleri daima guncel
-  if(id==='profil') renderProfile();
-  if(id==='arch') renderArchList();
+  if(id==='player') showPlayerPane(MP_TAB);
   if(id==='ranked') renderRankLadder();
   if(id==='team' && typeof renderTeamTab==='function') renderTeamTab();
   if(typeof setNavActive==='function') setNavActive(id);
@@ -5157,6 +5192,7 @@ function setTeamColor(team, col){
 /* ================= LOBİ ================= */
 function showMenu(){ document.body.classList.remove('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
 function showLobby(){ window.roomActive=true; var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
+  if(typeof setNavActive==='function') setNavActive('play');
   document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
   var ho = document.querySelectorAll('.hostOnly');
   for(var i=0;i<ho.length;i++) ho[i].classList.toggle('hidden', role!=='host');
@@ -5221,7 +5257,7 @@ function renderLobby(){
       tdot.style.background = (s.team===0 ? (LOBBY.cfg.tc0||DEF_TEAM_COL[0]) : (LOBBY.cfg.tc1||DEF_TEAM_COL[1]));
       row.appendChild(tdot);
     }
-    var nm = document.createElement('span'); nm.className='nm'; nm.textContent = (s.bot?'🤖 ':'')+s.name;
+    var nm = document.createElement('span'); nm.className='nm'; nm.textContent = (s.bot?'':'')+s.name;
     row.appendChild(nm);
     if(s.team===0||s.team===1){
       if(!s.bot){
@@ -5791,6 +5827,7 @@ var _sb=el('soloBtn'); if(_sb) _sb.onclick = function(){
 };
 // yatay mod secimi: oda kurup botlarla NvN doldur, lobiye gir
 function createMode(aMine, bOpp, fs){
+  try{ localStorage.setItem('bc2d_lastmode', JSON.stringify({a:aMine,b:bOpp,fs:fs})); }catch(e){}
   readMenu(); role='host'; myPid='host'; roomCode=null; roomPrivate=false;
   initLobbyHost();
   LOBBY.cfg.field = fs; applyCfgLocal();
@@ -5810,11 +5847,12 @@ function navSoon(name){
   clearTimeout(navSoon._t); navSoon._t=setTimeout(function(){ t.classList.remove('show'); },1800);
 }
 function setNavActive(tab){
+  if(tab==='arch'||tab==='profil') tab='player';
   var links=document.querySelectorAll('.hnLink');
   Array.prototype.forEach.call(links,function(l){ l.classList.toggle('active', l.getAttribute('data-nav')===tab); });
 }
 // sahadan secilen mevki -> HOME hub "MY PLAYER" sekmesi acilir, o hattin arketibi secilir
-function focusArchCat(cat){ if(typeof openHpPop==='function') openHpPop(cat); }
+function focusArchCat(cat){ if(typeof openHpPop==='function') openHpPop(cat, true); }
 (function(){
   var links=document.querySelectorAll('.hnLink');
   Array.prototype.forEach.call(links,function(l){
@@ -5846,10 +5884,6 @@ function focusArchCat(cat){ if(typeof openHpPop==='function') openHpPop(cat); }
   });
   var qr=el('qpRanked'); if(qr) qr.onclick=function(){ setNavActive('ranked'); switchTab('ranked'); };
   var qm=el('qpRoom'); if(qm) qm.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
-  // HUB sekmeleri (PLAY / MY PLAYER)
-  Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(t){
-    t.onclick=function(){ showHubTab(this.getAttribute('data-hub')); };
-  });
   var hsr=el('hstatReset'); if(hsr) hsr.onclick=function(){ if(statsLocked()) return; selectArchetype(myArch); fillHubChips(); renderStatRows(); };
   // saha uzerinden mevki secimi -> arketip listesi o hatta odaklanir
   Array.prototype.forEach.call(document.querySelectorAll('.hmForm .pos'),function(z){
@@ -5858,68 +5892,55 @@ function focusArchCat(cat){ if(typeof openHpPop==='function') openHpPop(cat); }
 })();
 
 // ===== HOME dashboard render (Asama 2-4) =====
-var HOME_DIVISIONS=[
-  {n:'BRONZE',c:'#B06A3A'},{n:'SILVER',c:'#9AA7B4'},{n:'GOLD',c:'#E0A92A'},
-  {n:'PLATINUM',c:'#3FB6A8'},{n:'DIAMOND',c:'#4F8BE0'},{n:'ELITE',c:'#C06A2A'},{n:'CHAMPION',c:'#A64BE0'}
-];
-var DIV_MIN=[0,1100,1250,1400,1600,1800,2000,999999];
-function homeDivIndex(r){ for(var i=HOME_DIVISIONS.length-1;i>=0;i--){ if(r>=DIV_MIN[i]) return i; } return 0; }
+var DIV_COL={Bronze:'#B06A3A',Silver:'#9AA7B4',Gold:'#E0A92A',Platinum:'#3FB6A8',Diamond:'#4F8BE0',Master:'#9A55D8'};
+function rankInfo(r){                                    // tek kaynak: RANK_TIERS (Ranked ekraniyla ayni)
+  for(var i=0;i<RANK_TIERS.length;i++) if(r>=RANK_TIERS[i].min) return { t:RANK_TIERS[i], next:RANK_TIERS[i-1]||null };
+}
+function lastMode(){ try{ var m=JSON.parse(localStorage.getItem('bc2d_lastmode')); if(m&&m.fs) return m; }catch(e){} return {a:2,b:3,fs:'big'}; }
+function modeName(m){ return m.a===1&&m.b===2&&m.fs==='small' ? 'SOLO' : (m.a+1)+'v'+m.b; }
 function renderHome(){
-  var r = (typeof myRankVal==='function') ? myRankVal() : 1000;
-  var ci = homeDivIndex(r);
-  var row=el('divRow');
-  if(row){ row.innerHTML=''; HOME_DIVISIONS.forEach(function(d,i){
-    var b=document.createElement('div'); b.className='divBadge'+(i===ci?' sel':'');
-    b.innerHTML='<span class="dbIcon" style="background:'+d.c+'">'+d.n.charAt(0)+'</span><span class="dbN">'+d.n+'</span>';
-    row.appendChild(b); }); }
+  var signed=!!(typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
+  var r=myRankVal(), ri=rankInfo(r), a=archetypeById(myArch), left=poolLeft();
+  var club=(typeof fbMyTeam!=='undefined' && fbMyTeam) ? fbMyTeam : null;
+  renderLevelBanner();
+  // sol: guclu uc stat + dagitilmamis puan + rutbe
+  var ms=el('meStats');
+  if(ms) ms.innerHTML=STAT_KEYS.slice().sort(function(x,y){ return myStats[y]-myStats[x]; }).slice(0,3)
+    .map(function(k){ return '<div class="pcStat"><b>'+myStats[k]+'</b><span>'+STAT_SHORT[k]+'</span></div>'; }).join('');
+  var mp=el('mePts');
+  if(mp){ mp.style.display=left>0?'':'none'; mp.textContent='Spend '+left+' point'+(left===1?'':'s'); }
   var card=el('divCard');
-  if(card){ var d=HOME_DIVISIONS[ci], nextAt=DIV_MIN[ci+1], prevAt=DIV_MIN[ci];
-    var pct = ci>=6?100:Math.round(((r-prevAt)/(nextAt-prevAt))*100); pct=Math.max(0,Math.min(100,pct));
-    var toNext = ci>=6?0:(nextAt-r);
-    card.innerHTML='<span class="dcIcon" style="background:'+d.c+'">'+d.n.charAt(0)+'</span>'
-      +'<div class="dcInfo"><div class="dcName">'+d.n+'</div><div class="dcElo">ELO: '+r.toLocaleString()+' MMR</div>'
-      +'<div class="dcBar"><div class="dcFill" style="width:'+pct+'%"></div></div>'
-      +'<div class="dcNext">'+(ci>=6?'TOP DIVISION':('+'+toNext+' MMR TO '+HOME_DIVISIONS[ci+1].n))+'</div></div>'
-      +'<div class="dcPct">'+pct+'%</div>';
+  if(card){
+    if(!signed) card.innerHTML='<div class="dcInfo"><div class="dcName">Not ranked yet</div><div class="dcElo">Sign in to play ranked and get a league.</div></div>';
+    else {
+      var pct=ri.next ? Math.max(0,Math.min(100,Math.round((r-ri.t.min)/(ri.next.min-ri.t.min)*100))) : 100;
+      card.innerHTML='<span class="dcIcon" style="background:'+DIV_COL[ri.t.name]+'">'+ri.t.name.charAt(0)+'</span>'
+        +'<div class="dcInfo"><div class="dcName">'+ri.t.name+'</div><div class="dcElo">'+r.toLocaleString()+' rating</div>'
+        +'<div class="dcBar"><div class="dcFill" style="width:'+pct+'%"></div></div>'
+        +'<div class="dcNext">'+(ri.next ? (ri.next.min-r)+' to '+ri.next.name : 'Top league')+'</div></div>';
+    }
   }
-  var inClub = (typeof fbMyTeam!=='undefined' && fbMyTeam);
-  if(el('hcName')) el('hcName').textContent = inClub ? (fbMyTeam.name+' ['+(fbMyTeam.tag||'')+']') : 'No club yet';
-  if(el('hcMembers')) el('hcMembers').textContent = inClub ? (Object.keys(fbMyTeam.members||{}).length+' / 20') : '\u2014';
-  if(el('hcRating')) el('hcRating').textContent = inClub ? '1,000' : '\u2014';
-  if(el('hcOnline')) el('hcOnline').textContent = '\u2014';
-  if(el('hcManage')) el('hcManage').textContent = inClub ? 'MANAGE CLUB' : 'CREATE A CLUB';
-  if(el('hcInvite')) el('hcInvite').textContent = inClub ? 'INVITE PLAYERS' : 'BROWSE CLUBS';
-  var pres=(typeof fbLastPresence!=='undefined' && fbLastPresence) ? fbLastPresence : {};
-  var fr=el('laFriends');
-  if(fr){ fr.innerHTML=''; var ks=Object.keys(pres).slice(0,5), n=0;
-    ks.forEach(function(k){ var pp=pres[k]||{}; n++; var d2=document.createElement('div'); d2.className='laFriend';
-      d2.innerHTML='<span class="lfDot"></span><span class="lfN">'+esc(pp.username||'Player')+'</span><span class="lfS">'+esc(pp.status||'Online')+'</span>';
-      fr.appendChild(d2); });
-    if(!n) fr.innerHTML='<div class="laEmpty">Sign in to see friends online</div>';
-    if(el('laFriendsN')) el('laFriendsN').textContent='('+n+')';
-  }
-  var lb=el('laLeader');
-  if(lb){ var rows=(typeof fbLeaderRows!=='undefined' && fbLeaderRows && fbLeaderRows.length) ? fbLeaderRows.slice(0,3) : null;
-    if(rows){ lb.innerHTML=''; rows.forEach(function(x,i){ var d3=document.createElement('div'); d3.className='laLb';
-      d3.innerHTML='<span class="llR">#'+(i+1)+'</span><span class="llN">'+esc(x.username||'Player')+'</span><span class="llV">'+((x.rank||x.mmr||'')+'').toLocaleString()+'</span>'; lb.appendChild(d3); }); }
-    else { lb.innerHTML='<div class="laLb"><span class="llR">#1</span><span class="llN">GoalMachine</span><span class="llV">2,840</span></div>'
-      +'<div class="laLb"><span class="llR">#2</span><span class="llN">Tactician_2D</span><span class="llV">2,790</span></div>'; }
-  }
-  if(el('hsOnline')) el('hsOnline').textContent = Object.keys(pres).length.toLocaleString();
-  if(typeof updateHpHead==='function') updateHpHead();   // MY PLAYER basligi guncel
+  // orta: ana ekran
+  var m=lastMode();
+  if(el('pnMode')) el('pnMode').textContent='PLAY '+modeName(m);
+  if(el('tlPlayer')) el('tlPlayer').textContent=a.name+', level '+myLevel+(left>0?'. '+left+' points to spend':'');
+  if(el('tlClub')) el('tlClub').textContent=club ? club.name+', '+Object.keys(club.members||{}).length+' members' : 'Create one or join one';
+  if(el('tlRank')) el('tlRank').textContent=signed ? ri.t.name+', '+r.toLocaleString()+' rating' : 'Sign in to climb the leagues';
+  if(typeof updateHpHead==='function') updateHpHead();
 }
 (function(){
-  var mg=el('hcManage'); if(mg) mg.onclick=function(){ setNavActive('team'); switchTab('team'); };
-  var iv=el('hcInvite'); if(iv) iv.onclick=function(){ setNavActive('team'); switchTab('team'); };
-  var tabs=document.querySelectorAll('.laTab');
-  Array.prototype.forEach.call(tabs,function(t){ t.onclick=function(){
-    if(this.getAttribute('data-la')==='tourn'){ navSoon('Tournaments'); return; }
-    Array.prototype.forEach.call(tabs,function(x){ x.classList.toggle('active', x===t); });
+  Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(t){ t.onclick=function(){ if(typeof closeHpPop==='function') closeHpPop(); showPlayerPane(this.getAttribute('data-mp')); }; });
+  Array.prototype.forEach.call(document.querySelectorAll('.tile'),function(t){ t.onclick=function(){
+    switchTab(this.getAttribute('data-go')); var f=el(this.getAttribute('data-focus')||''); if(f){ f.scrollIntoView({block:'nearest'}); f.focus(); }
   }; });
+  var pn=el('playNow'); if(pn) pn.onclick=function(){ var m=lastMode(); createMode(m.a,m.b,m.fs); };
+  var pa=el('pnAll'); if(pa) pa.onclick=function(){ switchTab('play'); };
+  var pts=el('mePts'); if(pts) pts.onclick=function(){ switchTab('profil'); };
+  var pbn=el('pbanner'); if(pbn) pbn.onclick=function(){ switchTab('player'); };
   // varsayilan: HOME
   // ustten secilen menuleri ortadaki sahneye tasi (home haric)
   (function(){ var ci=el('csInner'); if(ci){
-    ['tab-play','tab-arch','tab-team','tab-ranked','tab-profil'].forEach(function(id){
+    ['tab-play','tab-player','tab-team','tab-ranked'].forEach(function(id){
       var t=el(id); if(t) ci.appendChild(t);
     });
   }})();
@@ -6408,10 +6429,7 @@ function fbGuestUI(guest){
 }
 function syncSidePanels(){
   if(document.body.classList.contains('lobbyMode')) return; // lobi acikken CSS yonetir
-  var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
-  var _hr=el('homeRight'), _ob=el('onlineBox');
-  if(_hr) _hr.style.display= ready ? '' : 'none';
-  if(_ob) _ob.style.display= ready ? 'none' : '';
+  var _ob=el('onlineBox'); if(_ob) _ob.style.display='';
   if(typeof renderHome==='function') renderHome();
 }
 function fbOnAuth(u){
@@ -6495,6 +6513,13 @@ function fbEnterOnline(){
   fbStartTeam();
   syncSidePanels();
 }
+// Sunucudaki xpTotal bir SAYAC: sadece artan kisim aktif sinifa eklenir (siniflarin XP'si birbirine karismaz)
+var fbXpSeen=null;
+function fbXpFromServer(x){
+  if(typeof x!=='number') return;
+  var d=(fbXpSeen===null)?0:x-fbXpSeen; fbXpSeen=x;
+  if(d>0){ myXpTotal+=d; if(CLASS&&CLASS[myCat]) CLASS[myCat].xp=myXpTotal; recalcLevel(); savePlayer(); }
+}
 // kendi profilimi canli izle (host XP/rank yazinca aninda guncellenir)
 function fbWatchMyProfile(){
   if(!fbUser) return;
@@ -6502,7 +6527,7 @@ function fbWatchMyProfile(){
   ref.on('value', function(snap){
     var v=snap.val(); if(!v) return;
     fbProfile = v;
-    if(typeof v.xpTotal==='number' && v.xpTotal!==myXpTotal){ myXpTotal=v.xpTotal; if(CLASS&&CLASS[myCat])CLASS[myCat].xp=myXpTotal; recalcLevel(); savePlayer(); }
+    fbXpFromServer(v.xpTotal);
     fbUpdateRankUI(); renderProfile();
     if(typeof fbSyncMyTeam==='function') fbSyncMyTeam();
   });
@@ -6945,6 +6970,7 @@ function fbLeaveRoom(){
 // lobiden/oyundan menuye YUMUSAK donus (sayfa yeniden yuklenmez, ekran bosalmaz)
 function softLeaveToMenu(){
   running=false; window.roomActive=false;
+  LOBBY.started=false;                                    // stat/arketip kilidi acilsin
   TRAINING.on=false; var _tb=el('trainBar'); if(_tb) _tb.style.display='none';
   var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
   try{ for(var k in conns){ try{ conns[k] && conns[k].close && conns[k].close(); }catch(e){} } }catch(e){}
@@ -6953,11 +6979,11 @@ function softLeaveToMenu(){
   hostConn=null;
   try{ if(peer && peer.destroy) peer.destroy(); }catch(e){}
   peer=null;
-  try{ fbClearListeners(); }catch(e){}
-  try{ fbLeaveRoom(); }catch(e){}
+  try{ fbLeaveRoom(); }catch(e){}                       // cevrimici dinleyiciler (varlik) acik kalir
   try{ stopCrowd(); }catch(e){}
   role=null;
-  document.body.classList.remove('lobbyMode');
+  document.body.classList.remove('lobbyMode','ingame','fsmode');
+  var mn=el('menu'); if(mn) mn.style.display='flex';     // mac baslarken gizlenmisti
   var lb=el('lobby'); if(lb) lb.style.display='none';
   var gw=el('gameWrap'); if(gw) gw.style.display='none';
   if(typeof switchTab==='function'){ switchTab('home'); }
