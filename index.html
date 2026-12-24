@@ -1254,7 +1254,7 @@
   @media (min-width:861px) and (max-height:1020px) { :root { --fh:38px; } #homeStatus { display:flex; } .stRow { flex:0 0 auto; } .stRow .hIn { height:37px; gap:24px; padding-right:0; } .stVer { display:none !important; } .stRow { padding-left:max(0px,calc((100vw - 1280px)/2)); } .chRow { flex:1; border-top:none; border-left:1px solid var(--line); margin-left:24px; } .chRow .hIn { max-width:none; padding-right:max(24px,calc((100vw - 1280px)/2 + 24px)); } #menu .gchatLog { left:0; }
     .clTro { display:none; } #menu { padding-top:calc(var(--hh) + 14px) !important; padding-bottom:calc(var(--fh) + 14px) !important; } #menuRight { gap:12px; } #homeCenter { gap:11px; } .heroSub { font-size:16px; } .ctaMain, .ctaGold { height:54px; } .dvPanel { padding:11px 16px !important; } .dvRow { margin-bottom:8px; } }
   @media (min-width:861px) and (max-height:780px) { .dvRow { display:none; } .laSec:last-child { display:none; } .pvPanel { min-height:150px; } }
-  @media (min-width:861px) and (max-height:690px) { .laM:nth-child(3), .laP:nth-child(3), .heroSub { display:none; } .clRows { padding:6px 0; } .rPanel { padding:11px 16px !important; } .ctaMain, .ctaGold { height:48px; } .dvPanel h3 { display:none; } }
+  @media (min-width:861px) and (max-height:690px) { .laM:nth-child(3), .laP:nth-child(3), .heroSub, .clTxt { display:none; } .clTop { margin-bottom:9px; } .clRows { padding:6px 0; } .rPanel { padding:11px 16px !important; } .ctaMain, .ctaGold { height:48px; } .dvPanel h3 { display:none; } }
   @media (min-width:861px) and (max-width:1180px) { #menuRight { width:300px; flex-basis:300px; } .hnLink { padding:0 9px; font-size:15px; } }
   @media (max-width:860px) {
     :root { --hh:104px; } .hIn { padding:0 14px; } .hTop .hIn { height:62px; } .hNav .hIn { height:42px; } .crestSvg { width:46px; height:46px; } .hnWord { font-size:19px; }
@@ -1281,6 +1281,18 @@
   .csInner { min-height:max-content; }
   #endMatchBtn, #backToGameBtn { white-space:nowrap; font-size:14px !important; padding:10px 14px !important; }
   @media (min-width:861px) and (max-height:690px) { .pcGroupHd { margin:6px 0 3px; } .pcard { padding:6px 11px; } #rankLadder .rlCard { margin:3px 0 !important; padding:0 10px !important; } .hubTabs { margin-bottom:6px; } #menu .rankedHero { padding:9px 16px; margin-bottom:8px; } }
+
+  /* MY PLAYER sahasi */
+  .ppPanel { border:1px solid var(--line); border-radius:9px; overflow:hidden; background:#1B303B; }
+  .ppPitch { position:relative; height:clamp(220px,calc(100vh - var(--hh) - var(--fh) - 268px),540px); background:#23523A; }
+  #ppSvg { position:absolute; inset:0; } #ppSvg svg { display:block; width:100%; height:100%; } #hpForm { position:absolute; }
+  #hpForm .pos { width:46px; height:46px; border:2.5px solid; box-shadow:0 3px 7px rgba(8,30,20,.4); transition:none; } #hpForm .pos i { font:700 16px/1 'Rajdhani',sans-serif; letter-spacing:0; text-shadow:none; color:#fff; }
+  #hpForm .pos.def { background:#1D5E93; border-color:#58B7F2; } #hpForm .pos.mid { background:#8A6116; border-color:#F2B84B; } #hpForm .pos.fwd { background:#A23B34; border-color:#F2806C; } #hpForm .pos.gk { background:#44555F; border-color:#93A6B0; opacity:.85; }
+  #hpForm .pos.mine { outline:2px solid #fff; outline-offset:3px; } #hpForm .pos:not(.gk):hover { transform:translate(-50%,-50%) scale(1.1); filter:brightness(1.15); }
+  .ppLeg { display:grid; grid-template-columns:repeat(3,1fr); border-top:1px solid var(--line); } .ppL { display:flex; align-items:center; gap:10px; padding:8px 14px; background:none; border:none; border-right:1px solid var(--line); color:#fff; text-align:left; cursor:pointer; border-radius:0; } .ppL:last-child { border-right:none; } .ppL:hover { background:rgba(255,255,255,.06); } .ppL.on { background:rgba(255,255,255,.1); }
+  .ppL i { width:12px; height:12px; border-radius:50%; flex:0 0 auto; } .ppL.def i { background:#58B7F2; } .ppL.mid i { background:#F2B84B; } .ppL.fwd i { background:#F2806C; } .ppL b { display:block; font:700 18px/1 'Rajdhani',sans-serif; } .ppL small { font-size:13px; color:var(--mut); }
+  @media (min-width:861px) and (max-height:780px) { .ppPitch { height:clamp(190px,calc(100vh - var(--hh) - var(--fh) - 236px),540px); } #hpForm .pos { width:36px; height:36px; } #hpForm .pos i { font-size:13px; } .hpHead { padding-bottom:5px; margin-bottom:6px; } #hubPlayer .hcSub2 { margin-bottom:7px !important; } }
+  @media (max-width:860px) { .ppPitch { height:230px; } #hpForm .pos { width:32px; height:32px; } #hpForm .pos i { font-size:12px; } .ppL { padding:7px; gap:6px; } .ppL small { font-size:11px; } }
 </style>
 </head>
 <body>
@@ -1464,19 +1476,7 @@
          <div class="hpPos" id="hpPos">Midfielder</div>
        </div>
        <div class="hcSub2" style="margin-bottom:12px">Tap a position to choose an archetype for it and spend your points.</div>
-       <div class="hmPanel hpPitch hpPitchBig"><div class="hmPitch"><svg viewBox='0 0 320 185' preserveAspectRatio='xMidYMid slice' width='100%' height='100%'><defs><linearGradient id='mpg2' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='#2f7d3a'/><stop offset='1' stop-color='#1e5a28'/></linearGradient></defs><rect width='320' height='185' fill='url(#mpg2)'/><g stroke='rgba(255,255,255,0.5)' stroke-width='1.5' fill='none'><rect x='8' y='8' width='304' height='169' rx='3'/><line x1='160' y1='8' x2='160' y2='177'/><circle cx='160' cy='92' r='30'/><rect x='8' y='58' width='36' height='70'/><rect x='276' y='58' width='36' height='70'/></g></svg></div><div class="hmForm" id="hpForm">
-         <button class="pos gk"  style="left:6%;top:50%"  data-cat=""><i>GK</i></button>
-         <button class="pos def" style="left:20%;top:16%" data-cat="DEF"><i>RB</i></button>
-         <button class="pos def" style="left:20%;top:39%" data-cat="DEF"><i>CB</i></button>
-         <button class="pos def" style="left:20%;top:61%" data-cat="DEF"><i>CB</i></button>
-         <button class="pos def" style="left:20%;top:84%" data-cat="DEF"><i>LB</i></button>
-         <button class="pos mid" style="left:39%;top:37%" data-cat="MID"><i>CDM</i></button>
-         <button class="pos mid" style="left:39%;top:63%" data-cat="MID"><i>CM</i></button>
-         <button class="pos fwd" style="left:61%;top:20%" data-cat="FWD"><i>RW</i></button>
-         <button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button>
-         <button class="pos fwd" style="left:61%;top:80%" data-cat="FWD"><i>LW</i></button>
-         <button class="pos fwd" style="left:82%;top:50%" data-cat="FWD"><i>ST</i></button>
-       </div><div class="hmPitchLbl hmTop"><span class="liveDot"></span> TAP YOUR POSITION &middot; 4-2-3-1</div></div>
+       <div class="ppPanel"><div class="ppPitch" id="ppPitch"><div id="ppSvg"></div><div id="hpForm"><button class="pos gk" style="left:6%;top:50%" data-cat="" disabled title="Bots play in goal"><i>GK</i></button><button class="pos def" style="left:22%;top:14%" data-cat="DEF"><i>LB</i></button><button class="pos def" style="left:18%;top:37%" data-cat="DEF"><i>CB</i></button><button class="pos def" style="left:18%;top:63%" data-cat="DEF"><i>CB</i></button><button class="pos def" style="left:22%;top:86%" data-cat="DEF"><i>RB</i></button><button class="pos mid" style="left:38%;top:34%" data-cat="MID"><i>CDM</i></button><button class="pos mid" style="left:38%;top:66%" data-cat="MID"><i>CM</i></button><button class="pos fwd" style="left:66%;top:17%" data-cat="FWD"><i>LW</i></button><button class="pos mid" style="left:61%;top:50%" data-cat="MID"><i>CAM</i></button><button class="pos fwd" style="left:66%;top:83%" data-cat="FWD"><i>RW</i></button><button class="pos fwd" style="left:84%;top:50%" data-cat="FWD"><i>ST</i></button></div></div><div class="ppLeg" id="ppLeg"></div></div>
      </div>
   <div class="mpPane" id="tab-arch" data-mp="arch">
     
@@ -5182,7 +5182,7 @@ function openArchDetail(id){
 }
 function closeArchDetail(){ var ov=el('archDetail'); if(ov){ ov.style.display='none'; ov.innerHTML=''; } }
 // ===== HOME: mevki secince acilan oyuncu-kurucu popup =====
-function updateHpHead(){ var a=archetypeById(myArch); var an=el('hpArchName'); if(an) an.textContent=a.name; var ps=el('hpPos'); if(ps) ps.textContent=((CAT_NAMES&&CAT_NAMES[a.cat])||a.cat)+' · Lv '+myLevel; }
+function updateHpHead(){ if(typeof drawPosPitch==='function') drawPosPitch(); var a=archetypeById(myArch); var an=el('hpArchName'); if(an) an.textContent=a.name; var ps=el('hpPos'); if(ps) ps.textContent=((CAT_NAMES&&CAT_NAMES[a.cat])||a.cat)+' · Lv '+myLevel; }
 var HP_CHOOSE=false;
 function openHpPop(cat, choose){
   HP_CHOOSE=!!choose;
@@ -6168,7 +6168,7 @@ function focusArchCat(cat){ if(typeof openHpPop==='function') openHpPop(cat, tru
   var qm=el('qpRoom'); if(qm) qm.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
   var hsr=el('hstatReset'); if(hsr) hsr.onclick=function(){ if(statsLocked()) return; selectArchetype(myArch); fillHubChips(); renderStatRows(); };
   // saha uzerinden mevki secimi -> arketip listesi o hatta odaklanir
-  Array.prototype.forEach.call(document.querySelectorAll('.hmForm .pos'),function(z){
+  Array.prototype.forEach.call(document.querySelectorAll('#hpForm .pos'),function(z){
     z.onclick=function(){ var c=this.getAttribute('data-cat'); if(c) focusArchCat(c); };
   });
 })();
@@ -6242,6 +6242,27 @@ function renderHome(){
   renderClubCard(); renderLive(); renderBell();
   if(typeof updateHpHead==='function') updateHpHead();
 }
+/* MY PLAYER sahasi: gercek oranli cizim, mevkiler oyun alanina gore yerlesir */
+function drawPosPitch(){
+  var box=el('ppPitch'); if(!box || !box.offsetParent) return; var w=box.clientWidth, h=box.clientHeight;
+  var mg=w<500?12:20, ph=h-2*mg, pw=Math.min(w-2*(mg+12),ph*2), x0=(w-pw)/2, y0=mg, cx=w/2, cy=y0+ph/2, k=w+'x'+h;
+  if(box._k!==k){ box._k=k;
+    var L=' fill="none" stroke="#B9D9C7" stroke-width="2"', o='', i, bh=ph*.56, bw=Math.min(pw*.155,ph*.27), gh=ph*.27, gw=bw*.36, cr=ph*.15, g=ph*.17, dx=bw*.68, ar=cr, half=Math.sqrt(Math.max(0,ar*ar-(bw-dx)*(bw-dx)));
+    for(i=0;i<12;i+=2) o+='<rect x="'+(x0+pw*i/12)+'" y="'+y0+'" width="'+pw/12+'" height="'+ph+'" fill="#2C6446"/>';
+    o+='<rect x="'+x0+'" y="'+y0+'" width="'+pw+'" height="'+ph+'"'+L+'/><path d="M'+cx+' '+y0+'v'+ph+'"'+L+'/><circle cx="'+cx+'" cy="'+cy+'" r="'+cr+'"'+L+'/><circle cx="'+cx+'" cy="'+cy+'" r="3.500" fill="#B9D9C7"/>';
+    [1,-1].forEach(function(d){ var X=d>0?x0:x0+pw, r=function(W,H){ return '<rect x="'+(d>0?X:X-W)+'" y="'+(cy-H/2)+'" width="'+W+'" height="'+H+'"'+L+'/>'; };
+      o+=r(bw,bh)+r(gw,gh)+'<circle cx="'+(X+d*dx)+'" cy="'+cy+'" r="3" fill="#B9D9C7"/><path d="M'+(X+d*bw)+' '+(cy-half)+'A'+ar+' '+ar+' 0 0 '+(d>0?1:0)+' '+(X+d*bw)+' '+(cy+half)+'"'+L+'/>'
+        +'<rect x="'+(d>0?X-10:X)+'" y="'+(cy-g/2)+'" width="10" height="'+g+'" fill="rgba(255,255,255,.14)" stroke="#EAF4EE" stroke-width="2"/>'; });
+    [[0,0,1,1],[1,0,-1,1],[0,1,1,-1],[1,1,-1,-1]].forEach(function(c){ var X=x0+c[0]*pw,Y=y0+c[1]*ph; o+='<path d="M'+(X+c[2]*9)+' '+Y+'A9 9 0 0 '+(c[2]*c[3]>0?1:0)+' '+X+' '+(Y+c[3]*9)+'"'+L+'/>'; });
+    el('ppSvg').innerHTML='<svg viewBox="0 0 '+w+' '+h+'">'+o+'</svg>';
+    var f=el('hpForm').style; f.left=x0+'px'; f.top=y0+'px'; f.width=pw+'px'; f.height=ph+'px';
+  }
+  var cat=archetypeById(myArch).cat;
+  Array.prototype.forEach.call(el('hpForm').children,function(b){ b.classList.toggle('mine', b.getAttribute('data-cat')===cat); });
+  el('ppLeg').innerHTML=['DEF','MID','FWD'].map(function(c){ var q=CLASS[c]||{}, a=archetypeById(c===cat?myArch:(q.arch||DEFAULT_ARCH[c])), lv=c===cat?myLevel:(DEV_LVL>0?DEV_LVL:levelFromTotalXp(Math.max(0,q.xp||0)).level);
+    return '<button class="ppL '+c.toLowerCase()+(c===cat?' on':'')+'" data-c="'+c+'"><i></i><span><b>'+esc(a.name)+'</b><small>'+esc((CAT_NAMES&&CAT_NAMES[c])||c)+', level '+lv+'</small></span></button>'; }).join('');
+  Array.prototype.forEach.call(el('ppLeg').children,function(b){ b.onclick=function(){ focusArchCat(b.getAttribute('data-c')); }; });
+}
 var IC_TRO='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8.500 20h7"/></svg>';
 function clubCrest(col,tag){ return '<svg viewBox="0 0 50 58"><path d="M25 2 47 9v21c0 14-10 21-22 26C13 51 3 44 3 30V9z" fill="'+esc(col)+'" stroke="#F2D79A" stroke-width="2.500" stroke-linejoin="round"/><text x="25" y="35" text-anchor="middle" font-family="Rajdhani,sans-serif" font-weight="700" font-size="17" fill="#fff">'+esc(tag)+'</text></svg>'; }
 function renderClubCard(){
@@ -6296,7 +6317,7 @@ function bindHome(){
   el('popSnd').onclick=function(){ el('sndBtn').onclick(); }; el('popFs').onclick=function(){ el('fsBtn').onclick(); }; el('popKeyReset').onclick=function(){ el('keyReset').onclick(); };
   el('hnRate').onclick=function(){ switchTab('ranked'); };
   Array.prototype.forEach.call(document.querySelectorAll('.laT'),function(b){ b.onclick=function(){ var k=b.getAttribute('data-la'); Array.prototype.forEach.call(document.querySelectorAll('.laT'),function(x){ x.classList.toggle('on',x===b); }); el('laRec').style.display=k==='rec'?'':'none'; el('laTour').style.display=k==='tour'?'':'none'; }; });
-  window.addEventListener('resize',function(){ if(!running && el('homeCenter').offsetParent) drawPreview(lastMode()); });
+  window.addEventListener('resize',function(){ if(running) return; if(el('homeCenter').offsetParent) drawPreview(lastMode()); drawPosPitch(); });
 }
 (function(){
   Array.prototype.forEach.call(document.querySelectorAll('.hubTab'),function(t){ t.onclick=function(){ if(typeof closeHpPop==='function') closeHpPop(); showPlayerPane(this.getAttribute('data-mp')); }; });
