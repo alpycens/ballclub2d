@@ -381,7 +381,7 @@
   #stamWrap { display:flex; align-items:center; gap:9px; font-size:10.5px; letter-spacing:1.5px;
               color:#86A294; font-weight:700; flex:0 0 auto; }
   #stamOuter { width:150px; height:9px; background:#0E1511; border:1px solid #28372E; border-radius:5px; overflow:hidden; }
-  #stamFill { height:100%; width:100%; background:linear-gradient(90deg,#5B8C3E,#8ED17B); transition:width .08s linear; }
+  #stamFill { height:100%; width:100%; background:linear-gradient(90deg,#5B8C3E,#8ED17B); transform-origin:left center; }
   #ctrlHint { flex:1 1 auto; min-width:0; font-size:11px; color:#A6B8AE;
               display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:6px 7px;
               white-space:normal; overflow:visible; }
@@ -999,6 +999,11 @@
   body.lobbyMode #menuLeft, body.lobbyMode #menuRight, body.lobbyMode #centerStage,
   body.lobbyMode #homeStatus, body.lobbyMode #pbanner { display:none !important; }
   body.lobbyMode #lobby { margin-top:82px; position:relative; z-index:4; }
+  /* mac ici lobi: mac arkada gorunur */
+  body.lobOver #lobby { position:fixed; left:50%; top:50%; transform:translate(-50%,-50%); z-index:60; margin:0 !important;
+    max-width:96vw; max-height:96vh; overflow-y:auto; scrollbar-width:none; opacity:.88; }
+  body.lobOver #lobby::-webkit-scrollbar { display:none; }
+  body.lobOver::after { content:''; position:fixed; inset:0; z-index:55; background:rgba(8,14,34,.34); }
   /* sol hero: CREATE LOBBY butonu */
   .heroLobby { background:rgba(74,222,128,0.14); color:#6EE7A0; border-color:#3C9D63 !important; }
   .heroLobby:hover { background:rgba(74,222,128,0.26); }
@@ -1895,7 +1900,7 @@ function updateCamera(v){
   // topa dogru hafif kaydir (onunu gor)
   if(v && v.b){ tx = tx*0.78 + v.b[0]*0.22; ty = ty*0.78 + v.b[1]*0.22; }
   if(!CAM.init){ CAM.x=tx; CAM.y=ty; CAM.init=true; }
-  else { CAM.x += (tx-CAM.x)*0.12; CAM.y += (ty-CAM.y)*0.12; }
+  else { var ck=1-Math.pow(0.88,frameDt/16.667); CAM.x += (tx-CAM.x)*ck; CAM.y += (ty-CAM.y)*ck; }
   // gorunen dunya olcusu
   var halfW = (VIEW_W/2)/CAM.zoom, halfH = (VIEW_H/2)/CAM.zoom;
   var mx = 26, my = 26;                                          // saha disinda birak
@@ -1953,7 +1958,7 @@ var PEER_OPTS = {
   ]}
 };
 
-var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+var cv = document.getElementById('cv'), ctx = cv.getContext('2d',{alpha:false});
 
 var canvasRes = 1, _lastScaleK = 1;
 function applyCanvasRes(scaleK){
@@ -1961,8 +1966,8 @@ function applyCanvasRes(scaleK){
   var dpr = (window.devicePixelRatio || 1);
   _lastScaleK = scaleK;
   var r = Math.max(1, Math.min(2, dpr * (scaleK || 1)));
-  r = Math.min(r, Math.sqrt(3000000/(VIEW_W*VIEW_H)));        // en fazla ~3 milyon piksel
-  r = Math.max(0.55, r*(typeof QUAL!=='undefined' && QUAL ? QUAL.k : 1));
+  r = Math.min(r, Math.sqrt(2400000/(VIEW_W*VIEW_H)));        // en fazla ~2.4 milyon piksel
+  r = Math.max(0.4, r*(typeof QUAL!=='undefined' && QUAL ? QUAL.k : 1));
   canvasRes = r;
   var bw = Math.round(VIEW_W*r), bh = Math.round(VIEW_H*r);
   if(cv.width !== bw || cv.height !== bh){
@@ -2190,7 +2195,7 @@ function resetPositions(){
   if(TRAINING.on){ setupTrainingScene(); return; }
   G.ball.x = W/2; G.ball.y = H/2; G.ball.vx = 0; G.ball.vy = 0;
   G.ball.cw = null; G.ball.ct = 0; G.ball.cd = null; G.ball.spin = 0; G.ball.kickGrace = 0;
-  G.ko = true;
+  G.ko = true; G.koAsk=null; G.koIdle=0; G.koTo=null;
   for(var t=0;t<2;t++){
     var team = G.players.filter(function(p){return p.team===t;});
     var groups = { def:[], mid:[], fwd:[] };
@@ -2866,6 +2871,27 @@ function passMiss(h, t, x, y, vx, vy){
   }
   return m;
 }
+// Santra pasi: topun arkasina (insana gore ters tarafa) gec, dur, ayaga oyna
+function koPass(p, t, h){
+  var b=G.ball, dx=h.x-b.x, dy=h.y-b.y, D=Math.hypot(dx,dy)||1; dx/=D; dy/=D;
+  var R=PR+BR+4, sx=b.x-dx*R, sy=b.y-dy*R, me=Math.atan2(p.y-b.y,p.x-b.x), back=Math.atan2(-dy,-dx);
+  var df=Math.atan2(Math.sin(back-me),Math.cos(back-me)), tx=sx, ty=sy;
+  if(Math.abs(df)>0.7 && dist(p,b)<150){                             // topa degmeden etrafindan dolan
+    if(!p.orbDir || G.t-(p.orbT||0)>40) p.orbDir=df>0?1:-1; p.orbT=G.t;
+    var a=me+p.orbDir*0.7, r=(R+7)/Math.cos(0.35); tx=b.x+Math.cos(a)*r; ty=b.y+Math.sin(a)*r;
+  }
+  var gx=sx-p.x, gy=sy-p.y;
+  if(p.kcd<=0 && Math.hypot(gx,gy)<9){
+    p.x=sx; p.y=sy; p.vx*=0.2; p.vy*=0.2;                            // son birkac piksel: hatta tam otur
+    var S=kickSpeeds(p), best=null;
+    for(var k=0;k<3;k++){ var m=passMiss(h,t,b.x,b.y,dx*S[k][1],dy*S[k][1])+(k===0?(D>110?14:0):0)+(k===1&&D>300?10:0)+k; if(!best||m<best.m) best={m:m,s:S[k][0]}; }
+    p._koFree=true; var hit=botKick(p,h.x,h.y,best.s,-1); p._koFree=false;
+    if(hit){ h.passReq=0; p.plan=null; G.koAsk=null; G.koTo={id:h.id,n:G.t+75}; return; }
+  }
+  var near=Math.hypot(tx-p.x,ty-p.y), ex=tx-p.x-p.vx*4, ey=ty-p.y-p.vy*4, z=near<14?1.5:4;   // yaklasirken frenle
+  if(Math.abs(ex)>z){ if(ex>0) p.in.r=1; else p.in.l=1; }
+  if(Math.abs(ey)>z){ if(ey>0) p.in.d=1; else p.in.u=1; }
+}
 function proObey(p, t, h){
   var b=G.ball, cx=b.x-p.x, cy=b.y-p.y, cl=Math.hypot(cx,cy)||1; cx/=cl; cy/=cl;
   if(p.kcd<=0){
@@ -3035,7 +3061,24 @@ function botThink(){
       if(hp.shootReq > 0){ cmdPlayer = hp; cmdType = 'shoot'; break; }
     }
     // Baslama vurusu bizde ve takimda insan varsa: vurusu insan yapsin, botlar beklesin
-    var koWaitForHuman = G.ko && (G.koTeam === t) && team.some(function(x){ return !x.bot; });
+    // ...ama insan pas isterse (X / Z), V / Alt derse ya da topa gelmezse santrayi bot yapar ve ona oynar
+    var koWaitForHuman = G.ko && (G.koTeam === t) && team.some(function(x){ return !x.bot; }), koTaker=null;
+    if(G.koTo && G.t<G.koTo.n && !humanHolder){ var kt2=team.find(function(x){ return x.id===G.koTo.id; }); if(kt2) humanHolder=kt2; }  // pas yolda: araya girme
+    if(koWaitForHuman && G.phase==='play'){
+      var kh=null;
+      team.forEach(function(x){ if(!x.bot && (!kh || dist(x,ball)<dist(kh,ball))) kh=x; });
+      var going = (kh.vx*(ball.x-kh.x)+kh.vy*(ball.y-kh.y)) > 0.3*dist(kh,ball);
+      G.koIdle = (going || humanHolder) ? 0 : (G.koIdle||0)+1;
+      if(cmdPlayer && !(G.koAsk && G.koAsk.id===cmdPlayer.id && (G.koAsk.k===cmdType || cmdType==='pass'))) G.koAsk={id:cmdPlayer.id, k:cmdType};
+      else if(!G.koAsk && (pressOrder || callOrder || G.koIdle > (dist(kh,ball)>130 ? 110 : 210))) G.koAsk={id:kh.id, k:'pass'};
+      if(G.koAsk && !humanHolder && team.some(function(x){ return x.bot && !x.keeper; })){
+        var ka=team.find(function(x){ return x.id===G.koAsk.id && !x.bot; }) || kh;
+        cmdPlayer=ka; cmdType=(G.koAsk.k==='shoot'||G.koAsk.k==='cshoot') ? G.koAsk.k : 'pass';
+        ka[cmdType+'Req']=Math.max(ka[cmdType+'Req'],700);  // top gelene dek istek canli kalsin
+        if(cmdType==='pass'){ var kd=1e9; team.forEach(function(x){ if(x.bot && !x.keeper){ var q=dist(x,ball)-(G.koAsk.by===x.id?40:0); if(q<kd){ kd=q; koTaker=x; } } }); G.koAsk.by=koTaker.id; }
+        koWaitForHuman=!!koTaker;                           // pasi veren disindakiler yerinde bekler
+      }
+    }
     var chaser=null, bd=1e9;
     if(!humanHolder && !koWaitForHuman){
       for(var i=0;i<team.length;i++){
@@ -3067,6 +3110,7 @@ function botThink(){
       var p=team[i2];
       if(!p.bot){ slot++; continue; }
       p.in={u:0,d:0,l:0,r:0,s:0};
+      if(p===koTaker){ koPass(p, t, cmdPlayer); slot++; continue; }
       var hasBall = dist(p,ball) < KICK_RANGE;
       // topun basinda vurmadan bekleme suresi (kilitlenmeyi kirmak icin)
       if(hasBall) p.holdMs = (p.holdMs||0) + TICK_MS;
@@ -3366,7 +3410,7 @@ function botKick(p, ax, ay, spd, minDot){
   else need = Math.max(minDot==null?0:minDot, DIFFS[BOT_DIFF].aimDot);
   if((cx*dx+cy*dy) < need) return false;   // dogru taraftan yaslanmamis: vurma, once konumlan
   // EMNIYET: vurus topu kendi kaleme goturecekse (veya hedefsiz geri vurussa) ASLA vurma
-  if(!TRAINING.on){
+  if(!TRAINING.on && !p._koFree){
     if(headsToOwnGoal(p.team, ball.vx+cx*spd, ball.vy+cy*spd)) return false;
     if(need === -1 && (cx*dx+cy*dy) < 0.3 && cx*(p.team===0?1:-1) < 0.1) return false;
     // kendi bolgemde burnumun dibindeki oyuncuya vurma: top geri sekip kaleye giriyor
@@ -3798,6 +3842,7 @@ function startClient(code, attempt){
 
 /* ================= DÖNGÜ ================= */
 function startGameUI(){
+  document.body.classList.remove('lobbyMode','lobOver'); document.body.classList.add('ingame');
   el('menu').style.display='none';
   el('lobby').style.display='none';
   el('gameWrap').style.display='flex';
@@ -3808,13 +3853,19 @@ function startGameUI(){
   // sahada oynayacaksam bu maci kariyere "oynanan mac" olarak ekle
   var meSlot = LOBBY.roster && LOBBY.roster.find(function(s){ return s.id===myPid && (s.team===0||s.team===1); });
   if(meSlot) careerAdd('games',1);
-  if(!running){ running = true; lastT = performance.now(); requestAnimationFrame(loop); }
+  acc=0; QUAL.last=0;
+  if(softGpu() && !window._gpuWarned){ window._gpuWarned=true; addChat('',0,'Graphics acceleration is off in this browser, so the game may stutter. Turn it on in browser settings: System.',true); }
+  if(!running){ running = true; lastT = performance.now(); _loopId++; requestAnimationFrame(loopOf(_loopId)); }
 }
+var _loopId=0, frameDt=16.667;
+function loopOf(id){ var f=function(now){ if(!running || id!==_loopId) return; var t0=_fps?performance.now():0; loop(now); if(_fps) fpsTick(now,performance.now()-t0); requestAnimationFrame(f); }; return f; }
+/* Bir onceki tik konumlari: ekran 60 Hz degilse iki tik arasi yumusatilir */
+function keepPrev(){ for(var i=0;i<G.players.length;i++){ var p=G.players[i]; p._px=p.x; p._py=p.y; } G.ball._px=G.ball.x; G.ball._py=G.ball.y; }
 
 function loop(now){
   if(!running) return;
   qualityTick(now);
-  var dtms = Math.min(50, now - lastT); lastT = now;
+  var dtms = Math.max(0, Math.min(50, now - lastT)), alpha = 1; lastT = now; frameDt = dtms;
   if(role==='host'){
     if(G.paused){
       acc = 0;
@@ -3824,16 +3875,22 @@ function loop(now){
       }
     }
     else {
-      acc += dtms;
-      while(acc >= TICK_MS){ stepGame(1); acc -= TICK_MS; }
+      var nT=Math.round(dtms/TICK_MS);
+      if(nT>=1 && Math.abs(dtms-nT*TICK_MS)<2.5){          // 60 Hz ekran: kare basina tam tik, titreme yok
+        acc=0; alpha=1; while(nT-->0){ keepPrev(); stepGame(1); }
+      } else {                                             // 75/120/144 Hz: tikler arasi ara konum ciz
+        acc += dtms;
+        while(acc >= TICK_MS){ keepPrev(); stepGame(1); acc -= TICK_MS; }
+        alpha=acc/TICK_MS;
+      }
     }
     netAcc += dtms;
-    if(netAcc >= NET_MS){ broadcast(); netAcc = 0; }
-    render(hostView());
+    if(netAcc >= NET_MS){ for(var _c in conns){ broadcast(); break; } netAcc = 0; }
+    render(hostView(alpha));
   } else {
     if(G && Gr){
       // yumuşatma
-      var t = 0.35;
+      var t = 1-Math.pow(0.65, frameDt/16.667);
       for(var i=0;i<G.p.length;i++){
         var tp=G.p[i];
         var rp=null;
@@ -3848,13 +3905,24 @@ function loop(now){
       render(Gr);
     }
   }
-  requestAnimationFrame(loop);
 }
 
-function hostView(){
-  return { p: G.players.map(function(p){return {i:p.id,n:p.name,t:p.team,b:p.bot?1:0,x:p.x,y:p.y,st:Math.round(100*p.stamina/(p.maxStam||STAM_MAX)),lk:p.lock?1:0,fl:(p.flash>0||p.glow)?1:0,kp:(p.keeper&&p.bot)?1:0,sr:p.spr?1:0,kn:(p.kit&&p.kit.num)||0,ks:p.kickN||0,kw:p.kickPow||0};}),
-           b:[G.ball.x,G.ball.y], s:G.score, ph:G.phase, m:G.msg, pa:G.paused?1:0,
-           ko:(G.ko && G.phase==='play')?1:0, kt:G.koTeam, ck:Math.round(G.clock), mm:matchMins, gn:G.goalN||0, lt:(G.lastTouch?G.lastTouch.id:null), ltt:(G.lastTouch?G.lastTouch.team:-1), tc:[TEAM_COL[0],TEAM_COL[1]], ri:Math.max(0, Math.round(G.resumeIn||0)) };
+var _hv={p:[],b:[0,0],tc:null};
+function lerpPos(o,k,a){ var c=o[k], q=k==='x'?o._px:o._py; return (a>=1 || q===undefined || Math.abs(c-q)>40) ? c : q+(c-q)*a; }
+function hostView(a){                                      // ayni nesneleri tekrar kullan (cop toplama takilmasi olmasin)
+  if(a===undefined) a=1;
+  var n=G.players.length; _hv.p.length=n;
+  for(var i=0;i<n;i++){
+    var p=G.players[i], o=_hv.p[i]||(_hv.p[i]={});
+    o.i=p.id; o.n=p.name; o.t=p.team; o.b=p.bot?1:0; o.x=lerpPos(p,'x',a); o.y=lerpPos(p,'y',a);
+    o.st=Math.round(100*p.stamina/(p.maxStam||STAM_MAX)); o.lk=p.lock?1:0; o.fl=(p.flash>0||p.glow)?1:0; o.kp=(p.keeper&&p.bot)?1:0;
+    o.sr=p.spr?1:0; o.kn=(p.kit&&p.kit.num)||0; o.ks=p.kickN||0; o.kw=p.kickPow||0;
+  }
+  _hv.b[0]=lerpPos(G.ball,'x',a); _hv.b[1]=lerpPos(G.ball,'y',a);
+  _hv.s=G.score; _hv.ph=G.phase; _hv.m=G.msg; _hv.pa=G.paused?1:0; _hv.ko=(G.ko && G.phase==='play')?1:0; _hv.kt=G.koTeam;
+  _hv.ck=Math.round(G.clock); _hv.mm=matchMins; _hv.gn=G.goalN||0; _hv.lt=G.lastTouch?G.lastTouch.id:null; _hv.ltt=G.lastTouch?G.lastTouch.team:-1;
+  _hv.tc=TEAM_COL; _hv.ri=Math.max(0, Math.round(G.resumeIn||0));
+  return _hv;
 }
 
 function kitLum(hex){
@@ -4001,6 +4069,8 @@ function setCrowdExcite(x){           // x: 0..1 heyecan
   if(!crowd || !audioCtx) return;
   x = Math.max(0, Math.min(1, x));
   var t=audioCtx.currentTime;
+  if(crowd.at && (t-crowd.at<0.15 || Math.abs(x-crowd.x)<0.02)) return;   // her karede olay yigma
+  crowd.at=t; crowd.x=x;
   crowd.g.gain.setTargetAtTime(crowd.base + x*0.13, t, 0.18);
   crowd.lp.frequency.setTargetAtTime(850 + x*1700, t, 0.25);
 }
@@ -4093,9 +4163,10 @@ var _bake = { light:null, lk:'', pitch:null, pk:'', chip:{} };
 function mkCanvas(w,h){ var c=document.createElement('canvas'); c.width=Math.max(1,Math.round(w)); c.height=Math.max(1,Math.round(h)); return c; }
 function withCtx(c2, fn){ var o=ctx; ctx=c2; try{ fn(); } finally { ctx=o; } }
 function bakedPitch(PT){
-  var k=[W,H,GOAL_H,PT.grass,PT.stripe,PT.line,PT.out].join('|');
+  var S=Math.max(1,Math.min(2,Math.ceil((canvasRes||1)*CAM.zoom*2)/2));   // ekrandaki cozunurlukten buyuk cizme
+  var k=[W,H,GOAL_H,PT.grass,PT.stripe,PT.line,PT.out,S].join('|');
   if(_bake.pk===k) return _bake.pitch;
-  var S=2, m=40, c=mkCanvas((W+2*m)*S,(H+2*m)*S), g=c.getContext('2d');
+  var m=40, c=mkCanvas((W+2*m)*S,(H+2*m)*S), g=c.getContext('2d');
   g.setTransform(S,0,0,S,m*S,m*S); g.lineJoin='round'; g.lineCap='round';
   withCtx(g, function(){ paintPitch(PT); });
   _bake.pitch=c; _bake.pk=k; return c;
@@ -4118,18 +4189,62 @@ function chipSprite(col){                                 // oyuncu diski: golge
   g.lineWidth=1.3; g.strokeStyle='rgba(255,255,255,0.35)'; g.beginPath(); g.arc(0,0,PR-2,0,Math.PI*2); g.stroke();
   return (_bake.chip[col]=c);
 }
+function ballSprite(){
+  if(_bake.ball) return _bake.ball;
+  var S=4, R=BR+8, c=mkCanvas(R*2*S,R*2*S), g=c.getContext('2d'); g.setTransform(S,0,0,S,R*S,R*S);
+  g.fillStyle='rgba(0,0,0,0.26)'; g.beginPath(); g.ellipse(2,4,BR*1.15,BR*0.78,0,0,Math.PI*2); g.fill();
+  var bgr=g.createRadialGradient(-BR*0.32,-BR*0.36,BR*0.12,0,0,BR); bgr.addColorStop(0,'#ffffff'); bgr.addColorStop(1,'#C6CCDA');
+  g.fillStyle=bgr; g.strokeStyle='#1B2125'; g.lineWidth=2; g.beginPath(); g.arc(0,0,BR,0,Math.PI*2); g.fill(); g.stroke();
+  g.fillStyle='rgba(255,255,255,0.85)'; g.beginPath(); g.arc(-BR*0.3,-BR*0.32,BR*0.26,0,Math.PI*2); g.fill();
+  return (_bake.ball=c);
+}
+var _lab={}, _labN=0;
+function drawLabel(txt, font, col, x, y){                  // x,y: yazinin ortasi
+  var S=Math.max(1,Math.round(canvasRes*CAM.zoom*2)/2), k=txt+'|'+font+'|'+col+'|'+S, o=_lab[k];
+  if(!o){
+    if(_labN>160){ _lab={}; _labN=0; }
+    var m=mkCanvas(1,1).getContext('2d'); m.font=font;
+    var w=Math.ceil(m.measureText(txt).width)+6, h=18, c=mkCanvas(w*S,h*S), g=c.getContext('2d');
+    g.setTransform(S,0,0,S,0,0); g.font=font; g.fillStyle=col; g.textAlign='center'; g.textBaseline='middle'; g.fillText(txt,w/2,h/2);
+    o=_lab[k]={c:c,w:w,h:h}; _labN++;
+  }
+  ctx.drawImage(o.c, x-o.w/2, y-o.h/2, o.w, o.h);
+}
 var _dom={};                                              // DOM'a sadece deger degisince yaz
 function setTxt(id,t){ t=String(t); if(_dom[id]!==t){ _dom[id]=t; var e=el(id); if(e) e.textContent=t; } }
 function setSty(id,k,t){ var q=id+'.'+k; if(_dom[q]!==t){ _dom[q]=t; var e=el(id); if(e) e.style[k]=t; } }
 /* Otomatik kalite: kare suresi uzun sure yuksekse cizim cozunurlugunu kademeli dusur */
-var QUAL={ k:1, n:0, slow:0, last:0 };
+var QUAL={ k:1, n:0, slow:0, sum:0, last:0, prev:0, stop:false, ms:16.7 };
+try{ var _qk=parseFloat(localStorage.getItem('bc2d_qual')); if(_qk>=0.4&&_qk<=1) QUAL.k=_qk; }catch(e){}
 function qualityTick(now){
   var d=now-QUAL.last; QUAL.last=now; if(d<=0||d>200) return;
-  QUAL.n++; if(d>21) QUAL.slow++;
-  if(QUAL.n>=150){
-    if(QUAL.slow>60 && QUAL.k>0.55){ QUAL.k=Math.max(0.55,QUAL.k-0.15); applyCanvasRes(_lastScaleK); }
-    QUAL.n=0; QUAL.slow=0;
+  QUAL.n++; QUAL.sum+=d; if(d>21) QUAL.slow++;
+  if(QUAL.n<90) return;
+  var avg=QUAL.sum/QUAL.n, slow=QUAL.slow/QUAL.n; QUAL.ms=avg; QUAL.n=0; QUAL.sum=0; QUAL.slow=0;
+  if(QUAL.prev){                                           // son dusurme ise yaradi mi?
+    if(avg>QUAL.prev*0.94 && slow>0.25){ QUAL.bad=(QUAL.bad||0)+1; if(QUAL.bad>=2){ QUAL.k=1; QUAL.stop=true; saveQual(); applyCanvasRes(_lastScaleK); } }
+    else QUAL.bad=0;
+    QUAL.prev=0;
   }
+  if(!QUAL.stop && slow>0.25 && QUAL.k>0.41){ QUAL.prev=avg; QUAL.k=Math.max(0.4,QUAL.k-0.15); saveQual(); applyCanvasRes(_lastScaleK); }
+}
+function saveQual(){ try{ localStorage.setItem('bc2d_qual',QUAL.k.toFixed(2)); }catch(e){} }
+/* Tarayicida donanim hizlandirma kapaliysa her sey islemciyle cizilir: oyuncuya soyle */
+var _gpu=null;
+function gpuName(){
+  if(_gpu!==null) return _gpu; _gpu='';
+  try{ var g=document.createElement('canvas').getContext('webgl'); if(!g) return (_gpu='none');
+    var x=g.getExtension('WEBGL_debug_renderer_info'); _gpu=String(g.getParameter(x?x.UNMASKED_RENDERER_WEBGL:g.RENDERER)||'');
+    var l=g.getExtension('WEBGL_lose_context'); if(l) l.loseContext(); }catch(e){}
+  return _gpu;
+}
+function softGpu(){ return /swiftshader|llvmpipe|basic render|software|^none$/i.test(gpuName()); }
+/* ?fps : sol ustte olcum */
+var _fps=/[?&]fps/.test(location.search)?{n:0,t:0,js:0,mx:0,el:null}:null;
+function fpsTick(now,js){
+  if(!_fps) return; if(!_fps.el){ _fps.el=document.createElement('div'); _fps.el.style.cssText='position:fixed;left:8px;top:64px;z-index:99;background:rgba(0,0,0,.72);color:#fff;font:12px/1.5 monospace;padding:6px 9px;border-radius:6px;white-space:pre;pointer-events:none'; document.body.appendChild(_fps.el); _fps.t=now; }
+  _fps.n++; _fps.js+=js; _fps.mx=Math.max(_fps.mx,js);
+  if(now-_fps.t>=1000){ _fps.el.textContent='FPS '+Math.round(_fps.n*1000/(now-_fps.t))+'\nJS '+(_fps.js/_fps.n).toFixed(2)+' ms, max '+_fps.mx.toFixed(1)+'\nCanvas '+cv.width+'x'+cv.height+' q'+QUAL.k.toFixed(2)+'\nGPU '+gpuName().slice(0,70); _fps.n=0;_fps.js=0;_fps.mx=0;_fps.t=now; }
 }
 function render(v){
   pollGoalSound(v);
@@ -4137,7 +4252,6 @@ function render(v){
   updateCrowdFromState(v);
   trackMyStats(v);
   updateCamera(v);
-  ctx.clearRect(0,0,VIEW_W,VIEW_H);
   ctx.lineJoin='round'; ctx.lineCap='round';
   // saha disi zemin + stadyum projektor isiklari
   var PT=pitchTheme(); ctx.fillStyle=PT.out; ctx.fillRect(0,0,VIEW_W,VIEW_H);
@@ -4149,14 +4263,7 @@ function render(v){
   ctx.drawImage(bakedPitch(PT), -40, -40, W+80, H+80);
   // top gölgesi + parlak top
   var bx=v.b[0], by=v.b[1];
-  ctx.fillStyle='rgba(0,0,0,0.26)';
-  ctx.beginPath(); ctx.ellipse(bx+2,by+4,BR*1.15,BR*0.78,0,0,Math.PI*2); ctx.fill();
-  var bgr=ctx.createRadialGradient(bx-BR*0.32,by-BR*0.36,BR*0.12,bx,by,BR);
-  bgr.addColorStop(0,'#ffffff'); bgr.addColorStop(1,'#C6CCDA');
-  ctx.fillStyle=bgr; ctx.strokeStyle='#1B2125'; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.arc(bx,by,BR,0,Math.PI*2); ctx.fill(); ctx.stroke();
-  ctx.fillStyle='rgba(255,255,255,0.85)';
-  ctx.beginPath(); ctx.arc(bx-BR*0.3,by-BR*0.32,BR*0.26,0,Math.PI*2); ctx.fill();
+  ctx.drawImage(ballSprite(), bx-BR-8, by-BR-8, 2*BR+16, 2*BR+16);
   // oyuncular
   for(var i=0;i<v.p.length;i++){
     var p=v.p[i];
@@ -4175,19 +4282,9 @@ function render(v){
     ctx.strokeStyle = flash ? '#FFFFFF' : 'rgba(10,14,20,0.92)';
     ctx.lineWidth = flash ? 3 : 2;
     ctx.beginPath(); ctx.arc(p.x,p.y,PR+0.2,0,Math.PI*2); ctx.stroke();
-    // forma numarasi
-    if(p.kn){
-      var lum = kitLum(teamCol);
-      ctx.fillStyle = lum > 0.6 ? '#1B2125' : '#FFFFFF';
-      ctx.font = 'bold 12px Segoe UI, Arial';
-      ctx.textAlign='center'; ctx.textBaseline='middle';
-      ctx.fillText(String(p.kn), p.x, p.y+0.5);
-      ctx.textBaseline='alphabetic';
-    }
-    ctx.fillStyle = me ? '#FFFFFF' : 'rgba(255,255,255,0.85)';
-    ctx.font = (me?'bold ':'')+'11px Segoe UI, Arial';
-    ctx.textAlign='center';
-    ctx.fillText((p.kp?'[K] ':(p.b?'[B] ':''))+p.n, p.x, p.y+PR+14);
+    // forma numarasi + isim (hazir resim: her karede yazi cizilmez)
+    if(p.kn) drawLabel(String(p.kn), 'bold 12px Segoe UI, Arial', kitLum(teamCol)>0.6?'#1B2125':'#FFFFFF', p.x, p.y+0.5);
+    drawLabel((p.kp?'[K] ':(p.b?'[B] ':''))+p.n, (me?'bold ':'')+'11px Segoe UI, Arial', me?'#FFFFFF':'rgba(255,255,255,0.85)', p.x, p.y+PR+10);
     // sprint / stamina bari (botlar dahil herkes)
     var stv = (typeof p.st==='number') ? Math.max(0, Math.min(100, p.st)) : 100;   // yuzde olarak gelir
     if(p.sr || p.lk || stv < 99.5){
@@ -4211,12 +4308,10 @@ function render(v){
     var inner=dot+10+w1+gap+w2;
     var w=padL+inner+padR, cx=W/2, cy=H/2 - CIRCLE_R - 26, x0=cx-w/2, y0=cy-h/2, r=h/2;
     // golgeli koyu pill
-    ctx.shadowColor='rgba(0,0,0,0.45)'; ctx.shadowBlur=12; ctx.shadowOffsetY=3;
     ctx.fillStyle='rgba(13,17,30,0.88)';
     ctx.beginPath();
     ctx.moveTo(x0+r,y0); ctx.lineTo(x0+w-r,y0); ctx.arc(x0+w-r,y0+r,r,-Math.PI/2,Math.PI/2);
     ctx.lineTo(x0+r,y0+h); ctx.arc(x0+r,y0+r,r,Math.PI/2,-Math.PI/2); ctx.closePath(); ctx.fill();
-    ctx.shadowBlur=0; ctx.shadowOffsetY=0;
     ctx.lineWidth=2; ctx.strokeStyle=koCol; ctx.stroke();
     var tx=x0+padL;
     // takim rengi nokta
@@ -4231,7 +4326,7 @@ function render(v){
   }
   ctx.restore();   // ---- EKRAN KATMANI (HUD) ----
   // stadyum vignette (kenarlar koyu)
-  ctx.drawImage(bakedLight(), 0, 0, VIEW_W, VIEW_H);
+  if(QUAL.k>0.75) ctx.drawImage(bakedLight(), 0, 0, VIEW_W, VIEW_H);
 
   // duraklatma / geri sayim
   if(v.pa){
@@ -4264,10 +4359,12 @@ function render(v){
       ctx.font = 'bold 16px Segoe UI, Arial';
       ctx.fillText('GET READY', VIEW_W/2, VIEW_H/2 + 78);
     } else {
+      if(!lobOverOpen()){
       ctx.fillStyle='#FFFFFF'; ctx.font='bold 34px Segoe UI, Arial';
       ctx.fillText('PAUSED', VIEW_W/2, VIEW_H/2+12);
       ctx.fillStyle='#9FB3BB'; ctx.font='13px Segoe UI, Arial';
       ctx.fillText('Press P to resume', VIEW_W/2, VIEW_H/2+42);
+      }
     }
   }
   setTxt('pauseBtn2', v.pa ? ((v.ri||0) > 0 ? 'Resuming...' : 'Resume Match') : 'Pause Match');
@@ -4334,7 +4431,7 @@ function render(v){
   var mep=null;
   for(var k=0;k<v.p.length;k++) if(v.p[k].i===myPid){ mep=v.p[k]; break; }
   if(mep){
-    setSty('stamFill','width', Math.max(0,Math.min(100,mep.st)) + '%');
+    setSty('stamFill','transform', 'scaleX('+Math.max(0,Math.min(100,mep.st))/100+')');
     setSty('stamFill','background', mep.lk ? '#B04B4B' : (mep.st<STAM_UNLOCK ? '#D89A3E' : '#E5B356'));
   }
 }
@@ -5191,15 +5288,21 @@ function setTeamColor(team, col){
 
 /* ================= LOBİ ================= */
 function showMenu(){ document.body.classList.remove('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
-function showLobby(){ window.roomActive=true; var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
-  if(typeof setNavActive==='function') setNavActive('play');
-  document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='block'; el('gameWrap').style.display='none';
+function showLobby(over){ window.roomActive=true; var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
+  over = (over===true);                                   // over: mac arkada gorunur, lobi seffaf olarak ortada
+  document.body.classList.toggle('lobOver', over);
+  el('lobby').style.display='block';
+  if(!over){
+    document.body.classList.remove('fsmode');
+    if(typeof setNavActive==='function') setNavActive('play');
+    document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('gameWrap').style.display='none';
+    stopCrowd();
+  }
   var ho = document.querySelectorAll('.hostOnly');
   for(var i=0;i<ho.length;i++) ho[i].classList.toggle('hidden', role!=='host');
   el('lobCode').innerHTML = roomCode ? ('Room code: <b id="lobCodeVal">'+roomCode+'</b> <button class="miniBtn" id="lobCopyBtn" style="padding:3px 10px">Copy</button>') : 'Local game';
   var lc = el('lobCopyBtn'); if(lc) lc.onclick = function(){ copyText(roomCode, lc); };
   syncLobCfg();
-  stopCrowd();
   if(typeof fbRenderLobbyInvite==='function') fbRenderLobbyInvite();
 }
 
@@ -5359,6 +5462,7 @@ function renderLobby(){
   // oyun sirasinda: oyuna don + maci bitir; ayarlar mac basladiysa kilitli
   var od = el('backToGameBtn');
   if(od) od.style.display = LOBBY.started ? 'inline-block' : 'none';
+  var ls = el('lobStart'); if(ls) ls.style.display = LOBBY.started ? 'none' : '';
   var em = el('endMatchBtn');
   if(em) em.style.display = (LOBBY.started && role==='host') ? 'inline-block' : 'none';
   el('lfieldSel').disabled = LOBBY.started;
@@ -5647,7 +5751,7 @@ function keySet(e, down){
   var typing = tag==='INPUT' || tag==='TEXTAREA' || tag==='SELECT';
   // sohbet: Enter ile ac / gonder, ESC ile kapat
   if(running && down){
-    if(c==='Enter'){
+    if(c==='Enter' && !lobOverOpen()){
       var ci = el('chatInp');
       if(typing && e.target===ci){ sendChat(); ci.blur(); }
       else if(!typing){ ci.focus(); e.preventDefault(); }
@@ -5679,8 +5783,9 @@ function keySet(e, down){
   }
   var hit=false;
   // ESC: lobiyi ac/kapa · P: maci durdur/devam ettir (oyunu kuran kisi)
-  if(c===binds.lobby && down && !e.repeat && running){
-    toggleLobbyView();
+  if(lobOverOpen() && c!==binds.lobby && c!=='Escape') return;     // lobi acikken oyun tuslari calismaz
+  if((c===binds.lobby || (c==='Escape' && lobOverOpen())) && down && !e.repeat && running){
+    if(performance.now()-_ovAt > 250) toggleLobbyView();
     e.preventDefault();
     return;
   }
@@ -6249,35 +6354,56 @@ el('sndBtn').onclick = function(){
 };
 updateSndBtn();
 
-el('fsBtn').onclick = function(){
-  var el0 = document.documentElement;
-  var req = el0.requestFullscreen || el0.webkitRequestFullscreen || el0.mozRequestFullScreen || el0.msRequestFullscreen;
-  var exit = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
-  try {
-    if(!isFs()){ if(req){ var pr = req.call(el0); if(pr && pr.catch) pr.catch(function(){}); } }
-    else { if(exit) exit.call(document); }
-  } catch(e){}
-  refitSoon();
-};
-
-function toggleLobbyView(){
-  if(el('lobby').style.display === 'block'){
-    // lobiden oyuna don
-    el('lobby').style.display='none';
-    el('gameWrap').style.display='flex';
-    setTimeout(fitScale, 30);
-  } else {
-    showLobby(); renderLobby();
-  }
+/* Tam ekran: ESC tarayicida tam ekrandan cikarir. Klavye kilidi (Chrome/Edge) ESC'yi oyuna verir;
+   desteklemeyen tarayicida cikis yakalanir, lobi acilir ve oyuna donunce tam ekran geri gelir. */
+function enterFs(){
+  var d=document.documentElement, req=d.requestFullscreen||d.webkitRequestFullscreen||d.mozRequestFullScreen||d.msRequestFullscreen;
+  if(!req) return;
+  _wantFs=true;
+  try{ var pr=req.call(d); if(pr&&pr.then) pr.then(lockEsc).catch(function(){}); else setTimeout(lockEsc,200); }catch(e){}
 }
+function lockEsc(){ try{ if(navigator.keyboard&&navigator.keyboard.lock){ var q=navigator.keyboard.lock(['Escape']); if(q&&q.catch) q.catch(function(){}); } }catch(e){} }
+function leaveFs(){
+  _wantFs=false;
+  try{ if(navigator.keyboard&&navigator.keyboard.unlock) navigator.keyboard.unlock(); }catch(e){}
+  var ex=document.exitFullscreen||document.webkitExitFullscreen||document.mozCancelFullScreen||document.msExitFullscreen;
+  try{ if(ex) ex.call(document); }catch(e){}
+}
+function onFsChange(){
+  if(isFs()){ _wantFs=true; lockEsc(); return; }
+  if(!_wantFs) return;                                     // cikisi oyuncu dugmeyle istedi
+  if(running) openLobbyOver(); else _wantFs=false;
+}
+document.addEventListener('fullscreenchange', onFsChange);
+document.addEventListener('webkitfullscreenchange', onFsChange);
+el('fsBtn').onclick = function(){ if(isFs()) leaveFs(); else enterFs(); refitSoon(); };
 
-el('lobbyBtn').onclick = toggleLobbyView;
-
-el('backToGameBtn').onclick = function(){
+/* Mac ici lobi: mac arkada kalir. Tek basinaysan (baska insan yoksa) mac da durur. */
+var _ovPaused=false, _wantFs=false, _ovAt=0;
+function lobOverOpen(){ return document.body.classList.contains('lobOver'); }
+function openLobbyOver(){
+  if(!running || lobOverOpen()) return;
+  _ovAt=performance.now();
+  for(var k in keys) keys[k]=0; pushKeys();                // basili tuslar takili kalmasin
+  _ovPaused=false;
+  if(role==='host' && G && !G.paused && !RANKED.active && !Object.keys(conns).length){ G.paused=true; G.resumeIn=0; _ovPaused=true; }
+  showLobby(true); renderLobby();
+}
+function closeLobbyOver(){
+  document.body.classList.remove('lobOver');
   el('lobby').style.display='none';
   el('gameWrap').style.display='flex';
+  if(_ovPaused && G && G.paused && !G.resumeIn) G.resumeIn=1000;
+  _ovPaused=false;
+  if(_wantFs && !isFs()) enterFs();                        // tarayici ESC ile cikardiysa tam ekrana geri don
   setTimeout(fitScale, 30);
-};
+}
+function toggleLobbyView(){
+  if(lobOverOpen()) closeLobbyOver(); else openLobbyOver();
+}
+el('lobbyBtn').onclick = toggleLobbyView;
+
+el('backToGameBtn').onclick = closeLobbyOver;
 
 el('endMatchBtn').onclick = endMatch;
 
@@ -6559,10 +6685,15 @@ function fbStartPresence(){
 }
 
 /* ---------- online oyuncular ---------- */
+/* Mac surerken menu listeleri cizilmez; maca ara verince son hali bir kez cizilir */
+var _idleQ={};
+function idleCb(key, fn){ return function(){ var a=arguments; if(running && !lobOverOpen()){ _idleQ[key]=function(){ fn.apply(null,a); }; return; } fn.apply(null,a); }; }
+function idleFlush(){ var q=_idleQ; _idleQ={}; for(var k in q){ try{ q[k](); }catch(e){} } }
+setInterval(function(){ if(!running || lobOverOpen()) idleFlush(); }, 700);
 var fbLastPresence = {};
 function fbWatchPlayers(){
   var ref = fbDB.ref('presence');
-  var cb = ref.on('value', function(snap){ fbLastPresence = snap.val() || {}; fbRenderPlayers(); });
+  var cb = ref.on('value', function(snap){ fbLastPresence = snap.val() || {}; idleCb('players', fbRenderPlayers)(); });
   // kalici public izleyici (cikista cozulmez)
 }
 function amHostingRoom(){ return role==='host' && roomCode && fbUser; }
@@ -6667,12 +6798,12 @@ function fbStartTeam(){
 }
 function fbWatchAllTeams(){
   var ref=fbDB.ref('teams');
-  ref.on('value', function(snap){ fbAllTeams=snap.val()||{}; renderTeamTab(); });
+  ref.on('value', function(snap){ fbAllTeams=snap.val()||{}; idleCb('team', renderTeamTab)(); });
 }
 function fbWatchTeamInvites(){
   if(!fbUser) return;
   var ref=fbDB.ref('teamInvites/'+fbUid());
-  ref.on('value', function(snap){ fbMyTeamInvites=snap.val()||{}; renderTeamTab(); });
+  ref.on('value', function(snap){ fbMyTeamInvites=snap.val()||{}; idleCb('team', renderTeamTab)(); });
 }
 function fbSyncMyTeam(){
   if(!fbUser){ fbMyTeamId=null; fbMyTeam=null; return; }
@@ -6861,7 +6992,7 @@ function renderMyTeam(){
 /* ---------- online odalar ---------- */
 function fbWatchRooms(){
   var ref = fbDB.ref('rooms');
-  var cb = ref.on('value', function(snap){
+  var cb = ref.on('value', idleCb('rooms', function(snap){
     var v = snap.val() || {};
     var openBox=el('onRoomsList'), ongBox=el('ongoingList'), ongWrap=el('ongoingBox');
     var openN=0, ongN=0, openH='', ongH='';
@@ -6886,7 +7017,7 @@ function fbWatchRooms(){
       bindRoomClicks(openBox); }
     if(ongBox && ongWrap){ el('ongoingN').textContent=ongN; ongWrap.style.display = ongN?'block':'none';
       ongBox.innerHTML=ongH; bindRoomClicks(ongBox); }
-  });
+  }));
   // kalici public izleyici (cikista cozulmez)
 }
 function bindRoomClicks(box){
@@ -6907,7 +7038,7 @@ function fbJoinRoomByCode(code, spectate){
 /* ---------- liderlik tablosu (rank'a gore ilk 10) ---------- */
 function fbWatchLeaderboard(){
   var ref = fbDB.ref('users').orderByChild('rank').limitToLast(10);
-  var cb = ref.on('value', function(snap){
+  var cb = ref.on('value', idleCb('lb', function(snap){
     var arr=[]; snap.forEach(function(ch){ var u=ch.val(); if(u && u.username) arr.push({uid:ch.key, name:u.username, rank:u.rank||1000}); });
     arr.sort(function(a,b){ return b.rank-a.rank; });
     var me=fbUid(), html='';
@@ -6917,14 +7048,14 @@ function fbWatchLeaderboard(){
             + '<span class="rk">'+rankTitle(u.rank)+' '+u.rank+'</span></div>';
     });
     el('lbList').innerHTML = arr.length? html : '<div class="onEmpty">No ranked players yet.</div>';
-  });
+  }));
   // kalici public izleyici (cikista cozulmez)
 }
 
 /* ---------- genel sohbet ---------- */
 function fbWatchChat(){
   var ref = fbDB.ref('chat').limitToLast(40);
-  var cb = ref.on('value', function(snap){
+  var cb = ref.on('value', idleCb('chat', function(snap){
     var log = el('gchatLog'); if(!log) return;
     var atBottom = (log.scrollHeight - log.scrollTop - log.clientHeight) < 30;
     var html='';
@@ -6935,7 +7066,7 @@ function fbWatchChat(){
     });
     log.innerHTML = html || '<div class="gsys">Be the first to say hi.</div>';
     if(atBottom) log.scrollTop = log.scrollHeight;
-  });
+  }));
   // kalici public izleyici (cikista cozulmez)
 }
 function fbSendChat(){
@@ -6982,7 +7113,7 @@ function softLeaveToMenu(){
   try{ fbLeaveRoom(); }catch(e){}                       // cevrimici dinleyiciler (varlik) acik kalir
   try{ stopCrowd(); }catch(e){}
   role=null;
-  document.body.classList.remove('lobbyMode','ingame','fsmode');
+  document.body.classList.remove('lobbyMode','ingame','fsmode','lobOver');
   var mn=el('menu'); if(mn) mn.style.display='flex';     // mac baslarken gizlenmisti
   var lb=el('lobby'); if(lb) lb.style.display='none';
   var gw=el('gameWrap'); if(gw) gw.style.display='none';
