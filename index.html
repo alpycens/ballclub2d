@@ -1331,6 +1331,7 @@
   #lstatRows .statRow .sname { white-space:nowrap; font-size:13px; } #lstatRows .sbar2 { display:none; } .lobSlot .xb { font-size:16px; }
   @media (min-width:861px) and (max-height:860px) { #rankLadder .rlYou { display:none; } #rankLadder .rlCard { padding:2px 10px !important; } #statRadar { width:200px !important; height:200px !important; } .lobSlot { padding:4px 8px; margin:3px 0; } .lobCol { padding:10px 13px; } #lobCtrls { padding:10px 14px; } #lobMsg:empty { display:none; } }
   .lobCol { flex:1 1 0; min-width:0; } #lobCols input, #lobCols select { min-width:0; max-width:100%; } .trBtn { white-space:nowrap; } #lobby { max-width:96vw; width:1080px; }
+  #trainBar { flex-wrap:wrap; justify-content:center; row-gap:5px; max-width:94vw; } #trainBar .trLbl { color:var(--mut); font-size:14px; font-weight:500; } #trField { background:#15242F; color:#fff; border:1px solid rgba(150,185,200,.3); border-radius:6px; padding:5px 8px; font-size:15px; } #trHint { flex-basis:100%; text-align:center; font-size:14px; font-weight:400; color:var(--mut); }
 </style>
 </head>
 <body>
@@ -1465,7 +1466,7 @@
     </div>
     <div class="secHd">TRAINING<span>Alone on the pitch, no score, no XP</span></div>
     <div class="trainRow">
-      <button class="trainCard" id="trainFK"><b>Free kicks</b><small>Beat the wall and the keeper. Set the wall from 0 to 6.</small></button>
+      <button class="trainCard" id="trainFK"><b>Free kicks</b><small>Put the ball anywhere, pick the pitch size and set the wall from 0 to 6.</small></button>
       <button class="trainCard" id="trainPass"><b>Passing</b><small>Three team-mates give the ball back to you.</small></button>
     </div>
   </div>
@@ -1879,8 +1880,12 @@
   <div id="trainBar" style="display:none">
     <span id="trTitle">TRAINING</span>
     <span id="trWallWrap"><span class="trLbl">Wall</span><button id="trWallMinus" class="trBtn">&minus;</button><b id="trWallCount">3</b><button id="trWallPlus" class="trBtn">+</button></span>
+    <label class="trLbl" for="trField">Pitch</label>
+    <select id="trField"><option value="small">Small</option><option value="big">Big</option><option value="huge">Huge</option><option value="massive">Massive</option><option value="giant">Giant</option></select>
+    <button id="trRandom" class="trBtn trWide">Random spot</button>
     <button id="trReset" class="trBtn trWide">Reset ball</button>
     <button id="trExit" class="trBtn trWide">Exit</button>
+    <span id="trHint">Click or drag on the pitch to move the ball</span>
   </div>
   <div id="chatWrap">
     <div id="chatLog"></div>
@@ -2102,6 +2107,7 @@ try {
 
 // Kamerayi hedefe yumusakca yaklastir ve saha disina tasmasini engelle
 function updateCamera(v){
+  if(TRAINING.drag) return;                                // surukleme sirasinda goruntu kaymasin
   var tx = null, ty = null;
   if(v && v.p){
     for(var i=0;i<v.p.length;i++) if(v.p[i].i===myPid){ tx=v.p[i].x; ty=v.p[i].y; break; }
@@ -2130,7 +2136,12 @@ var PITCH_THEMES = {
 function pitchTheme(){ return PITCH_THEMES[PITCH] || PITCH_THEMES.grass; }
 var LOBBY = { roster:[], cfg:{ field:'big', pitch:'grass', goals:3, style0:1, style1:1, diff:2, mins:0, spdP:1, spdB:1, gSprint:1, gCurve:1, gShot:1, gPass:1, bMass:2.2, tc0:'#E56E56', tc1:'#5689E5', cap0:null, cap1:null }, started:false };
 // ANTRENMAN MODU: frikik (ayarlanabilir baraj) + pas antremani
-var TRAINING = { on:false, mode:'freekick', wall:3 };
+// spot: topun yeri (kaleye uzaklik ve yukseklik, saha oranina gore) -> saha degisince de anlamli kalir
+var TRAINING = { on:false, mode:'freekick', wall:3, field:'big', spot:{d:0.26,y:0.5}, drag:false };
+try{ var _tr=JSON.parse(localStorage.getItem('bc2d_train'));
+  if(_tr){ if(_tr.wall>=0&&_tr.wall<=6) TRAINING.wall=Math.round(_tr.wall); if(/^(small|big|huge|massive|giant)$/.test(_tr.field)) TRAINING.field=_tr.field;
+    if(_tr.spot&&_tr.spot.d>=0&&_tr.spot.d<=1&&_tr.spot.y>=0&&_tr.spot.y<=1) TRAINING.spot={d:_tr.spot.d,y:_tr.spot.y}; } }catch(e){}
+function saveTraining(){ try{ localStorage.setItem('bc2d_train',JSON.stringify({wall:TRAINING.wall,field:TRAINING.field,spot:TRAINING.spot})); }catch(e){} }
 var BOT_LEVEL = 2;                                          // botlarin sabit seviyesi (0-4), oyuncuya sorulmaz
 var DIFF_NAMES = ['Beginner','Intermediate','Advanced','Expert','Master'];
 var DIFFS = [
@@ -2295,6 +2306,7 @@ function startTraining(mode){
   role='host'; myPid='host'; roomCode=null; roomPrivate=false;
   if(typeof initLobbyHost==='function') initLobbyHost();
   TRAINING.on = true; TRAINING.mode = (mode==='pass'?'pass':'freekick');
+  LOBBY.cfg.field = TRAINING.field;
   LOBBY.cfg.goals = 0; LOBBY.cfg.mins = 0;            // antrenman: gol/sure siniri yok
   var host = LOBBY.roster[0]; if(host) host.pos = (TRAINING.mode==='pass') ? 'mid' : 'fwd';
   if(TRAINING.mode==='freekick'){
@@ -2326,13 +2338,15 @@ function setupTrainingScene(){
     else if(p.team===0) targets.push(p);
   });
   if(TRAINING.mode==='freekick'){
-    var fkDist=(PX1-PX0)*0.26;
-    ball.x = PX1 - fkDist; ball.y = cy;
-    if(host){ host.x = ball.x - 54; host.y = cy; }
-    if(keeper){ keeper.x = PX1 - 36; keeper.y = cy; keeper.trKeep = true; }
-    var wd=(PX1-PX0)*0.11, wx=ball.x + wd;
-    var n=wall.length, spacing=2*PR+2, startY=cy-((n-1)/2)*spacing;
-    wall.forEach(function(p,i){ p.x=wx; p.y=startY+i*spacing; p.trHold={x:p.x,y:p.y}; });
+    var sp0=trainingSpot(); ball.x=sp0.x; ball.y=sp0.y;
+    var ux=PX1-ball.x, uy=cy-ball.y, D=Math.hypot(ux,uy)||1; ux/=D; uy/=D;      // toptan kale ortasina yon
+    if(host){ host.y=Math.max(PY0+PR,Math.min(PY1-PR,ball.y-uy*54)); var hy0=host.y-ball.y; host.x=ball.x-Math.sqrt(Math.max(0,54*54-hy0*hy0)); }   // kosede de topun arkasinda, sahanin icinde
+    if(keeper){ keeper.x = PX1 - 36; keeper.y = Math.max(GY0+10, Math.min(GY1-10, ball.y)); keeper.trKeep = true; }
+    // baraj: top ile kale arasinda, sut hattina dik; saha disina tasarsa butun olarak kaydir
+    var wd=Math.min((PX1-PX0)*0.11, D*0.5), wx=ball.x+ux*wd, wy=ball.y+uy*wd, n=wall.length, sp=2*PR+2, half=(n-1)/2*sp;
+    var ey=Math.abs(ux)*half, ex=Math.abs(uy)*half;
+    wy=Math.max(PY0+PR+ey, Math.min(PY1-PR-ey, wy)); wx=Math.max(PX0+PR+ex, Math.min(PX1-PR-ex, wx));
+    wall.forEach(function(p,i){ var k=(i-(n-1)/2)*sp; p.x=wx-uy*k; p.y=wy+ux*k; p.trHold={x:p.x,y:p.y}; });
   } else {
     ball.x = cx - 120; ball.y = cy;
     if(host){ host.x = cx - 170; host.y = cy; }
@@ -2373,17 +2387,39 @@ function trainingBotThink(){
     }
   }
 }
+// kayitli orandan dunya noktasi; kaleye en az ~175 px (baraj ve kaleci sigsin)
+function trainingSpot(){
+  var x=Math.max(PX0+75, Math.min(PX1-70, PX1-(PX1-PX0)*TRAINING.spot.d)), y=Math.max(PY0+BR+4, Math.min(PY1-BR-4, PY0+(PY1-PY0)*TRAINING.spot.y));
+  var gy=(GY0+GY1)/2, m=Math.max(175, PEN_W+25), dy=y-gy;
+  if(Math.hypot(PX1-x,dy)<m) x = Math.abs(dy)<m ? PX1-Math.sqrt(m*m-dy*dy) : x;
+  return {x:Math.min(PX1-70,x), y:y};
+}
+function setTrainingSpot(x, y){                            // dunya koordinati
+  TRAINING.spot={ d:Math.max(0,Math.min(1,(PX1-x)/(PX1-PX0))), y:Math.max(0,Math.min(1,(y-PY0)/(PY1-PY0))) };
+  setupTrainingScene();
+}
+function setTrainingField(f){ TRAINING.field=f; saveTraining(); if(TRAINING.on) startTraining(TRAINING.mode); }
+function randomTrainingSpot(){ TRAINING.spot={ d:rnd(0.17,0.45), y:rnd(0.08,0.92) }; saveTraining(); setupTrainingScene(); }
+// sahaya tikla ya da surukle -> top oraya gider (frikik antrenmani)
+(function(){
+  function put(e){ var r=cv.getBoundingClientRect(); setTrainingSpot(CAM.x+((e.clientX-r.left)/r.width*VIEW_W-VIEW_W/2)/CAM.zoom, CAM.y+((e.clientY-r.top)/r.height*VIEW_H-VIEW_H/2)/CAM.zoom); }
+  cv.addEventListener('pointerdown', function(e){ if(!TRAINING.on || TRAINING.mode!=='freekick' || e.button>0 || !running) return; TRAINING.drag=true; try{ cv.setPointerCapture(e.pointerId); }catch(x){} put(e); });
+  cv.addEventListener('pointermove', function(e){ if(TRAINING.drag) put(e); });
+  function end(){ if(TRAINING.drag){ TRAINING.drag=false; saveTraining(); } }
+  cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+})();
 function setTrainingWall(n){
-  TRAINING.wall = Math.max(0, Math.min(6, n));
+  TRAINING.wall = Math.max(0, Math.min(6, n)); saveTraining();
   if(TRAINING.on && TRAINING.mode==='freekick') startTraining('freekick');  // yeniden kur
 }
-function exitTraining(){ TRAINING.on=false; if(typeof softLeaveToMenu==='function') softLeaveToMenu(); updateTrainBar(); }
+function exitTraining(){ TRAINING.on=false; TRAINING.drag=false; cv.style.touchAction=''; if(typeof softLeaveToMenu==='function') softLeaveToMenu(); updateTrainBar(); }
 function updateTrainBar(){
   var bar=el('trainBar'); if(!bar) return;
   if(!TRAINING.on){ bar.style.display='none'; return; }
   bar.style.display='flex';
   var wc=el('trWallCount'); if(wc) wc.textContent = TRAINING.wall;
   var wrap=el('trWallWrap'); if(wrap) wrap.style.display = (TRAINING.mode==='freekick') ? 'flex' : 'none';
+  var fk=TRAINING.mode==='freekick'; el('trRandom').style.display=fk?'':'none'; el('trHint').style.display=fk?'':'none'; el('trField').value=TRAINING.field; cv.style.touchAction=fk?'none':'';
   var ttl=el('trTitle'); if(ttl) ttl.textContent = (TRAINING.mode==='pass') ? 'PASSING' : 'FREE KICKS';
 }
 
@@ -4476,6 +4512,10 @@ function render(v){
   ctx.scale(CAM.zoom, CAM.zoom);
   ctx.translate(-CAM.x, -CAM.y);
   ctx.drawImage(bakedPitch(PT), -40, -40, W+80, H+80);
+  if(TRAINING.on && TRAINING.mode==='freekick' && role==='host'){       // frikik noktasi
+    var sp1=trainingSpot(), fx=sp1.x, fy=sp1.y;
+    ctx.strokeStyle='rgba(242,184,75,.75)'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.arc(fx,fy,BR+7,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
+  }
   // top gölgesi + parlak top
   var bx=v.b[0], by=v.b[1];
   ctx.drawImage(ballSprite(), bx-BR-8, by-BR-8, 2*BR+16, 2*BR+16);
@@ -6202,6 +6242,8 @@ function focusArchCat(cat){ if(typeof openHpPop==='function') openHpPop(cat, tru
   var twm=el('trWallMinus'); if(twm) twm.onclick=function(){ setTrainingWall(TRAINING.wall-1); };
   var twp=el('trWallPlus'); if(twp) twp.onclick=function(){ setTrainingWall(TRAINING.wall+1); };
   var trs=el('trReset'); if(trs) trs.onclick=function(){ if(TRAINING.on) setupTrainingScene(); };
+  el('trRandom').onclick=function(){ if(TRAINING.on) randomTrainingSpot(); this.blur(); };
+  el('trField').onchange=function(){ this.blur(); setTrainingField(this.value); };
   var trx=el('trExit'); if(trx) trx.onclick=function(){ exitTraining(); };
   var lrb=el('lobReturnBtn'); if(lrb) lrb.onclick=function(){ if(typeof showLobby==='function') showLobby(); };
   // HOME Quick Match: mod kartlari dogrudan bot lobisi acar
