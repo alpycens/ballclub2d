@@ -2742,6 +2742,238 @@ function nearestMate(p){
   return best;
 }
 
+/* ================= BOT BEYNI v2 =================
+   Pro mac (Haxball 4v4 Super Lig, Misaj) videosundan olculen aliskanliklar:
+   - topu ~0.2 sn tut, kisa ve yumusak pas (medyan 7 yaricap)
+   - topsuz 3 oyuncu topa yakin UCGEN: biri geride, biri onde, biri yanda
+   - pas hattinda rakibe en az ~4 yaricap bosluk; savunmada kompakt kal
+   Beginner seviyesi eski basit davranisi kullanir. */
+var BOT_BRAIN = [true, true];
+var BRAIN_ERR = [0, 14, 7, 3, 0], BRAIN_REACT = [0, 80, 40, 15, 0];   // seviye: karar hatasi / tepki (ms)
+function brainOn(t){ return BOT_BRAIN[t] && BOT_DIFF > 0 && !TRAINING.on; }
+function advOf(t, x){ var a=(x-PX0)/(PX1-PX0); return t===0 ? a : 1-a; }
+function runSpd(p){ return (p.stamina>14 && !p.lock) ? 2.75 : 2.05; }
+function wallY(o){                                    // ust/alt cizgiden sekme
+  if(o.y<PY0+BR){ o.y=2*(PY0+BR)-o.y; o.vy=-o.vy*BOUNCE; }
+  if(o.y>PY1-BR){ o.y=2*(PY1-BR)-o.y; o.vy=-o.vy*BOUNCE; }
+}
+function inMouthY(y){ return y>GY0+2 && y<GY1-2; }
+// topun onumuzdeki ~1.3 sn'lik yolu (3 tick aralikla)
+function ballPath(){
+  if(G._bpT===G.t && G._bp) return G._bp;
+  var o={x:G.ball.x,y:G.ball.y,vx:G.ball.vx,vy:G.ball.vy}, d3=Math.pow(BDAMP,3), a=[];
+  for(var n=0;n<=78;n+=3){
+    a.push({x:o.x,y:o.y,n:n});
+    o.x+=o.vx*3; o.y+=o.vy*3; o.vx*=d3; o.vy*=d3; wallY(o);
+    if(!inMouthY(o.y)){ if(o.x<PX0+BR){ o.x=2*(PX0+BR)-o.x; o.vx=-o.vx*BOUNCE; } if(o.x>PX1-BR){ o.x=2*(PX1-BR)-o.x; o.vx=-o.vx*BOUNCE; } }
+  }
+  G._bp=a; G._bpT=G.t; return a;
+}
+// oyuncu topu en erken nerede/kac tick sonra yakalar
+function catchTime(p){
+  var a=ballPath(), s=runSpd(p);
+  for(var i=0;i<a.length;i++) if(Math.hypot(a[i].x-p.x,a[i].y-p.y)-PR-BR-3 <= s*a[i].n) return a[i];
+  var l=a[a.length-1]; return {x:l.x,y:l.y,n:l.n+Math.max(0,(Math.hypot(l.x-p.x,l.y-p.y)-PR-BR)/s-l.n)};
+}
+// VURUS ONGORUSU: top (vx,vy) ile giderse ona ILK kim yetisir / gol olur mu? -> deger
+function evalKick(p, t, x, y, vx, vy){
+  var o={x:x,y:y,vx:vx,vy:vy}, d3=Math.pow(BDAMP,3), P=G.players, i, q;
+  // kimse dokunmazsa top nereye gider: kendi kaleme donuk vurus YASAK, rakip kaleye isabet = sut
+  var f={x:x,y:y,vx:vx,vy:vy}, onT=false, ownX=t===0?PX0:PX1, fw=t===0?1:-1;
+  for(var m=0;m<26;m++){ f.x+=f.vx*3; f.y+=f.vy*3; f.vx*=d3; f.vy*=d3; wallY(f);
+    if((f.x-ownX)*fw<4 && f.y>GY0-26 && f.y<GY1+26) return {v:-4000,who:null};
+    if(f.x<PX0-2||f.x>PX1+2){ onT=inMouthY(f.y) && (f.x-ownX)*fw>0; break; } }
+  for(var n=3;n<=75;n+=3){
+    o.x+=o.vx*3; o.y+=o.vy*3; o.vx*=d3; o.vy*=d3; wallY(o);
+    if(o.x<PX0-2 || o.x>PX1+2){
+      if(inMouthY(o.y)){ var g=(o.x<PX0)?1:0; return g===t ? {v:1000-n,who:null,goal:true} : {v:-4000,who:null}; }
+      o.x=o.x<PX0?PX0+BR:PX1-BR; o.vx=-o.vx*BOUNCE;
+    }
+    var mate=null, md=1e9, od=1e9, foe=null;
+    for(i=0;i<P.length;i++){
+      q=P[i]; var self=(q===p);
+      if(self && n<18) continue;
+      if(q.keeper){ var kb=penBox(q.team); if(o.x<kb.x0-20||o.x>kb.x1+20||o.y<kb.y0-20||o.y>kb.y1+20) continue; }
+      var rt=q.team===t ? 5 : 3, k=Math.max(0,n-rt-(self?10:0));
+      var need=Math.hypot(q.x+q.vx*3-o.x,q.y+q.vy*3-o.y)-PR-BR-2.25*k;
+      if(q.team===t){ if(need<md){ md=need; mate=q; } } else if(need<od){ od=need; foe=q; }
+    }
+    if(md<=0 || od<=0){
+      var adv=advOf(t,o.x), spd=Math.hypot(o.vx,o.vy);
+      if(od<=0 && od<=md+6 && onT && foe.keeper)                       // kaleciye giden isabetli sut: kose ve sertlik onemli
+        return {v:100+90*adv+Math.max(-45,od)*1.6+Math.max(0,spd-5)*9,who:null,shot:true};
+      if(od<=0 && od<=md+6) return {v:-45-130*(1-adv)*(1-adv),who:null};
+      var free=Math.min(70,od);                                       // rakip ne kadar gec kaliyor
+      var v=(mate===p?18:52)+85*adv+free*0.75-Math.max(0,spd-4.2)*11;
+      if(mate.keeper) v-=45;
+      if(adv>0.66 && Math.abs(o.y-(GY0+GY1)/2)<GOAL_H) v+=28;          // kale onu
+      return {v:v,who:mate};
+    }
+  }
+  return {v:5+60*advOf(t,o.x),who:null};
+}
+function kickSpeeds(p){                                             // [istenen hiz, gercek itki]
+  var f=(p.fShot||1)*SPD_B;
+  return [PASS_SPD*0.5,PASS_SPD*0.75,PASS_SPD,SHOOT_SPD].map(function(s){ return [s, s*f*(s>=SHOOT_SPD?G_SHOT:G_PASS)]; });
+}
+// en iyi vurus yonunu ara (24 yon x 4 siddet)
+function planKick(p, t, x, y, onlyWho){
+  if(p.plan && p.plan.w===onlyWho && G.t-p.plan.t<6 && Math.hypot(p.plan.x-x,p.plan.y-y)<14) return p.plan;
+  var S=kickSpeeds(p), me=Math.atan2(y-p.y,x-p.x), best=null;
+  for(var a=0;a<24;a++){
+    var an=a*Math.PI/12, c=Math.cos(an), s=Math.sin(an);
+    var turn=Math.abs(Math.atan2(Math.sin(an-me),Math.cos(an-me)));   // ne kadar dolanmam gerek
+    for(var k=0;k<4;k++){
+      var r=evalKick(p,t,x,y,c*S[k][1],s*S[k][1]), v=r.v;
+      if(onlyWho) v=(r.who===onlyWho?300:0)+v*0.2;
+      v-=turn*16;
+      if(!best || v>best.v) best={v:v,ax:x+c*200,ay:y+s*200};
+    }
+  }
+  best.t=G.t; best.x=x; best.y=y; best.w=onlyWho; p.plan=best; return best;
+}
+// INSAN "bana pas" dedi: bu vurusun yolu insanin ne kadar yakinindan gecer? (duruyormus gibi hesapla)
+function passMiss(h, t, x, y, vx, vy){
+  var o={x:x,y:y,vx:vx,vy:vy}, d3=Math.pow(BDAMP,3), m=1e9;
+  for(var n=3;n<=84;n+=3){
+    o.x+=o.vx*3; o.y+=o.vy*3; o.vx*=d3; o.vy*=d3; wallY(o);
+    var L=Math.min(n,30), d=Math.hypot(h.x+h.vx*L-o.x,h.y+h.vy*L-o.y);
+    m=Math.min(m,d); if(d<PR+BR) break;
+    for(var i=0;i<G.players.length;i++){ var q=G.players[i]; if(q!==h && n>6 && Math.hypot(q.x-o.x,q.y-o.y)<PR+BR+(q.team===t?0:7) && dist(q,G.ball)>PR+BR+6) return m+40; }
+  }
+  return m;
+}
+function proObey(p, t, h){
+  var b=G.ball, cx=b.x-p.x, cy=b.y-p.y, cl=Math.hypot(cx,cy)||1; cx/=cl; cy/=cl;
+  if(p.kcd<=0){
+    var S=kickSpeeds(p), best=null, D=dist(h,b);
+    for(var k=0;k<3;k++){ var ms=passMiss(h,t,b.x,b.y,b.vx+cx*S[k][1]+p.vx*0.25,b.vy+cy*S[k][1]+p.vy*0.25)+(k<2&&D>260?8:0); if(!best||ms<best.m) best={m:ms,s:S[k][0]}; }
+    var tol=PR+BR+4+Math.max(0,p.holdMs-100)*0.08;
+    if(best.m<tol && botKick(p,b.x+cx*200,b.y+cy*200,best.s,0)){ h.passReq=0; p.plan=null; return; }
+  }
+  var tl=Math.min(30,dist(h,b)/5), hx=h.x+h.vx*tl-b.x, hy=h.y+h.vy*tl-b.y, hl=Math.hypot(hx,hy)||1;
+  if((cx*hx+cy*hy)/hl>0.9){                                          // ince ayar: hattin tam arkasina kay
+    moveBot(p, b.x-hx/hl*(PR+BR-6)+hx/hl*8, b.y-hy/hl*(PR+BR-6)+hy/hl*8, false);
+    if(!p.in.l&&!p.in.r&&!p.in.u&&!p.in.d) moveBot(p,b.x+hx/hl*30,b.y+hy/hl*30,false);
+  } else { var w=behindBallSpot(p,h.x,h.y); moveBot(p,w.x,w.y,p.stamina>15&&!p.lock); }
+}
+// top ayagimda: simdi vur / daha iyi aciya gec
+function proOnBall(p, t, cmdPl){
+  var b=G.ball, cx=b.x-p.x, cy=b.y-p.y, cl=Math.hypot(cx,cy)||1; cx/=cl; cy/=cl;
+  var press=1e9; for(var i=0;i<G.players.length;i++){ var q=G.players[i]; if(q.team!==t) press=Math.min(press,dist(q,b)); }
+  var plan=planKick(p,t,b.x,b.y,cmdPl);
+  if(p.kcd<=0 && p.holdMs>=BRAIN_REACT[BOT_DIFF]){
+    var S=kickSpeeds(p), best=null;
+    for(var k=0;k<4;k++){
+      var r=evalKick(p,t,b.x,b.y,b.vx+cx*S[k][1]+p.vx*0.25,b.vy+cy*S[k][1]+p.vy*0.25), v=r.v;
+      if(cmdPl) v=(r.who===cmdPl?300:0)+v*0.2;
+      if(!best||v>best.v) best={v:v,s:S[k][0]};
+    }
+    var e=BRAIN_ERR[BOT_DIFF], val=best.v+(e?rnd(-e,e):0);
+    var tight=press<62 ? 1 : (press<110 ? 0.5 : 0);
+    var keep=cmdPl ? (p.holdMs>1500?0:250) : 62+62*advOf(t,b.x)-tight*60;   // topu tutmanin degeri
+    var slack=4+tight*22+p.holdMs*0.045;
+    if(best.v>-1000 && ((val>=plan.v-slack && val>=keep-p.holdMs*0.03) || (tight===1 && p.holdMs>450 && val>-40) || best.v>900)){
+      if(botKick(p, b.x+cx*200, b.y+cy*200, best.s, 0)){ if(cmdPl) cmdPl.passReq=0; p.plan=null; return; }
+    }
+  }
+  var ax=plan.ax-b.x, ay=plan.ay-b.y, al=Math.hypot(ax,ay)||1, dot=(cx*ax+cy*ay)/al;
+  if(dot>0.86) moveBot(p, b.x+ax/al*40, b.y+ay/al*40, false);           // hizadayim: topla birlikte ilerle
+  else { var w=behindBallSpot(p, plan.ax, plan.ay); moveBot(p, w.x, w.y, tightSprint(p,press)); }
+}
+function tightSprint(p, press){ return press<80 && p.stamina>20 && !p.lock; }
+// topa giden oyuncu: topun OLACAGI yere, dogru taraftan
+function proChase(p, t, cmdPl){
+  var c=catchTime(p), d=dist(p,G.ball), fw=t===0?1:-1;
+  var ax=(t===0?PX1:PX0), ay=(GY0+GY1)/2;
+  if(cmdPl){ ax=cmdPl.x; ay=cmdPl.y; }
+  else if(d<120){ var pl=planKick(p,t,c.x,c.y,null); ax=pl.ax; ay=pl.ay; }
+  var spr=d>30 && p.stamina>5 && !p.lock;
+  if(d<62 && Math.hypot(G.ball.vx,G.ball.vy)<4){
+    var ox=G.ball.x-p.x, oy=G.ball.y-p.y, gx=ax-G.ball.x, gy=ay-G.ball.y;
+    if((ox*gx+oy*gy)/((Math.hypot(ox,oy)*Math.hypot(gx,gy))||1) > 0.75) moveBot(p,G.ball.x,G.ball.y,spr);
+    else { var w=behindBallSpot(p,ax,ay); moveBot(p,w.x,w.y,spr); }
+    return;
+  }
+  var l=Math.hypot(c.x-ax,c.y-ay)||1, r=PR+BR-2;                     // bulusma noktasinin hedefe gore gerisi
+  var tx=c.x+(c.x-ax)/l*r, ty=c.y+(c.y-ay)/l*r;
+  if((p.x-c.x)*fw>0 && d<140){ var w2=behindBallSpot(p,ax,ay); tx=w2.x; ty=w2.y; }
+  moveBot(p,tx,ty,spr);
+}
+function segDist(px,py,ax,ay,bx,by){
+  var vx=bx-ax, vy=by-ay, l2=vx*vx+vy*vy||1, u=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/l2));
+  return Math.hypot(px-ax-u*vx,py-ay-u*vy);
+}
+// takim plani: kim topa gidiyor, top bizde mi, digerleri nerede dursun
+function proTeamPlan(t, team, humanHolder, waitHuman, cmdBot){
+  var bt=G._brain||(G._brain=[{},{}]), S=bt[t], P=G.players, own=1e9, opp=1e9, best=null, bs=1e9;
+  for(var i=0;i<P.length;i++){
+    var q=P[i], c=q.keeper&&!inBox(q.team,G.ball)?1e9:catchTime(q).n;
+    q._ct=c;
+    if(q.team!==t){ opp=Math.min(opp,c); continue; }
+    own=Math.min(own,c);
+    if(q.keeper && c>12) continue;
+    var sc=c-(S.ch===q.id?5:0);
+    if(!q.bot){ var g=G.ball; if((q.vx*(g.x-q.x)+q.vy*(g.y-q.y))<=0.2*dist(q,g)) sc+=22; }   // topa gelmeyen insani bekleme
+    if(sc<bs){ bs=sc; best=q; }
+  }
+  if(cmdBot) best=cmdBot;
+  if(humanHolder||waitHuman) best=null;
+  S.ch=best?best.id:null;
+  if(humanHolder) S.att=true; else if(own<opp-5) S.att=true; else if(opp<own-5) S.att=false;
+  if(S.att===undefined) S.att=true;
+  if(S.t!==undefined && G.t-S.t<6 && S.t<=G.t && S.last===S.ch && S.a0===S.att) return S;
+  S.t=G.t; S.last=S.ch; S.a0=S.att; S.spot={};
+  var free=team.filter(function(q){ return q.bot && !q.keeper && q!==best; });
+  var fw=t===0?1:-1, a=ballPath(), bp=a[Math.min(a.length-1,5)], bx=bp.x, by=bp.y;
+  var style=(BOT_STYLE[t]-1)*2.2*PR, foes=P.filter(function(q){ return q.team!==t; });
+  var cy=(PY0+PY1)/2, inY=by<cy?1:-1;                                  // sahanin acik tarafi
+  if(S.att){
+    // UCGEN: en gerideki geride, en ondeki onde, digeri acik kanatta
+    free.sort(function(m,n){ return (m.x-n.x)*fw; });
+    var N=free.length, taken=[];
+    free.forEach(function(q,i){
+      var ox,oy;
+      if(N===1){ ox=6.5; oy=8; }
+      else if(i===0){ ox=-6; oy=2; }
+      else if(i===N-1){ ox=9; oy=6; }
+      else { ox=1.5; oy=(i%2?8.5:-7); }
+      var ix=bx+fw*ox*PR+fw*style, iy=by+inY*oy*PR, bestS=-1e9, bx2=ix, by2=iy;
+      for(var dx=-2;dx<=2;dx++) for(var dy=-2;dy<=2;dy++){
+        var x=ix+dx*2.2*PR, y=iy+dy*2.4*PR;
+        x=Math.max(PX0+2.2*PR,Math.min(PX1-2.6*PR,x)); y=Math.max(PY0+1.6*PR,Math.min(PY1-1.6*PR,y));
+        var ln=99*PR, od=99*PR; foes.forEach(function(f){ ln=Math.min(ln,segDist(f.x,f.y,bx,by,x,y)); od=Math.min(od,Math.hypot(f.x-x,f.y-y)); });
+        var s=Math.min(ln,4.4*PR)*1.5+Math.min(od,5.2*PR)*0.8-Math.hypot(x-ix,y-iy)*0.35-Math.hypot(x-q.x,y-q.y)*0.16;
+        var bd=Math.hypot(x-bx,y-by); if(bd<4.5*PR) s-=(4.5*PR-bd)*2;
+        taken.concat(team.filter(function(m){return !m.bot;})).forEach(function(m){ var td=Math.hypot(m.x-x,m.y-y); if(td<6*PR) s-=(6*PR-td)*1.1; });
+        if(s>bestS){ bestS=s; bx2=x; by2=y; }
+      }
+      S.spot[q.id]={x:bx2,y:by2}; taken.push({x:bx2,y:by2});
+    });
+  } else {
+    // SAVUNMA: biri kapatma (top-kale hatti), digerleri bos rakibi kale tarafindan tutar
+    var gx=t===0?PX0:PX1, gy=(GY0+GY1)/2, gl=Math.hypot(gx-bx,gy-by)||1, cd=Math.min(7.5*PR,gl*0.5);
+    var jobs=[{x:bx+(gx-bx)/gl*cd,y:by+(gy-by)/gl*cd}];
+    foes.filter(function(f){ return !f.keeper; }).sort(function(m,n){ return m._ct-n._ct; }).slice(1)
+      .sort(function(m,n){ return Math.hypot(m.x-gx,m.y-gy)-Math.hypot(n.x-gx,n.y-gy); }).forEach(function(f){
+        var l=Math.hypot(gx-f.x,gy-f.y)||1, bl=Math.hypot(bx-f.x,by-f.y)||1;
+        jobs.push({x:f.x+(gx-f.x)/l*2.4*PR+(bx-f.x)/bl*1.6*PR,y:f.y+(gy-f.y)/l*2.4*PR+(by-f.y)/bl*1.6*PR});
+      });
+    var left=free.slice();
+    jobs.forEach(function(j){ if(!left.length) return; var w=0,wd=1e9; left.forEach(function(q,i){ var d=Math.hypot(q.x-j.x,q.y-j.y); if(d<wd){ wd=d; w=i; } }); S.spot[left[w].id]={x:j.x+fw*style*0.6,y:j.y}; left.splice(w,1); });
+    left.forEach(function(q,i){ S.spot[q.id]={x:bx-fw*(9+4*i)*PR,y:cy+(by-cy)*0.4}; });
+  }
+  return S;
+}
+function inBox(t, o){ var k=penBox(t); return o.x>k.x0-16&&o.x<k.x1+16&&o.y>k.y0-16&&o.y<k.y1+16; }
+function proSupport(p, S){
+  var s=S.spot[p.id]; if(!s) return false;
+  // topa degip akisi bozma
+  var w=avoidBallPath(p,s.x,s.y), d=Math.hypot(w.x-p.x,w.y-p.y);
+  if(d>7) moveBot(p,w.x,w.y,d>62 && p.stamina>(p.maxStam||STAM_MAX)*0.3 && !p.lock);
+  return true;
+}
+
 /* ================= BOT YAPAY ZEKASI ================= */
 function botThink(){
   if(TRAINING.on){ trainingBotThink(); return; }
@@ -2802,6 +3034,11 @@ function botThink(){
       }
       if(cmdBot) chaser = cmdBot;
     }
+    var BP = null;                                       // yeni beyin: takim plani
+    if(brainOn(t)){
+      BP = proTeamPlan(t, team, humanHolder, koWaitForHuman, cmdBot);
+      chaser = BP.ch ? team.find(function(x){ return x.id===BP.ch; }) : null;
+    }
     var slot=0;
     for(var i2=0;i2<team.length;i2++){
       var p=team[i2];
@@ -2825,7 +3062,7 @@ function botThink(){
           sy=Math.max(GY0+PR*0.6, Math.min(GY1-PR*0.6, sy));
           var room=bAdv-PR-BR-6;                                   // topun hep kale tarafinda kal
           var sx=(shotIn && room>PR+1) ? (t===0?PX0:PX1)+fk*Math.min(room, Math.max(PR+1, Math.min(kAdv,70))) : lineX;
-          if(!(hasBall && botKick(p, ball.x+(ball.x-p.x)*20, ball.y+(ball.y-p.y)*20, SHOOT_SPD, 0)))
+          if(!(hasBall && (ball.x-p.x)*fk > 4 && botKick(p, ball.x+(ball.x-p.x)*20, ball.y+(ball.y-p.y)*20, SHOOT_SPD, 0)))
             moveBot(p, sx, sy, DIFFS[BOT_DIFF].sprint && !p.lock && Math.hypot(sx-p.x,sy-p.y)>14);
           slot++; continue;
         }
@@ -2871,6 +3108,14 @@ function botThink(){
         continue;
       }
 
+      if(BP && !(p===keeper && !hasBall && p!==chaser)){
+        var pcmd = (cmdPlayer && cmdPlayer!==p && cmdType==='pass') ? cmdPlayer : null;
+        if(!cmdPlayer || cmdPlayer===p || pcmd){
+          if(hasBall && (p===chaser || p===keeper || !humanHolder)){ if(pcmd) proObey(p, t, pcmd); else proOnBall(p, t, null); slot++; continue; }
+          if(p===chaser){ proChase(p, t, pcmd); slot++; continue; }
+          if(!koWaitForHuman && !((pressOrder && !humanHolder) || callOrder) && proSupport(p, BP)){ slot++; continue; }
+        }
+      }
       if(hasBall){
         var gx = t===0?PX1:PX0, gy=(GY0+GY1)/2;
         var D = DIFFS[BOT_DIFF];
@@ -3080,7 +3325,7 @@ function moveBot(p, tx, ty, sprint){
   }
   if(Math.abs(dx)>6){ if(dx>0) p.in.r=1; else p.in.l=1; }
   if(Math.abs(dy)>6){ if(dy>0) p.in.d=1; else p.in.u=1; }
-  if(sprint) p.in.s=1;
+  if(sprint && !G.ko) p.in.s=1;                        // santra beklerken stamina harcama
 }
 
 // bot vurusu: tam oyuncu gibi -> kuvvet, botun MERKEZINDEN topa temas yonunde uygulanir.
