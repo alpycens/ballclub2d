@@ -3230,7 +3230,7 @@ function gkSpot(p, t){
 // true: bu tick'te isini yapti
 function gkThink(p, t, hasBall, out){
   var b=G.ball, gx=t===0?PX0:PX1, fk=t===0?1:-1, k=penBox(t), can=p.stamina>5&&!p.lock;
-  function go(x,y,s){ moveBot(p,x,y,s&&can); return true; }
+  function go(x,y,s,u){ p._urg=u===undefined?3:u; moveBot(p,x,y,s&&can); return true; }
   function away(){ return (b.x-p.x)*fk>4 && botKick(p, b.x+(b.x-p.x)*20, b.y+(b.y-p.y)*20, SHOOT_SPD, 0); }
   var bA=(b.x-gx)*fk, kA=(p.x-gx)*fk, sh=gkShot(p,t);
   // insan gibi tepki suresi: sutu gordukten sonra kisa an yerinde kalir
@@ -3244,7 +3244,7 @@ function gkThink(p, t, hasBall, out){
   var c=catchTime(p), opp=1e9, mate=1e9;
   if(inBox(t,c)){ G.players.forEach(function(q){ if(q===p||q.keeper) return; var n=catchTime(q).n; if(q.team===t) mate=Math.min(mate,n); else opp=Math.min(opp,n); });
     if(c.n+4<opp && c.n<=mate+3) return go(c.x-fk*10, c.y, true); }
-  var s=gkSpot(p,t); return go(s.x, s.y, bA<330 && Math.hypot(s.x-p.x,s.y-p.y)>22 && p.stamina>(p.maxStam||STAM_MAX)*0.25);
+  var s=gkSpot(p,t); return go(s.x, s.y, bA<330 && Math.hypot(s.x-p.x,s.y-p.y)>22 && p.stamina>(p.maxStam||STAM_MAX)*0.25, bA<170?2:1);
 }
 function brainOn(t){ return BOT_BRAIN[t] && BOT_DIFF > 0 && !TRAINING.on; }
 function advOf(t, x){ var a=(x-PX0)/(PX1-PX0); return t===0 ? a : 1-a; }
@@ -3418,7 +3418,7 @@ function proChase(p, t, cmdPl){
   var ax=(t===0?PX1:PX0), ay=(GY0+GY1)/2;
   if(cmdPl){ ax=cmdPl.x; ay=cmdPl.y; }
   else if(d<120){ var pl=planKick(p,t,c.x,c.y,null); ax=pl.ax; ay=pl.ay; }
-  var spr=d>30 && p.stamina>5 && !p.lock;
+  var spr=d>30 && p.stamina>5 && !p.lock; if(spr) p._urg=cmdPl?3:chaseUrg(p,t,c);
   if(d<62 && Math.hypot(G.ball.vx,G.ball.vy)<4){
     var ox=G.ball.x-p.x, oy=G.ball.y-p.y, gx=ax-G.ball.x, gy=ay-G.ball.y;
     if((ox*gx+oy*gy)/((Math.hypot(ox,oy)*Math.hypot(gx,gy))||1) > 0.75) moveBot(p,G.ball.x,G.ball.y,spr);
@@ -3504,6 +3504,8 @@ function proSupport(p, S){
   var s=S.spot[p.id]; if(!s) return false;
   // topa degip akisi bozma
   var w=avoidBallPath(p,s.x,s.y), d=Math.hypot(w.x-p.x,w.y-p.y);
+  // yer tutma: savunmada uzaktaysam hizlan, hucumda yalniz cok uzaksam ve rahatsam
+  p._urg=!BOT_STAM[p.team]?3:(S.att ? (d>190?1:0) : (d>230?2:(d>110?1:0)));
   if(d>7) moveBot(p,w.x,w.y,d>62 && p.stamina>(p.maxStam||STAM_MAX)*0.3 && !p.lock);
   return true;
 }
@@ -3865,6 +3867,22 @@ function botThink(){
   }
 }
 
+/* ---- STAMINA: kosu bir kaynak. urg: 3 kritik an (sut, topa yetisme yarisi, kendi kalem onunde), 2 ise yarar, 1 rahatken ---- */
+var BOT_STAM = [true, true];
+var STAM_GO = [2,0.72,0.42,0.22], STAM_STOP = [2,0.55,0.26,0.08];      // baslama / birakma esigi (doluluk orani)
+function mayRun(p, urg){
+  if(p.lock) return false; var f=p.stamina/(p.maxStam||STAM_MAX);
+  var on=f > (p._run ? STAM_STOP : STAM_GO)[urg]; if(p.stamina<2.5) on=false;      // sifira dusup kilitlenme
+  return on;
+}
+// topa kosarken acele gerekli mi: rakiple yaris varsa evet, rahat yetisiyorsam hayir
+function chaseUrg(p, t, c){
+  var opp=1e9, i, q; for(i=0;i<G.players.length;i++){ q=G.players[i]; if(q.team!==t && !(q.keeper && !inBox(q.team,c))) opp=Math.min(opp, q._ct!==undefined&&q._ct<1e8 ? q._ct : catchTime(q).n); }
+  var walk=Math.max(0,Math.hypot(c.x-p.x,c.y-p.y)-PR-BR)/2.05, a=advOf(t,c.x);
+  if(walk+10<opp) return 0;                         // yuruyerek de once varirim
+  if(c.n<opp+14) return 3;                          // basa bas: sprint
+  return a<0.30 ? 3 : (a<0.55 ? 2 : 1);             // rakip once aliyor: kendi yarimda baski, uzakta acele yok
+}
 function moveBot(p, tx, ty, sprint){
   var dx=tx-p.x, dy=ty-p.y;
   // EMNIYET: topa kendi kalem yonunde yuklenecek durumdaysam itme, etrafindan dolan
@@ -3878,6 +3896,8 @@ function moveBot(p, tx, ty, sprint){
   }
   if(Math.abs(dx)>6){ if(dx>0) p.in.r=1; else p.in.l=1; }
   if(Math.abs(dy)>6){ if(dy>0) p.in.d=1; else p.in.u=1; }
+  if(sprint && BOT_STAM[p.team] && !TRAINING.on){ var ug=p._urg===undefined?2:p._urg; sprint=ug>0 && mayRun(p,ug); }
+  p._urg=undefined; p._run=!!sprint;
   if(sprint && !G.ko) p.in.s=1;                        // santra beklerken stamina harcama
 }
 
