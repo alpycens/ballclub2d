@@ -1495,6 +1495,7 @@
   @media (max-width:860px) { #menu .pvPanel .pvCtl { flex-direction:column; align-items:stretch; padding:12px; gap:10px; } .pvCtl .pvPlay { margin:0; } }
   @media (min-width:861px) { .hmBot { height:clamp(190px,39vh,420px); } .hmBot .dvRow { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:space-evenly; justify-items:center; gap:4px; } .hmBot .dvB { font-size:14px; } .hmBot .dvB svg { width:clamp(38px,6vh,66px); height:clamp(38px,6vh,66px); } }
   @media (min-width:861px) and (max-height:720px) { .hmBot .dvRow { grid-template-columns:repeat(6,minmax(0,1fr)); } .hmBot .dvB { font-size:11.5px; } .hmBot .dvB svg { width:34px; height:34px; } }
+  .lobSlot .nm small { display:block; font:400 12.5px/1.15 'Roboto Condensed',sans-serif; color:var(--go); white-space:pre; overflow:hidden; text-overflow:ellipsis; }
 </style>
 </head>
 <body>
@@ -2103,25 +2104,25 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65,
 var ARCHETYPES = [
   // ===== DEFENCE =====
   { id:'boss',     name:'Titan',     cat:'DEF', desc:'Strong centre back who wins duels',
-    min:{shot:62,curve:50,sprint:65,drib:54,power:75,energy:70,recovery:70,control:64}, max:{shot:85,curve:90,sprint:95,drib:85,power:120,energy:120,recovery:120,control:105} },
+    min:{shot:56,curve:51,sprint:68,drib:54,power:75,energy:72,recovery:72,control:62}, max:{shot:80,curve:90,sprint:95,drib:80,power:120,energy:120,recovery:120,control:95} },
   { id:'marauder', name:'Raider', cat:'DEF', desc:'Fast full back who runs the wing',
-    min:{shot:55,curve:60,sprint:75,drib:64,power:70,energy:68,recovery:62,control:56}, max:{shot:85,curve:100,sprint:120,drib:105,power:110,energy:120,recovery:100,control:80} },
+    min:{shot:48,curve:62,sprint:75,drib:65,power:70,energy:74,recovery:60,control:56}, max:{shot:75,curve:100,sprint:120,drib:105,power:110,energy:120,recovery:85,control:85} },
   { id:'progressor',name:'Libero',cat:'DEF', desc:'Defender who curls passes forward',
-    min:{shot:62,curve:75,sprint:58,drib:60,power:70,energy:62,recovery:60,control:63}, max:{shot:95,curve:120,sprint:95,drib:100,power:120,energy:95,recovery:90,control:105} },
+    min:{shot:64,curve:75,sprint:58,drib:62,power:70,energy:57,recovery:54,control:70}, max:{shot:100,curve:120,sprint:85,drib:100,power:115,energy:85,recovery:80,control:115} },
   // ===== MIDFIELD =====
   { id:'recycler', name:'Anchor', cat:'MID', desc:'Keeps the ball, hardly gets tired',
-    min:{shot:52,curve:60,sprint:60,drib:75,power:60,energy:65,recovery:70,control:68}, max:{shot:85,curve:100,sprint:90,drib:120,power:90,energy:110,recovery:120,control:105} },
+    min:{shot:48,curve:56,sprint:57,drib:75,power:64,energy:68,recovery:72,control:70}, max:{shot:75,curve:90,sprint:85,drib:120,power:100,energy:110,recovery:120,control:100} },
   { id:'disruptor',name:'Dynamo',cat:'MID', desc:'Box to box, strong and never stops',
-    min:{shot:58,curve:54,sprint:65,drib:58,power:75,energy:70,recovery:68,control:62}, max:{shot:100,curve:90,sprint:105,drib:90,power:120,energy:120,recovery:110,control:85} },
+    min:{shot:60,curve:49,sprint:68,drib:56,power:75,energy:75,recovery:70,control:57}, max:{shot:100,curve:80,sprint:110,drib:85,power:120,energy:120,recovery:110,control:75} },
   { id:'maestro',  name:'Maestro',  cat:'MID', desc:'Clean touch and the killer pass',
-    min:{shot:62,curve:65,sprint:58,drib:75,power:52,energy:64,recovery:64,control:70}, max:{shot:100,curve:120,sprint:90,drib:120,power:80,energy:95,recovery:95,control:120} },
+    min:{shot:64,curve:72,sprint:57,drib:75,power:48,energy:60,recovery:60,control:74}, max:{shot:105,curve:120,sprint:85,drib:120,power:70,energy:90,recovery:90,control:120} },
   // ===== FORWARD =====
   { id:'finisher', name:'Sniper', cat:'FWD', desc:'Hard, curling shots, made to score',
-    min:{shot:75,curve:70,sprint:64,drib:62,power:60,energy:58,recovery:56,control:65}, max:{shot:120,curve:120,sprint:100,drib:95,power:85,energy:90,recovery:90,control:120} },
+    min:{shot:75,curve:72,sprint:66,drib:60,power:56,energy:56,recovery:55,control:70}, max:{shot:120,curve:120,sprint:100,drib:90,power:80,energy:85,recovery:85,control:120} },
   { id:'target',   name:'Tank',   cat:'FWD', desc:'Strong striker who holds the ball',
-    min:{shot:70,curve:65,sprint:56,drib:56,power:75,energy:64,recovery:60,control:64}, max:{shot:120,curve:110,sprint:85,drib:85,power:120,energy:100,recovery:90,control:110} },
+    min:{shot:73,curve:65,sprint:54,drib:54,power:75,energy:62,recovery:57,control:70}, max:{shot:120,curve:105,sprint:75,drib:80,power:120,energy:95,recovery:85,control:120} },
   { id:'magician', name:'Trickster', cat:'FWD', desc:'Fast dribbler who beats defenders',
-    min:{shot:62,curve:65,sprint:75,drib:70,power:52,energy:62,recovery:60,control:64}, max:{shot:95,curve:120,sprint:120,drib:120,power:80,energy:90,recovery:90,control:105} }
+    min:{shot:60,curve:68,sprint:75,drib:75,power:46,energy:62,recovery:60,control:64}, max:{shot:95,curve:115,sprint:120,drib:120,power:70,energy:90,recovery:85,control:105} }
 ];
 var DEFAULT_ARCH = { DEF:'boss', MID:'recycler', FWD:'finisher' };
 var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
@@ -2170,7 +2171,7 @@ function applyStats(p, s, raw){
   p.ballM   = 1 + (e.power-5)*0.11;          // topla temas (eskisi gibi)
   p.maxStam = STAM_MAX * statF(e.energy, 0.11);
   p.fRegen  = statF(e.recovery, 0.14);   // stamina yenilenme hizi carpani
-  p.fTouch  = Math.max(0.5, Math.min(1.4, 1 - (e.control-5)*0.085)); // first touch: dusuk=topu yatistirir (az seker)
+  p.fTouch  = Math.max(0.4, Math.min(1.4, 1 - (e.control-5)*0.085)); // first touch: dusuk=topu yatistirir (az seker)
   p.stamina = p.maxStam;
   p.lock = false;
 }
@@ -4248,6 +4249,7 @@ function hostOnData(conn, msg){
         s.kit = cleanKit(msg.kit);
         applyKitLive(conn.peer, s.kit);
       }
+      else if(msg.a==='card'){ var hc=cleanCard(msg.lv,msg.ar); if(hc){ s.lv=hc.lv; s.ar=hc.ar; } }
       else if(msg.a==='uid'){ var hu=cleanUid(msg.uid); if(hu) s.uid=hu; else delete s.uid; }
       else if(msg.a==='stats'){
         if(!LOBBY.started){                // mac sürerken degisim kabul edilmez
@@ -5488,7 +5490,7 @@ function levelFromTotalXp(tot){
 }
 function recalcLevel(){ var r=levelFromTotalXp(myXpTotal); myLevel=r.level; myXp=r.into; myXpNeed=r.need; if(DEV_LVL>0){ myLevel=DEV_LVL; myXp=0; myXpNeed=1; } }
 function freshStatsFor(id){ var a=archetypeById(id); var o={}; STAT_KEYS.forEach(function(k){ o[k]=archMinFor(a,k); }); return o; }
-function blankClasses(){ return { DEF:{g:2,arch:DEFAULT_ARCH.DEF,xp:0,stats:null}, MID:{g:2,arch:DEFAULT_ARCH.MID,xp:0,stats:null}, FWD:{g:2,arch:DEFAULT_ARCH.FWD,xp:0,stats:null} }; }
+function blankClasses(){ return { DEF:{g:3,arch:DEFAULT_ARCH.DEF,xp:0,stats:null}, MID:{g:3,arch:DEFAULT_ARCH.MID,xp:0,stats:null}, FWD:{g:3,arch:DEFAULT_ARCH.FWD,xp:0,stats:null} }; }
 // bir sinifi aktif et: o sinifin arketip/xp/statini globallere yukle
 function activateClass(cat, noSave){
   if(!CLASS[cat]) cat='MID';
@@ -5502,14 +5504,14 @@ function activateClass(cat, noSave){
 }
 function posCat(i){ return i>0&&i<11&&i===Math.floor(i) ? (i<5?'DEF':i<8?'MID':'FWD') : null; }
 // kayittan sinif: {arch, xp, b:{arketip:stat}}. Eski kayitta tek 'stats' vardi, secili arketibe ait
-// baslangic statlari degisti (g:2): eski kayitta harcanan puanlar yeni baslangicin ustune aynen eklenir
-function moveMin(st, id){ var OLD_MIN={boss:[60,60,60,60,75,60,60,60],marauder:[60,60,75,60,70,60,60,60],progressor:[60,75,60,60,70,60,60,60],recycler:[60,60,60,75,60,65,70,60],maestro:[60,65,60,75,60,60,60,70],disruptor:[60,60,60,60,75,70,60,60],finisher:[75,70,60,60,60,60,60,65],target:[70,65,60,60,75,60,60,60],magician:[60,65,75,70,60,60,60,60]}, o=cleanStats(st), a=archetypeById(id), w=OLD_MIN[id]; STAT_KEYS.forEach(function(k,i){ o[k]=Math.min(STAT_MAX, archMinFor(a,k)+Math.max(0,o[k]-w[i])); }); return o; }
+// baslangic statlari degisti (g:2, sonra g:3): eski kayitta harcanan puanlar yeni baslangicin ustune aynen eklenir
+function moveMin(st, id, g){ var OLD_MIN=g===2?{boss:[62,50,65,54,75,70,70,64],marauder:[55,60,75,64,70,68,62,56],progressor:[62,75,58,60,70,62,60,63],recycler:[52,60,60,75,60,65,70,68],disruptor:[58,54,65,58,75,70,68,62],maestro:[62,65,58,75,52,64,64,70],finisher:[75,70,64,62,60,58,56,65],target:[70,65,56,56,75,64,60,64],magician:[62,65,75,70,52,62,60,64]}:{boss:[60,60,60,60,75,60,60,60],marauder:[60,60,75,60,70,60,60,60],progressor:[60,75,60,60,70,60,60,60],recycler:[60,60,60,75,60,65,70,60],maestro:[60,65,60,75,60,60,60,70],disruptor:[60,60,60,60,75,70,60,60],finisher:[75,70,60,60,60,60,60,65],target:[70,65,60,60,75,60,60,60],magician:[60,65,75,70,60,60,60,60]}, o=cleanStats(st), a=archetypeById(id), w=OLD_MIN[id]; STAT_KEYS.forEach(function(k,i){ o[k]=Math.min(STAT_MAX, archMinFor(a,k)+Math.max(0,o[k]-w[i])); }); return o; }
 function classFrom(oc, cc){
-  var mv=function(st,id){ return capFor(archetypeById(id), oc.g===2 ? cleanStats(st) : moveMin(st,id)); };
+  var mv=function(st,id){ return capFor(archetypeById(id), oc.g===3 ? cleanStats(st) : moveMin(st,id,oc.g)); };
   var aid=(oc.arch && archetypeById(oc.arch).id===oc.arch && archetypeById(oc.arch).cat===cc)?oc.arch:DEFAULT_ARCH[cc], b={};
   if(oc.b && typeof oc.b==='object') ARCHETYPES.forEach(function(a){ if(a.cat===cc && oc.b[a.id]) b[a.id]=mv(oc.b[a.id],a.id); });
   if(oc.stats && !b[aid]) b[aid]=mv(oc.stats,aid);
-  var r={ g:2, arch:aid, xp:Math.max(0,oc.xp||0), stats:b[aid]||null, b:b }; if(posCat(oc.pos)===cc) r.pos=oc.pos; return r;   // pos: sahada secilen mevki (PV.XI sirasi)
+  var r={ g:3, arch:aid, xp:Math.max(0,oc.xp||0), stats:b[aid]||null, b:b }; if(posCat(oc.pos)===cc) r.pos=oc.pos; return r;   // pos: sahada secilen mevki (PV.XI sirasi)
 }
 function loadStats(){
   CLASS = blankClasses();
@@ -5545,7 +5547,7 @@ function saveStats(){ savePlayer(); }
 // baslangic stati = arketibin kendi tabani (arketipe gore degisir)
 function archMinFor(a,k){ var rm=(a&&a.min&&a.min[k]); if(typeof rm!=='number') rm=STAT_FLOOR; return Math.max(40, Math.min(STAT_MAX, Math.round(rm))); }
 function archMin(k){ return archMinFor(archetypeById(myArch), k); }
-// tavan arketipe gore degisir: ana yetenekler 120, zayif olanlar 80-90. Toplam tavan her arketipte 820 (denge)
+// tavan arketipe gore degisir: ana yetenekler 120, zayif olanlar 80-90. Toplam tavan her arketipte 800, baslangic toplami 510 (denge)
 function archMaxFor(a,k){ return Math.min(STAT_MAX,(a&&a.max&&a.max[k])||STAT_MAX); }
 function archMax(k){ return archMaxFor(archetypeById(myArch),k); }
 function capFor(a,st){ STAT_KEYS.forEach(function(k){ st[k]=Math.min(st[k],archMaxFor(a,k)); }); return st; }   // tavani asan eski puanlar havuza geri doner
@@ -5644,6 +5646,7 @@ function buildStatRows(rowsId, leftId){
 // stat degisikligini odaya bildir
 function pushMyStats(){
   if(statsLocked()) return;              // mac devam ederken stat degisimi yok
+  if(syncMyCard()) renderLobby();
   if(role==='host'){
     var s = LOBBY.roster && LOBBY.roster.find(function(x){return x.id===myPid;});
     if(s){
@@ -6040,6 +6043,15 @@ function showLobby(over){ window.roomActive=true; menuMsg('');
 // giris yapmis oyuncunun hesabi kadroda tasinir: odadan arkadas eklemek icin
 var _uidSent;
 function cleanUid(u){ return typeof u==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(u) ? u : null; }
+// lobide gorunen kart: seviye + oyun tarzi (host dogrular ve herkese yayar)
+var _cardSent;
+function cleanCard(lv, ar){ lv=Math.round(+lv); var a=typeof ar==='string'&&archetypeById(ar); return (lv>=1&&lv<=LVL_MAX&&a&&a.id===ar) ? {lv:lv, ar:ar} : null; }
+function syncMyCard(){
+  var s=mySlot(), c=cleanCard(myLevel,myArch); if(!s||!c||(s.lv===c.lv&&s.ar===c.ar)) return false;
+  if(role==='host'){ s.lv=c.lv; s.ar=c.ar; pushLobby(); return true; }
+  if(hostConn && hostConn.open){ var k=hostConn.peer+'|'+myPid+'|'+c.lv+'|'+c.ar; if(_cardSent!==k){ _cardSent=k; hostConn.send({t:'lreq', a:'card', lv:c.lv, ar:c.ar}); } }
+  return false;
+}
 function syncMyUid(){
   var s=mySlot(); if(!s) return; var u=signedIn()?cleanUid(fbUid()):null; if((s.uid||null)===u) return;
   if(role==='host'){ if(u) s.uid=u; else delete s.uid; pushLobby(); }
@@ -6075,6 +6087,7 @@ function rosterChanged(){
 function renderLobby(){
   if(typeof INV!=='undefined') fbRenderLobbyInvite();
   if(typeof signedIn==='function') syncMyUid();
+  syncMyCard();
   var cols = { 0:el('colRed'), 1:el('colBlue'), 2:el('colSpec') };
   var hdrs = document.querySelectorAll ? document.querySelectorAll('.lobColHead') : [];
   if(hdrs && hdrs.length>=2){
@@ -6102,7 +6115,8 @@ function renderLobby(){
       tdot.style.background = kitBar(kitFor(s.team, LOBBY.cfg['tc'+s.team]||DEF_TEAM_COL[s.team]));
       row.appendChild(tdot);
     }
-    var nm = document.createElement('span'); nm.className='nm'; nm.textContent = (s.bot?'':'')+s.name;
+    var nm = document.createElement('span'); nm.className='nm'; nm.textContent = s.name;
+    var cd=s.bot?null:cleanCard(s.lv,s.ar); if(cd){ var sm=document.createElement('small'); sm.textContent='Lv '+cd.lv+'  '+archetypeById(cd.ar).name; nm.appendChild(sm); nm.title=s.name+', level '+cd.lv+', '+archetypeById(cd.ar).name; }
     row.appendChild(nm);
     var fb=(!s.bot && s.id!==myPid && typeof lobFriendBtn==='function') ? lobFriendBtn(s) : null; if(fb) row.appendChild(fb);
     if(s.team===0||s.team===1){
