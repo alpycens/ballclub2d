@@ -1496,6 +1496,10 @@
   @media (min-width:861px) { .hmBot { height:clamp(190px,39vh,420px); } .hmBot .dvRow { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); align-content:space-evenly; justify-items:center; gap:4px; } .hmBot .dvB { font-size:14px; } .hmBot .dvB svg { width:clamp(38px,6vh,66px); height:clamp(38px,6vh,66px); } }
   @media (min-width:861px) and (max-height:720px) { .hmBot .dvRow { grid-template-columns:repeat(6,minmax(0,1fr)); } .hmBot .dvB { font-size:11.5px; } .hmBot .dvB svg { width:34px; height:34px; } }
   .lobSlot .nm small { display:block; font:400 12.5px/1.15 'Roboto Condensed',sans-serif; color:var(--go); white-space:pre; overflow:hidden; text-overflow:ellipsis; }
+  #rankedGuard { font-size:15px !important; color:#D5E1E7 !important; margin-bottom:10px; } #rankedGuard b { color:var(--go); font:700 18px/1 'Rajdhani',sans-serif; } .rkLk { display:block; height:7px; margin:8px 0; border-radius:4px; background:#15242F; overflow:hidden; } .rkLk i { display:block; height:100%; background:var(--go); }
+  #menu .findBtn:disabled { background:#33454F !important; color:#8FA3AB !important; box-shadow:none !important; border-color:transparent !important; cursor:default; }
+  #menu #tab-ranked .rkCard .findBtn:disabled, #menu #tab-ranked .rkCard.duel .findBtn:disabled { background:#33454F !important; color:#8FA3AB !important; }
+  #navToast.inGame { top:auto !important; bottom:96px !important; font-size:18px; }
 </style>
 </head>
 <body>
@@ -1722,7 +1726,7 @@
        <button class="ctaB" id="trainBtn" aria-expanded="false" data-cta="trainRow"><b>TRAINING</b><small>No score, no XP</small></button>
        <div class="ctaPop" id="createChoice"><label class="rnL" for="roomNameInp">Room name</label><input id="roomNameInp" maxlength="24" autocomplete="off"><button id="hostBtn"><b>Public room</b><small>Shown on the home page, anyone can join</small></button><button id="hostPrivBtn"><b>Private room</b><small>Only with the code or an invite</small></button></div>
        <div class="ctaPop" id="joinRow"><form id="joinForm"><input id="codeInp" maxlength="5" placeholder="ABC12" aria-label="Room code" autocomplete="off"><button class="btn2" id="joinGoBtn" type="submit">Join</button></form></div>
-       <div class="ctaPop" id="trainRow"><button id="trainFK"><b>Free kicks</b><small>Move the ball, set the wall and pitch</small></button><button id="trainPass"><b>Passing</b><small>Three team-mates give it back</small></button></div>
+       <div class="ctaPop" id="trainRow"><button id="trainFK"><b>Free kicks</b><small>Move the ball, set the wall and pitch</small></button><button id="trainPass"><b>Passing</b><small>Three team-mates give it back</small></button><button id="trainCross"><b>Crossing</b><small>Find a team-mate in a crowded box</small></button></div>
      </div>
      <div id="menuMsg" role="status"></div>
      <div class="pvPanel" id="pvPanel">
@@ -1992,11 +1996,13 @@
   </div>
   <div id="trainBar" style="display:none">
     <span id="trTitle">TRAINING</span>
-    <span id="trWallWrap"><span class="trLbl">Wall</span><button id="trWallMinus" class="trBtn">&minus;</button><b id="trWallCount">3</b><button id="trWallPlus" class="trBtn">+</button></span>
+    <span id="trWallWrap"><span class="trLbl" id="trWallL">Wall</span><button id="trWallMinus" class="trBtn">&minus;</button><b id="trWallCount">3</b><button id="trWallPlus" class="trBtn">+</button></span>
     <label class="trLbl" for="trField">Pitch</label>
     <select id="trField"><option value="small">Small</option><option value="big">Big</option><option value="huge">Huge</option><option value="massive">Massive</option><option value="giant">Giant</option><option value="mega">Full size</option></select>
     <label class="trLbl" for="trBall">Ball</label>
     <select id="trBall"><option value="1.4">Light</option><option value="2.2" selected>Normal</option><option value="3.4">Heavy</option></select>
+    <button id="trAuto" class="trBtn trWide" title="Line the wall up with the ball again">Wall to ball</button>
+    <button id="trSide" class="trBtn trWide">Other wing</button>
     <button id="trRandom" class="trBtn trWide">Random spot</button>
     <button id="trReset" class="trBtn trWide">Reset ball</button>
     <button id="trExit" class="trBtn trWide">Exit</button>
@@ -2143,7 +2149,7 @@ var DEV_LVL = (function(){
 })();
 // stat tavani: Lv1 -> 75, Lv100 -> 100 (lineer)
 function lvlCap(){ var L=Math.max(1,Math.min(LVL_MAX, myLevel||1)); return Math.round(75 + (L-1)*(STAT_MAX-75)/(LVL_MAX-1)); }
-function xpForNext(lv){ return 120 + (lv-1)*35; }   // bir sonraki seviye icin gereken XP
+function xpForNext(lv){ return 50 + Math.round((lv-1)*1.25); }   // Lv100 toplam ~11.000 XP = yaklasik 100 mac.   // bir sonraki seviye icin gereken XP
 
 function cleanStats(s){
   var o = {};
@@ -2227,6 +2233,13 @@ try {
 // Kamerayi hedefe yumusakca yaklastir ve saha disina tasmasini engelle
 function updateCamera(v){
   if(TRAINING.drag) return;                                // surukleme sirasinda goruntu kaymasin
+  if(TRAINING.on && TRAINING.mode==='cross' && G && G.trSpot){   // orta acma: top ve butun ceza sahasi ayni anda gorunur
+    if(!CAM.keep) CAM.keep=CAM.zoom;
+    var sp=G.trSpot, my0=(PY0+PY1)/2, me=G.players.find(function(q){ return !q.bot; })||sp, x0=Math.min(sp.x,me.x,PX1-230)-50, x1=PX1+45, y0=Math.min(sp.y,me.y,my0-GOAL_H)-34, y1=Math.max(sp.y,me.y,my0+GOAL_H)+44;
+    var zt=Math.min(presetZoom(4), VIEW_W/(x1-x0), VIEW_H*0.80/(y1-y0)), kk=CAM.init?1-Math.pow(0.9,frameDt/16.667):1; CAM.init=true;
+    CAM.zoom+=(zt-CAM.zoom)*kk; CAM.x+=((x0+x1)/2-CAM.x)*kk; CAM.y+=((y0+y1)/2-VIEW_H*0.095/zt-CAM.y)*kk; return;
+  }
+  if(CAM.keep){ CAM.zoom=CAM.keep; CAM.keep=0; }
   var tx = null, ty = null;
   if(v && v.p){
     for(var i=0;i<v.p.length;i++) if(v.p[i].i===myPid){ tx=v.p[i].x; ty=v.p[i].y; break; }
@@ -2262,11 +2275,15 @@ var LOBBY = { roster:[], cfg:{ field:'big', pitch:'grass', goals:3, style0:1, st
 var BALL_KINDS=[['1.4','Light'],['2.2','Normal'],['3.4','Heavy']];
 function ballKind(m){ var b='2.2',d=9; BALL_KINDS.forEach(function(k){ var x=Math.abs(k[0]-m); if(x<d){ d=x; b=k[0]; } }); return b; }
 // spot: topun yeri (kaleye uzaklik ve yukseklik, saha oranina gore) -> saha degisince de anlamli kalir
-var TRAINING = { on:false, mode:'freekick', wall:3, field:'big', spot:{d:0.26,y:0.5}, drag:false };
+var TRAINING = { on:false, mode:'freekick', wall:3, field:'big', spot:{d:0.26,y:0.5}, drag:false,
+  wp:null,                                    // baraj yeri: null = topa gore kurulur, {d,y,a} = sabit
+  cs:{d:0.14,y:0.08}, cd:3, cj:0 };           // orta acma: top yeri, savunmaci sayisi, dizilis varyasyonu
 try{ var _tr=JSON.parse(localStorage.getItem('bc2d_train'));
   if(_tr){ if(_tr.wall>=0&&_tr.wall<=6) TRAINING.wall=Math.round(_tr.wall); if(/^(small|big|huge|massive|giant|mega)$/.test(_tr.field)) TRAINING.field=_tr.field;
+    if(_tr.wp&&_tr.wp.d>=0&&_tr.wp.d<=1&&_tr.wp.y>=0&&_tr.wp.y<=1&&isFinite(_tr.wp.a)) TRAINING.wp={d:_tr.wp.d,y:_tr.wp.y,a:+_tr.wp.a};
+    if(_tr.cs&&_tr.cs.d>=0&&_tr.cs.d<=1&&_tr.cs.y>=0&&_tr.cs.y<=1) TRAINING.cs={d:_tr.cs.d,y:_tr.cs.y}; if(_tr.cd>=0&&_tr.cd<=5) TRAINING.cd=Math.round(_tr.cd);
     if(_tr.spot&&_tr.spot.d>=0&&_tr.spot.d<=1&&_tr.spot.y>=0&&_tr.spot.y<=1) TRAINING.spot={d:_tr.spot.d,y:_tr.spot.y}; } }catch(e){}
-function saveTraining(){ try{ localStorage.setItem('bc2d_train',JSON.stringify({wall:TRAINING.wall,field:TRAINING.field,spot:TRAINING.spot})); }catch(e){} }
+function saveTraining(){ try{ localStorage.setItem('bc2d_train',JSON.stringify({wall:TRAINING.wall,field:TRAINING.field,spot:TRAINING.spot,wp:TRAINING.wp,cs:TRAINING.cs,cd:TRAINING.cd})); }catch(e){} }
 var BOT_LEVEL = 2;                                          // botlarin sabit seviyesi (0-4), oyuncuya sorulmaz
 var DIFF_NAMES = ['Beginner','Intermediate','Advanced','Expert','Master'];
 var DIFFS = [
@@ -2432,13 +2449,17 @@ function startTraining(mode){
   if(typeof readMenu==='function') readMenu();
   role='host'; myPid='host'; roomCode=null; roomPrivate=false;
   if(typeof initLobbyHost==='function') initLobbyHost();
-  TRAINING.on = true; TRAINING.mode = (mode==='pass'?'pass':'freekick');
+  TRAINING.on = true; TRAINING.mode = (mode==='pass'||mode==='cross') ? mode : 'freekick';
   LOBBY.cfg.field = TRAINING.field;
   LOBBY.cfg.goals = 0; LOBBY.cfg.mins = 0;            // antrenman: gol/sure siniri yok
-  var host = LOBBY.roster[0]; if(host) host.pos = (TRAINING.mode==='pass') ? 'mid' : 'fwd';
+  var host = LOBBY.roster[0]; if(host) host.pos = (TRAINING.mode==='freekick') ? 'fwd' : 'mid';
   if(TRAINING.mode==='freekick'){
     LOBBY.roster.push({ id:'tr_gk', name:'Keeper', team:1, pos:'gk', bot:true });
     for(var i=0;i<TRAINING.wall;i++) LOBBY.roster.push({ id:'tr_w'+i, name:'Wall', team:1, pos:'def', bot:true });
+  } else if(TRAINING.mode==='cross'){
+    for(var m=0;m<3;m++) LOBBY.roster.push({ id:'tr_m'+m, name:['Near post','Centre','Far post'][m], team:0, pos:'fwd', bot:true });
+    LOBBY.roster.push({ id:'tr_gk', name:'Keeper', team:1, pos:'gk', bot:true });
+    for(var e=0;e<TRAINING.cd;e++) LOBBY.roster.push({ id:'tr_w'+e, name:'Defender', team:1, pos:'def', bot:true });
   } else {
     for(var j=0;j<3;j++) LOBBY.roster.push({ id:'tr_t'+j, name:'Target', team:0, pos:'mid', bot:true });
     LOBBY.roster.push({ id:'tr_gk', name:'Keeper', team:1, pos:'gk', bot:true });
@@ -2452,15 +2473,15 @@ function startTraining(mode){
 }
 var TR_NEAR=0.33, TR_WD=0.16;
 function setupTrainingScene(){
-  G.trEnd=0; G.trGot=0; G.trNear=0;
   if(!G || !G.players) return;
+  G.trEnd=0; G.trGot=0; G.trNear=0;
   var cx=W/2, cy=H/2, ball=G.ball;
   ball.vx=0; ball.vy=0; ball.cw=null; ball.ct=0; ball.cd=null; ball.spin=0; ball.kickGrace=0;
   G.ko=false; G.koTeam=0; G.phase='play'; G.msg=''; G.resumeIn=0;
   var host=null, keeper=null, wall=[], targets=[];
   G.players.forEach(function(p){
     p.vx=0; p.vy=0; p.lock=false; p.stamina=(p.maxStam||STAM_MAX);
-    p.trHold=null; p.trTarget=false; p.trKeep=false;
+    p.trHold=null; p.trTarget=false; p.trKeep=false; p.trMate=false;
     if(!p.bot && p.team===0) host=p;
     else if(p.keeper) keeper=p;
     else if(p.team===1) wall.push(p);
@@ -2476,8 +2497,24 @@ function setupTrainingScene(){
     var sd=ball.y>cy+4?1:-1, ny=cy+sd*GOAL_H*TR_NEAR-ball.y, nl=Math.hypot(PX1-ball.x,ny)||1; ux=(PX1-ball.x)/nl; uy=ny/nl;
     var wd=Math.min((PX1-PX0)*TR_WD, D*0.5), wx=ball.x+ux*wd, wy=ball.y+uy*wd, n=wall.length, sp=2*PR+2, half=(n-1)/2*sp;
     var ey=Math.abs(ux)*half, ex=Math.abs(uy)*half;
+    if(TRAINING.wp){ var wq=TRAINING.wp; ux=Math.cos(wq.a); uy=Math.sin(wq.a); wx=PX1-wq.d*(PX1-PX0); wy=PY0+wq.y*(PY1-PY0); ey=Math.abs(ux)*half; ex=Math.abs(uy)*half; }   // baraj sabit: topu istedigin yere al
     wy=Math.max(PY0+PR+ey, Math.min(PY1-PR-ey, wy)); wx=Math.max(PX0+PR+ex, Math.min(PX1-PR-ex, wx));
     wall.forEach(function(p,i){ var k=(i-(n-1)/2)*sp; p.x=wx-uy*k; p.y=wy+ux*k; p.trHold={x:p.x,y:p.y}; });
+    G.trWall={x:wx,y:wy,a:Math.atan2(uy,ux)};
+    for(var it=0;it<12;it++) wall.forEach(function(p){ var qx=ball.x-p.x, qy=ball.y-p.y, ql=Math.hypot(qx,qy)||1, nd=PR+BR+5; if(ql<nd){ ball.x-=nd-ql+1; } });      // top barajin icinde kalmasin
+    G.trSpot={x:ball.x,y:ball.y};
+  } else if(TRAINING.mode==='cross'){
+    var c0=TRAINING.cs; ball.x=Math.max(PX0+60,Math.min(PX1-BR-14,PX1-c0.d*(PX1-PX0))); ball.y=Math.max(PY0+BR+6,Math.min(PY1-BR-6,PY0+c0.y*(PY1-PY0)));
+    G.trSpot={x:ball.x,y:ball.y};
+    var sg=ball.y<cy?1:-1, tx=PX1-110-ball.x, ty=cy-ball.y, tl=Math.hypot(tx,ty)||1; tx/=tl; ty/=tl;          // sg: uzak direge dogru
+    if(host){ host.x=Math.max(PX0+PR,Math.min(PX1-PR,ball.x-tx*46)); host.y=Math.max(PY0+PR,Math.min(PY1-PR,ball.y-ty*46)); if(Math.hypot(host.x-ball.x,host.y-ball.y)<PR+BR+4) host.x=ball.x-PR-BR-14; }
+    var A=[[88,-0.52],[165,0.05],[92,0.62]], Df=[[125,0.36],[62,-0.02],[128,-0.60],[205,-0.35],[205,0.55]], jr=function(i,k){ return TRAINING.cj ? Math.sin(TRAINING.cj*(12.9*(i+1)+78.2*(k+1)))*24 : 0; };
+    var set=function(p,q,i){ p.x=PX1-q[0]+jr(i,0); p.y=cy+sg*q[1]*GOAL_H+jr(i,1); };
+    targets.forEach(function(p,i){ set(p,A[i%3],i); p.trMate=true; });
+    wall.forEach(function(p,i){ set(p,Df[i%5],i+5); });
+    var bx=targets.concat(wall);
+    for(var n2=0;n2<20;n2++) for(var u=0;u<bx.length;u++) for(var w=u+1;w<bx.length;w++){ var ax=bx[w].x-bx[u].x, ay=bx[w].y-bx[u].y, al=Math.hypot(ax,ay)||1, ov=2*PR+12-al; if(ov>0){ ax*=ov/al/2; ay*=ov/al/2; bx[u].x-=ax; bx[u].y-=ay; bx[w].x+=ax; bx[w].y+=ay; } }
+    bx.forEach(function(p){ p.x=Math.min(PX1-34,p.x); p.trHold={x:p.x,y:p.y}; });
   } else {
     ball.x = cx - 120; ball.y = cy;
     if(host){ host.x = cx - 170; host.y = cy; }
@@ -2490,10 +2527,10 @@ function setupTrainingScene(){
 }
 // frikik kendini yeniler: vurustan 3 sn sonra; kaleci topu tuttuysa (yaninda durdurdu ya da oynadi) 1 sn sonra
 var TR_AFTER=180, TR_CATCH=60;
-function trKicked(p){ if(!TRAINING.on || TRAINING.mode!=='freekick') return; if(!p.bot) G.trEnd=G.t+TR_AFTER; else if(p.keeper && G.trEnd) trCaught(); }
+function trKicked(p){ if(!TRAINING.on || TRAINING.mode==='pass') return; if(!p.bot) G.trEnd=G.t+(TRAINING.mode==='cross'?240:TR_AFTER); else if(p.trMate) G.trEnd=Math.max(G.trEnd||0,G.t+120); else if(p.keeper && G.trEnd) trCaught(); }
 function trCaught(){ if(!G.trGot){ G.trGot=1; G.trEnd=Math.min(G.trEnd, G.t+TR_CATCH); } }
 function trainingTick(dt){
-  if(!G.trEnd || TRAINING.mode!=='freekick') return;
+  if(!G.trEnd || TRAINING.mode==='pass') return;
   var b=G.ball, k=null; G.players.forEach(function(q){ if(q.keeper&&q.team===1) k=q; });
   if(k && dist(k,b)<PR+BR+5 && Math.hypot(b.vx-(k.vx||0),b.vy-(k.vy||0))<2){ G.trNear=(G.trNear||0)+dt; if(G.trNear>8) trCaught(); } else G.trNear=0;
   if(G.t>=G.trEnd) setupTrainingScene();
@@ -2506,6 +2543,14 @@ function trainingBotThink(){
     p.in={u:0,d:0,l:0,r:0,s:0};
     if(p.keeper || p.trKeep){
       gkThink(p, p.team, dist(p,ball)<KICK_RANGE, false);       // mactaki kaleciyle ayni: aciyi kapatir, barajin acik biraktigi tarafi tutar
+      continue;
+    }
+    if(p.trMate){                       // orta acma: yerinde bekler, orta yakinina gelince kaleye vurur
+      var kp=null; G.players.forEach(function(q){ if(q.keeper) kp=q; }); var my=(GY0+GY1)/2, ay=(kp && kp.y>my) ? GY0+24 : GY1-24;
+      if(G.trEnd && dist(p,ball)<KICK_RANGE && botKick(p, PX1, ay, SHOOT_SPD, 0.3)) continue;
+      var c=G.trEnd?catchTime(p):null, gl=c?(Math.hypot(PX1-c.x,ay-c.y)||1):1, r=PR+BR-2;
+      if(c && Math.hypot(c.x-p.trHold.x,c.y-p.trHold.y)<75) moveBot(p, c.x-(PX1-c.x)/gl*r, c.y-(ay-c.y)/gl*r, false);
+      else if(Math.hypot(p.trHold.x-p.x,p.trHold.y-p.y)>5) moveBot(p, p.trHold.x, p.trHold.y, false);
       continue;
     }
     if(p.trTarget){
@@ -2534,21 +2579,34 @@ function trainingSpot(){
   if(Math.hypot(PX1-x,dy)<m) x = Math.abs(dy)<m ? PX1-Math.sqrt(m*m-dy*dy) : x;
   return {x:Math.min(PX1-70,x), y:y};
 }
+function freezeWall(){ if(!TRAINING.wp && G.trWall && TRAINING.wall>0) TRAINING.wp={ d:(PX1-G.trWall.x)/(PX1-PX0), y:(G.trWall.y-PY0)/(PY1-PY0), a:G.trWall.a }; }
+function setTrainingWallPos(x, y){                         // baraj bu noktaya, topa bakacak sekilde
+  var b=G.trSpot||G.ball; TRAINING.wp={ d:Math.max(0.02,Math.min(0.95,(PX1-x)/(PX1-PX0))), y:Math.max(0,Math.min(1,(y-PY0)/(PY1-PY0))), a:Math.atan2(y-b.y,x-b.x) }; setupTrainingScene(); updateTrainBar();
+}
 function setTrainingSpot(x, y){                            // dunya koordinati
+  if(TRAINING.mode==='cross'){ TRAINING.cs={ d:Math.max(0,Math.min(1,(PX1-x)/(PX1-PX0))), y:Math.max(0,Math.min(1,(y-PY0)/(PY1-PY0))) }; setupTrainingScene(); return; }
+  freezeWall(); updateTrainBar();                          // topu tasiyinca baraj yerinde kalir
   TRAINING.spot={ d:Math.max(0,Math.min(1,(PX1-x)/(PX1-PX0))), y:Math.max(0,Math.min(1,(y-PY0)/(PY1-PY0))) };
   setupTrainingScene();
 }
 function setTrainingField(f){ TRAINING.field=f; saveTraining(); if(TRAINING.on) startTraining(TRAINING.mode); }
-function randomTrainingSpot(){ TRAINING.spot={ d:rnd(0.17,0.45), y:rnd(0.08,0.92) }; saveTraining(); setupTrainingScene(); }
+function randomTrainingSpot(){
+  if(TRAINING.mode==='cross'){ TRAINING.cs={ d:rnd(0.03,0.34), y:Math.random()<0.5?rnd(0.03,0.16):rnd(0.84,0.97) }; TRAINING.cj=rnd(1,99); saveTraining(); setupTrainingScene(); return; }
+  TRAINING.wp=null; updateTrainBar(); TRAINING.spot={ d:rnd(0.17,0.45), y:rnd(0.08,0.92) }; saveTraining(); setupTrainingScene(); }
 // sahaya tikla ya da surukle -> top oraya gider (frikik antrenmani)
 (function(){
-  function put(e){ var r=cv.getBoundingClientRect(); setTrainingSpot(CAM.x+((e.clientX-r.left)/r.width*VIEW_W-VIEW_W/2)/CAM.zoom, CAM.y+((e.clientY-r.top)/r.height*VIEW_H-VIEW_H/2)/CAM.zoom); }
-  cv.addEventListener('pointerdown', function(e){ if(!TRAINING.on || TRAINING.mode!=='freekick' || e.button>0 || !running) return; TRAINING.drag=true; try{ cv.setPointerCapture(e.pointerId); }catch(x){} put(e); });
+  function at(e){ var r=cv.getBoundingClientRect(); return {x:CAM.x+((e.clientX-r.left)/r.width*VIEW_W-VIEW_W/2)/CAM.zoom, y:CAM.y+((e.clientY-r.top)/r.height*VIEW_H-VIEW_H/2)/CAM.zoom}; }
+  var grab=null;                                           // barajdan tutunca baraj, baska yere basinca top tasinir
+  function put(e){ var o=at(e); if(grab) setTrainingWallPos(o.x-grab.x, o.y-grab.y); else setTrainingSpot(o.x, o.y); }
+  cv.addEventListener('pointerdown', function(e){ if(!TRAINING.on || TRAINING.mode==='pass' || e.button>0 || !running) return; var o=at(e); grab=null;
+    if(TRAINING.mode==='freekick' && G.trWall && G.players.some(function(q){ return q.trHold && Math.hypot(q.x-o.x,q.y-o.y)<PR+7; })) grab={x:o.x-G.trWall.x, y:o.y-G.trWall.y};
+    TRAINING.drag=true; try{ cv.setPointerCapture(e.pointerId); }catch(x){} put(e); });
   cv.addEventListener('pointermove', function(e){ if(TRAINING.drag) put(e); });
   function end(){ if(TRAINING.drag){ TRAINING.drag=false; saveTraining(); } }
   cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
 })();
 function setTrainingWall(n){
+  if(TRAINING.mode==='cross'){ TRAINING.cd=Math.max(0,Math.min(5,n)); saveTraining(); if(TRAINING.on) startTraining('cross'); return; }
   TRAINING.wall = Math.max(0, Math.min(6, n)); saveTraining();
   if(TRAINING.on && TRAINING.mode==='freekick') startTraining('freekick');  // yeniden kur
 }
@@ -2557,10 +2615,10 @@ function updateTrainBar(){
   var bar=el('trainBar'); if(!bar) return;
   if(!TRAINING.on){ bar.style.display='none'; return; }
   bar.style.display='flex';
-  var wc=el('trWallCount'); if(wc) wc.textContent = TRAINING.wall;
-  var wrap=el('trWallWrap'); if(wrap) wrap.style.display = (TRAINING.mode==='freekick') ? 'flex' : 'none';
-  var fk=TRAINING.mode==='freekick'; el('trRandom').style.display=fk?'':'none'; el('trHint').style.display=fk?'':'none'; el('trField').value=TRAINING.field; el('trBall').value=ballKind(BALL_MASS); cv.style.touchAction=fk?'none':'';
-  var ttl=el('trTitle'); if(ttl) ttl.textContent = (TRAINING.mode==='pass') ? 'PASSING' : 'FREE KICKS';
+  var wc=el('trWallCount'); if(wc) wc.textContent = TRAINING.mode==='cross'?TRAINING.cd:TRAINING.wall; el('trWallL').textContent=TRAINING.mode==='cross'?'Defenders':'Wall';
+  var wrap=el('trWallWrap'); if(wrap) wrap.style.display = (TRAINING.mode!=='pass') ? 'flex' : 'none';
+  var fk=TRAINING.mode!=='pass', cr=TRAINING.mode==='cross'; el('trSide').style.display=cr?'':'none'; el('trAuto').style.display=(!cr&&fk&&TRAINING.wp&&TRAINING.wall>0)?'':'none'; el('trRandom').textContent=cr?'Shuffle':'Random spot'; el('trHint').textContent=cr?'Drag on the pitch to move the ball. Find a team-mate in the box, he shoots first time':'Drag the pitch to move the ball, drag the wall to move the wall'; el('trRandom').style.display=fk?'':'none'; el('trHint').style.display=fk?'':'none'; el('trField').value=TRAINING.field; el('trBall').value=ballKind(BALL_MASS); cv.style.touchAction=fk?'none':'';
+  var ttl=el('trTitle'); if(ttl) ttl.textContent = TRAINING.mode==='pass' ? 'PASSING' : TRAINING.mode==='cross' ? 'CROSSING' : 'FREE KICKS';
 }
 
 function applyCfgLocal(){
@@ -3332,7 +3390,7 @@ function _res(v,w){ _er.v=v; _er.who=w; return _er; }
 var _d3=Math.pow(BDAMP,3);
 function evalKick(p, t, x, y, vx, vy){
   evalPrep();
-  var fx=x, fy=y, fvx=vx, fvy=vy, onT=false, ownX=t===0?PX0:PX1, fw=t===0?1:-1, yT=PY0+BR, yB=PY1-BR, m, n, i;
+  var a0=advOf(t,x), fx=x, fy=y, fvx=vx, fvy=vy, onT=false, ownX=t===0?PX0:PX1, fw=t===0?1:-1, yT=PY0+BR, yB=PY1-BR, m, n, i;
   // kimse dokunmazsa: kendi kaleme donuk vurus YASAK, rakip kaleye isabet = sut
   for(m=0;m<26;m++){
     fx+=fvx*3; fy+=fvy*3; fvx*=_d3; fvy*=_d3;
@@ -3359,10 +3417,12 @@ function evalKick(p, t, x, y, vx, vy){
       var a=(x-PX0)/(PX1-PX0), adv=t===0?a:1-a, spd=Math.sqrt(vx*vx+vy*vy);
       if(od<=0 && od<=md+6){
         if(onT && _ep.gk[foe])                                         // kaleciye giden isabetli sut: kose ve sertlik onemli
-          return _res(100+90*adv+Math.max(-45,od)*1.6+Math.max(0,spd-5)*9,null);
+          return _res(100+90*adv+Math.max(-45,od)*1.6+Math.max(0,spd-5)*9+(BOT_ATK[t]?AK.shot*Math.max(0,Math.min(1,(a0-AK.from)/0.2)):0),null);
+        if(BOT_ATK[t] && onT && a0>0.58 && adv>a0+0.04) return _res(AK.blk+70*a0-45*(1-adv),null);   // kalabaliga da sut: seken top, donen firsat
         return _res(-45-130*(1-adv)*(1-adv),null);
       }
       var mq=_ep.q[mate], v=(mq===p?18:52)+85*adv+Math.min(70,od)*0.75-Math.max(0,spd-4.2)*11;   // rakip ne kadar gec kaliyor
+      if(BOT_ATK[t] && mq!==p){ v+=AK.mate+Math.max(0,Math.min(1,(adv-a0)/0.12))*AK.pass; if(od>40) v+=AK.pass*0.5; }
       if(mq.keeper) v-=45;
       if(adv>0.66 && Math.abs(y-(GY0+GY1)/2)<GOAL_H) v+=28;            // kale onu
       return _res(v,mq);
@@ -3449,7 +3509,7 @@ function proOnBall(p, t, cmdPl){
     }
     var e=BRAIN_ERR[BOT_DIFF], val=best.v+(e?rnd(-e,e):0);
     var tight=press<62 ? 1 : (press<110 ? 0.5 : 0);
-    var keep=cmdPl ? (p.holdMs>1500?0:250) : 62+62*advOf(t,b.x)-tight*60;   // topu tutmanin degeri
+    var keep=cmdPl ? (p.holdMs>1500?0:250) : 62+62*advOf(t,b.x)-tight*60-(BOT_ATK[t]&&!cmdPl?AK.keep:0);   // topu tutmanin degeri
     var slack=4+tight*22+p.holdMs*0.045;
     if(best.v>-1000 && ((val>=plan.v-slack && val>=keep-p.holdMs*0.03) || (tight===1 && p.holdMs>450 && val>-40) || best.v>900)){
       if(botKick(p, b.x+cx*200, b.y+cy*200, best.s, 0)){ if(cmdPl) cmdPl.passReq=0; p.plan=null; return; }
@@ -3482,6 +3542,58 @@ function segDist(px,py,ax,ay,bx,by){
   var vx=bx-ax, vy=by-ay, l2=vx*vx+vy*vy||1, u=Math.max(0,Math.min(1,((px-ax)*vx+(py-ay)*vy)/l2));
   return Math.hypot(px-ax-u*vx,py-ay-u*vy);
 }
+/* ---- HUCUM: topsuz oyun. En ondeki bot sirayla derine kosar / topa yaklasir, ikincisi tersini yapar,
+   digerleri kanat acar, en geride biri kontraya karsi kalir. Hedef nokta: pas yolu acik + rakipten uzak + kaleye yakin ---- */
+var BOT_ATK = [true, true];
+var AK = { move:1, shot:120, from:0.42, blk:70, keep:0, pass:0, mate:20, near:5, sep:8, urg:2, open:1.4, adv:400, idl:0.22, trv:0.16, gx:3, gy:3.4, bk:5, bky:3, deep:0.08, cyc:150 };      // sut istegi, topu tutma indirimi, one pas odulu, bosluk agirligi, kosu degisim suresi (tick)
+// toptan (x,y)'ye atilan pas: en yakin rakip yolun neresinde ne kadar gec kaliyor (px, buyuk = guvenli)
+function passMargin(bx, by, x, y, foes){
+  var D=Math.hypot(x-bx,y-by)||1, ux=(x-bx)/D, uy=(y-by)/D, best=-1e9;
+  for(var v=0;v<2;v++){
+    var sp=v?8.6:6.2, m=1e9;
+    for(var j=1;j<=6;j++){
+      var d=D*j/6, r=1-d*(1-BDAMP)/sp; if(r<=0.12){ m=-200; break; } var n=Math.log(r)/Math.log(BDAMP), px=bx+ux*d, py=by+uy*d;
+      for(var f=0;f<foes.length;f++){ var F=foes[f], g=Math.hypot(F.x+F.vx*3-px,F.y+F.vy*3-py)-PR-BR-2.25*Math.max(0,n-3); if(g<m) m=g; }
+    }
+    if(m>best) best=m;
+  }
+  return best;
+}
+function atkSpots(S, t, free, team, foes, bx, by, hum){
+  var fw=t===0?1:-1, a=advOf(t,bx), cy=(PY0+PY1)/2, inY=by<cy?1:-1, N=free.length, gx=t===0?PX1:PX0;
+  var fld=foes.filter(function(f){ return !f.keeper; }), line=0.5; fld.forEach(function(f){ line=Math.max(line,advOf(t,f.x)); });
+  var ord=free.slice().sort(function(m,n){ return rk(n)-rk(m) || (m.id<n.id?-1:1); }), taken=[], old=S.spot||{};
+  team.forEach(function(m){ if(!m.bot) taken.push({x:m.x,y:m.y}); });
+  S.spot={}; S.run={};
+  ord.forEach(function(q,i){
+    var phase=Math.floor(G.t/AK.cyc)%2, job, ix, iy, last=i===N-1 && N>1;
+    if(last && hum) job='back'; else if(last && N>2) job='cover';
+    else if(i===0) job=phase?'deep':'short';
+    else if(i===1) job=phase?'short':'deep';
+    else job=i%2?'wideA':'wideB';
+    if(N===2 && last && a<0.62 && !hum) job='cover';
+    if(a>0.60 && job==='short') job='box';                               // son bolge: ceza sahasi yayina gel
+    if(job==='deep'){ ix=xOfAdv(t,Math.max(0.30,Math.min(0.91,Math.max(a+AK.deep,Math.min(a+AK.deep+0.1,line+0.02))))); iy=cy+inY*GOAL_H*(i?0.25:0.75); if(a<0.5) iy=by+(iy-by)*0.7; }
+    else if(job==='box'){ ix=xOfAdv(t,Math.min(0.84,Math.max(0.74,a+0.02))); iy=cy-inY*GOAL_H*0.25; }
+    else if(job==='short'){ ix=bx+fw*6*PR; iy=by+inY*6.5*PR; }
+    else if(job==='back'){ ix=bx-fw*AK.bk*PR; iy=by+inY*AK.bky*PR; }              // her an guvenli geri/yan pas
+    else if(job==='cover'){ ix=xOfAdv(t,Math.max(0.12,Math.min(0.55,a-0.20))); iy=by*0.45+cy*0.55; }
+    else { ix=bx+fw*(job==='wideA'?4:1)*PR; iy=cy+(job==='wideA'?inY:-inY)*(PY1-PY0)*0.34; }
+    if(rk(q)===0 && job!=='cover' && job!=='back') ix=xOfAdv(t,Math.min(0.74,advOf(t,ix)));
+    var pr=old[q.id], bS=-1e9, X=ix, Y=iy, st=job==='cover'?1:3;
+    for(var dx=-st;dx<=st;dx++) for(var dy=-st;dy<=st;dy++){
+      var x=Math.max(PX0+2.2*PR,Math.min(PX1-2.4*PR,ix+dx*AK.gx*PR)), y=Math.max(PY0+1.6*PR,Math.min(PY1-1.6*PR,iy+dy*AK.gy*PR)), od=99*PR, gl=99*PR, xa=advOf(t,x);
+      for(var f=0;f<foes.length;f++){ var F=foes[f]; od=Math.min(od,Math.hypot(F.x-x,F.y-y)); if(!F.keeper) gl=Math.min(gl,segDist(F.x,F.y,x,y,gx,cy)); }
+      var s=Math.max(-70,Math.min(45,passMargin(bx,by,x,y,foes)))*AK.open+Math.min(od,5*PR)*0.5+xa*AK.adv-Math.hypot(x-ix,y-iy)*AK.idl-Math.hypot(x-q.x,y-q.y)*AK.trv;
+      if(xa>0.62) s+=Math.min(gl,2.5*PR)*0.7;                                // buradan sut yolu da acik olsun
+      if(pr && Math.hypot(pr.x-x,pr.y-y)<2*PR) s+=1.2*PR;                    // kararsiz gidip gelme
+      var bd=Math.hypot(x-bx,y-by); if(bd<AK.near*PR) s-=(AK.near*PR-bd)*2;
+      for(var k=0;k<taken.length;k++){ var td=Math.hypot(taken[k].x-x,taken[k].y-y); if(td<AK.sep*PR) s-=(AK.sep*PR-td)*1.1; }
+      if(s>bS){ bS=s; X=x; Y=y; }
+    }
+    S.spot[q.id]={x:X,y:Y}; taken.push({x:X,y:Y}); if(job!=='cover') S.run[q.id]=job;
+  });
+}
 // takim plani: kim topa gidiyor, top bizde mi, digerleri nerede dursun
 function proTeamPlan(t, team, humanHolder, waitHuman, cmdBot){
   var bt=G._brain||(G._brain=[{},{}]), S=bt[t], P=G.players, own=1e9, opp=1e9, best=null, bs=1e9, RO=BOT_ROLE[t];
@@ -3502,12 +3614,14 @@ function proTeamPlan(t, team, humanHolder, waitHuman, cmdBot){
   if(humanHolder) S.att=true; else if(own<opp-5) S.att=true; else if(opp<own-5) S.att=false;
   if(S.att===undefined) S.att=true;
   if(S.t!==undefined && G.t-S.t<8 && S.t<=G.t && S.last===S.ch && S.a0===S.att) return S;
-  S.t=G.t; S.last=S.ch; S.a0=S.att; S.spot={};
+  S.t=G.t; S.last=S.ch; S.a0=S.att; var newAtk=S.att && BOT_ATK[t] && (AK.move>1 || (AK.move && !!humanHolder)); if(!newAtk) S.spot={};
   var free=team.filter(function(q){ return q.bot && !q.keeper && q!==best; });
   var fw=t===0?1:-1, a=ballPath(), bp=a[Math.min(a.length-1,5)], bx=bp.x, by=bp.y;
   var style=(BOT_STYLE[t]-1)*2.2*PR, foes=P.filter(function(q){ return q.team!==t; });
   var cy=(PY0+PY1)/2, inY=by<cy?1:-1;                                  // sahanin acik tarafi
-  if(S.att){
+  S.run=null;
+  if(newAtk) atkSpots(S,t,free,team,foes,bx,by,!!humanHolder);
+  else if(S.att){
     // UCGEN: en gerideki geride, en ondeki onde, digeri acik kanatta
     free.sort(function(m,n){ return RO ? (rk(m)-rk(n) || (m.id<n.id?-1:1)) : (m.x-n.x)*fw; });
     var N=free.length, taken=[];
@@ -3554,6 +3668,7 @@ function proSupport(p, S){
   var w=avoidBallPath(p,s.x,s.y), d=Math.hypot(w.x-p.x,w.y-p.y);
   // yer tutma: savunmada uzaktaysam hizlan, hucumda yalniz cok uzaksam ve rahatsam
   p._urg=!BOT_STAM[p.team]?3:(S.att ? (d>190?1:0) : (d>230?2:(d>110?1:0)));
+  if(S.att && S.run && S.run[p.id]){ p._urg=d>55?2:0; if(d>7) moveBot(p,w.x,w.y,d>55 && !p.lock); return true; }   // bosa kacis: tempolu
   if(d>7) moveBot(p,w.x,w.y,d>62 && p.stamina>(p.maxStam||STAM_MAX)*0.3 && !p.lock);
   return true;
 }
@@ -4839,8 +4954,8 @@ function render(v){
   ctx.translate(-CAM.x, -CAM.y);
   ctx.drawImage(bakedPitch(PT), -40, -40, W+80, H+80);
   fxTick(v); fxNet(PT);
-  if(TRAINING.on && TRAINING.mode==='freekick' && role==='host'){       // frikik noktasi
-    var sp1=trainingSpot(), fx=sp1.x, fy=sp1.y;
+  if(TRAINING.on && TRAINING.mode!=='pass' && role==='host' && G.trSpot){       // topun yeri
+    var sp1=G.trSpot, fx=sp1.x, fy=sp1.y;
     ctx.strokeStyle='rgba(242,184,75,.75)'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.arc(fx,fy,BR+7,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
   }
   // top gölgesi + parlak top
@@ -4978,6 +5093,7 @@ function render(v){
 
   // mini harita (alt-orta): tum saha + oyuncular, seffaf
   (function(){
+    if(TRAINING.on && TRAINING.mode==='cross') return;           // butun saha zaten gorunuyor
     var mw = 150, mh = Math.round(mw * (H/W));
     // tam ekranda alt bar (overlay) minimabi kapatmasin: yukari kaldir
     var botGap = document.body.classList.contains('fsmode') ? 54 : 10;
@@ -5572,6 +5688,7 @@ function poolLeft(){ return poolTotal() - poolUsed(); }
 function selectArchetype(id){
   if(statsLocked()) return;
   var a=archetypeById(id); if(!a) return;
+  if(RANKED.active && classLevelOf(a.cat)<LVL_MAX){ toast('Ranked needs a level '+LVL_MAX+' position'); return; }
   // mevcut aktif build'i kendi sinifina yaz
   keepBuild();
   if(a.cat!==myCat){ activateClass(a.cat, true); }   // farkli sinif: o sinifin build + seviyesi gelir
@@ -5603,6 +5720,7 @@ function renderStatRows(){ buildStatRows('statRows', 'statLeft'); buildStatRows(
 function renderProfile(){
   renderStatRows();
   if(typeof renderLevelBanner==='function') renderLevelBanner();
+  if(typeof RANKED!=='undefined' && el('hrSub') && PUBW) syncFind();
   renderBuilder();
   if(typeof renderCareer==='function') renderCareer();
 }
@@ -5904,6 +6022,19 @@ function careerAdd(key, n){
 }
 // mac ici olaylari izle: lt (son dokunan) ve gol/skor degisimi
 var ST = { lastLt:null, lastLtTeam:-1, hist:[], gnSeen:null, scorePrev:null };
+// MAC SONU XP: galibiyet 100, beraberlik 70, maglubiyet 50; gol +15, asist +10 (en cok 75); karsida insan varsa x1.5
+// 2 dakikadan kisa maclar oranla az verir; topa hic dokunmayan, rakipsiz oynayan ve antrenman XP almaz. Ranked XP'sini sunucu yazar
+function matchXp(res, goals, assists, human, sec){
+  var x=(res>0?100:res===0?70:50)+Math.min(75,goals*15+assists*10); return Math.round(x*(human?1.5:1)*Math.min(1,sec/120)); }
+function giveMatchXp(v){
+  var me=null, opp=false, hum=false; v.p.forEach(function(q){ if(q.i===myPid) me=q; }); if(!me) return;
+  v.p.forEach(function(q){ if(q.t!==me.t) opp=true; if(!q.b && q.i!==myPid) hum=true; });
+  var g=ST.mg||0, a=ST.ma||0, tc=ST.tc||0, sec=(Date.now()-(ST.t0||Date.now()))/1000; ST.mg=ST.ma=ST.tc=0; ST.t0=0;
+  if(!opp || !tc || RANKED.active || TRAINING.on) return;
+  var n=matchXp(v.s[me.t]-v.s[1-me.t],g,a,hum,sec), l0=myLevel; if(n<1) return; addXp(n);
+  toast('+'+n+' XP'+(myLevel>l0?'   Level '+myLevel+(myLevel>=LVL_MAX?', ranked is open':', '+ptsText(poolLeft())):'')); syncFind(); if(typeof syncMyCard==='function') syncMyCard();
+}
+function countGoals(v){ var gn=v.gn||0, gi=v.gi; if(ST.gnSeen!==null && gn>ST.gnSeen && gi && !gi.og){ if(gi.s===myPid) ST.mg=(ST.mg||0)+1; if(gi.a===myPid) ST.ma=(ST.ma||0)+1; } }
 function trackMyStats(v){
   if(!v || !v.p) return;
   var lt = (typeof v.lt!=='undefined')?v.lt:null, ltt = (typeof v.ltt!=='undefined')?v.ltt:-1;
@@ -5913,7 +6044,10 @@ function trackMyStats(v){
     ST.hist.push({id:lt, team:ltt}); if(ST.hist.length>5) ST.hist.shift();
     ST.lastLt=lt; ST.lastLtTeam=ltt;
   }
-  noteResult(v);
+  if(!ST.t0 && v.ph==='play') ST.t0=Date.now();
+  if(lt===myPid) ST.tc=(ST.tc||0)+1;
+  var _end=v.ph==='end' && ST.ph && ST.ph!=='end'; ST.ph=v.ph;
+  noteResult(v); countGoals(v); if(_end) giveMatchXp(v);
   var gn=v.gn||0;
   if(ST.gnSeen===null){ ST.gnSeen=gn; ST.scorePrev=(v.s?[v.s[0],v.s[1]]:[0,0]); return; }
   if(gn>ST.gnSeen){
@@ -6687,7 +6821,7 @@ function createMode(aMine, bOpp, fs){
 // ===== Ust nav + hero (Asama 1) =====
 function toast(msg){
   var t=el('navToast'); if(!t){ t=document.createElement('div'); t.id='navToast'; document.body.appendChild(t); }
-  t.textContent=msg; t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); },2600);
+  t.textContent=msg; t.classList.toggle('inGame', !!running && !document.body.classList.contains('lobbyMode')); t.classList.add('show'); clearTimeout(toast._t); toast._t=setTimeout(function(){ t.classList.remove('show'); },2600);
 }
 // yeni oda / mac / antrenman baslatmadan once acik kalmis odadan duzgun cik
 function leaveOldRoom(){ if(window.roomActive && (peer || hostConn || LOBBY.started)) softLeaveToMenu(); }
@@ -6719,9 +6853,12 @@ function setNavActive(tab){
   var hc=el('heroCreate'); if(hc) hc.onclick=function(){ setNavActive('team'); switchTab('team'); var ti=el('teamNameInp'); if(ti && ti.offsetParent) ti.focus(); };
   var hl=el('heroLobby'); if(hl) hl.onclick=function(){ if(typeof doCreateRoom==='function') doCreateRoom(false); };
   var tfk=el('trainFK'); if(tfk) tfk.onclick=function(){ startTraining('freekick'); };
+  el('trainCross').onclick=function(){ startTraining('cross'); };
+  el('trSide').onclick=function(){ TRAINING.cs.y=1-TRAINING.cs.y; saveTraining(); setupTrainingScene(); this.blur(); };
+  el('trAuto').onclick=function(){ TRAINING.wp=null; saveTraining(); setupTrainingScene(); updateTrainBar(); this.blur(); };
   var tps=el('trainPass'); if(tps) tps.onclick=function(){ startTraining('pass'); };
-  var twm=el('trWallMinus'); if(twm) twm.onclick=function(){ setTrainingWall(TRAINING.wall-1); };
-  var twp=el('trWallPlus'); if(twp) twp.onclick=function(){ setTrainingWall(TRAINING.wall+1); };
+  var twm=el('trWallMinus'); if(twm) twm.onclick=function(){ setTrainingWall((TRAINING.mode==='cross'?TRAINING.cd:TRAINING.wall)-1); };
+  var twp=el('trWallPlus'); if(twp) twp.onclick=function(){ setTrainingWall((TRAINING.mode==='cross'?TRAINING.cd:TRAINING.wall)+1); };
   var trs=el('trReset'); if(trs) trs.onclick=function(){ if(TRAINING.on) setupTrainingScene(); };
   el('trRandom').onclick=function(){ if(TRAINING.on) randomTrainingSpot(); this.blur(); };
   el('trBall').onchange=function(){ this.blur(); BALL_MASS=+this.value; setupTrainingScene();   /* sadece antrenmanda gecerli */ };
@@ -7273,7 +7410,7 @@ el('lobLeaveBtn').onclick = function(){ closeKitPop(); if(RANKED.active){ ranked
 function rankedQuit(t){
   // maci kuran oyuncu yarida cikarsa mac bozulur: kacis kendisine maglubiyet yazilir (digerleri cikinca mac botla surer)
   if(running && role==='host' && !RANKED.reported && signedIn() && fbDB){ var d=RANKED.need>1?16:4, u={}, k='users/'+fbUid()+'/', F=rkF(RANKED.mode); fbProfile[F.r]=Math.max(100,myRating(RANKED.mode)-d); [F.l,F.g].forEach(function(x){ fbProfile[x]=(fbProfile[x]||0)+1; }); [F.r,F.l,F.g].forEach(function(x){ u[k+x]=fbProfile[x]; }); try{ fbDB.ref().update(u); }catch(e){} fbUpdateRankUI(); t='You left early: -'+d+' rating'; }
-  clearInterval(RANKED.iv); clearTimeout(RANKED.to); softLeaveToMenu(); RANKED.active=false; RANKED.joined=false; RANKED.matchId=null; RANKED.comp=null; RANKED.ui=null; RANKED.go=0; findBtns(function(b){ b.disabled=false; }); fbSetStatus('idle'); rkRender(); if(t) toast(t); }
+  clearInterval(RANKED.iv); clearTimeout(RANKED.to); softLeaveToMenu(); RANKED.active=false; RANKED.joined=false; RANKED.matchId=null; RANKED.comp=null; RANKED.ui=null; RANKED.go=0; syncFind(); fbSetStatus('idle'); rkRender(); if(t) toast(t); }
 
 // sayfa acilir acilmaz ortak ayar dosyasini oku
 updateCfgSrcLabel();
@@ -7404,8 +7541,7 @@ function fbGuestUI(guest){
   var inp=el('gchatInp'), btn=el('gchatSend');
   if(inp){ inp.disabled=!!guest; inp.placeholder = guest?'Sign in to chat':'Press Enter to chat'; }
   if(btn) btn.disabled=!!guest;
-  var rg=el('rankedGuard'); if(rg) rg.style.display = guest?'block':'none';
-  findBtns(function(b){ b.disabled=!!guest; });
+  syncFind();
 }
 function syncSidePanels(){
   if(document.body.classList.contains('lobbyMode')) return; // lobi acikken CSS yonetir
@@ -8102,8 +8238,17 @@ function softLeaveToMenu(){
 }
 
 /* ======================= RANKED ESLESTIRME ======================= */
+// ranked yalnizca secili sinif Lv100 iken acik
+function rkLocked(){ return classLevelOf(myCat)<LVL_MAX; }
+function syncFind(){
+  var L=rkLocked(), off=L||!signedIn()||!!RANKED.ui, g=el('rankedGuard'), n=ARCH_CATS.filter(function(c){ return c[0]===myCat; })[0][1];
+  findBtns(function(b){ b.disabled=off; }); el('hrSub').textContent=L?'Opens at level '+LVL_MAX:'1v1 to 11v11';
+  g.style.display=(L||!signedIn())?'':'none';
+  g.innerHTML=L ? '<b>Ranked opens at level '+LVL_MAX+'</b><span class="rkLk"><i style="width:'+Math.max(1,myLevel)+'%"></i></span><span>Your '+n.toLowerCase()+' is level '+myLevel+'. Every finished match against bots or friends gives XP.</span>' : 'Sign in on the right to play ranked.';
+}
 function findBtns(f){ Array.prototype.forEach.call(document.querySelectorAll('.findBtn'), f); }
 findBtns(function(b){ b.onclick=function(){ fbFindRanked(b.getAttribute('data-m')); }; });
+syncFind();
 var RANK_MODES=['1v1','3v3','4v4','6v6','11v11'];       // 1v1 ayri: kendi puani (rank1) ve galibiyetleri var
 function isDuel(m){ return m==='1v1'; }
 function rkF(m){ return isDuel(m)?{r:'rank1',w:'wins1',l:'losses1',g:'games1'}:{r:'rank',w:'wins',l:'losses',g:'games'}; }
@@ -8125,11 +8270,12 @@ el('mmCancel').onclick = function(){ fbCancelRanked(); };
 
 function mmShow(on, txt){
   RANKED.ui=on?(txt||RANKED.ui||'Searching...'):null;
-  findBtns(function(b){ b.disabled=on; }); rkRender();
+  syncFind(); rkRender();
 }
 
 function fbFindRanked(mode){
   if(!fbUser || !fbProfile){ return; }
+  if(rkLocked()){ syncFind(); toast('Ranked opens at level '+LVL_MAX); return; }
   if(!fbProfile.username){ el('onClaim').style.display='block'; return; }
   leaveOldRoom(); clearInterval(RANKED.iv);
   RANKED.active=true; RANKED.mode=mode; RANKED.need=2*rankSize(mode); RANKED.last=null; RANKED.res=null;
@@ -8318,7 +8464,7 @@ function rankedOver(res){
   var mode=RANKED.mode, me=res&&res.d&&res.d[fbUid()]; clearInterval(RANKED.iv);
   softLeaveToMenu(); RANKED.active=false; RANKED.joined=false; RANKED.matchId=null; RANKED.comp=null; RANKED.ui=null; RANKED.go=0;
   if(me){ RANKED.last={ mode:mode, d:me[0], rank:me[1], w:me[2], s:res.s, t:res.c[fbUid()].team }; if(fbProfile) fbProfile[rkF(mode).r]=me[1]; }
-  fbSetStatus('idle'); findBtns(function(b){ b.disabled=false; }); fbUpdateRankUI(); setNavActive('ranked'); switchTab('ranked'); rkRender();
+  fbSetStatus('idle'); syncFind(); fbUpdateRankUI(); setNavActive('ranked'); switchTab('ranked'); rkRender();
 }
 function eloDelta(self, oppAvg, result){   // result: 1 kazandi, 0 kaybetti, 0.5 berabere
   var exp = 1/(1+Math.pow(10, (oppAvg-self)/400));
