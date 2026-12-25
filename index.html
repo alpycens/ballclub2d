@@ -1225,7 +1225,6 @@
   #menu #gchatInp { flex:1; background:none; border:none; color:#fff; font-size:15px; padding:0; height:34px; outline:none; width:auto; } #menu #gchatInp::placeholder { color:var(--mut); }
   #gchatSend { display:none; width:auto; flex:0 0 auto; padding:4px 16px; border:none; border-radius:5px; background:var(--gr); color:#08261A; font-weight:700; } #chatBar:focus-within #gchatSend:not(:disabled) { display:block; }
   #menu .gchatLog { display:none; position:absolute; left:24px; bottom:42px; width:420px; max-width:calc(100vw - 48px); height:220px; background:#1A2B37 !important; border:1px solid rgba(150,185,200,.35) !important; border-radius:8px; padding:10px 12px; font-size:14px; line-height:1.5; box-shadow:0 12px 30px rgba(0,0,0,.4); }
-  #chatBar:focus-within .gchatLog, #chatBar:hover .gchatLog:not(:empty) { display:block; }
 
   /* bolum ici */
   #menu button.primary { background:linear-gradient(180deg,#3EE096,#25C37B) !important; color:#08261A !important; border:none !important; border-radius:7px; font-size:17px; letter-spacing:0; } #menu button.primary:disabled { background:#3A4E5B !important; color:#93A6B0 !important; }
@@ -1405,6 +1404,18 @@
   @media (max-width:860px) { .mbCols { grid-template-columns:minmax(0,1fr); } #menu .mbPos button { flex-direction:row; align-items:center; } .mbPos b { font-size:15px; } }
   .meP { position:relative; } #mePitch { cursor:default; } #menu .meP button { position:absolute; padding:0; margin:0; background:none; border:2px solid transparent; border-radius:50%; cursor:pointer; box-shadow:none; transform:none; } #menu .meP button:hover:not(:disabled):not([aria-pressed=true]) { border-color:#fff; background:rgba(255,255,255,.14); } #menu .meP button:focus-visible { outline:2px solid var(--go); outline-offset:1px; } #menu .meP button:disabled { cursor:default; }
   .mbSty b i { font:700 13px/1 'Roboto Condensed',sans-serif; color:var(--mut); margin-left:7px; }
+  .frB { flex:0 0 auto; display:inline-flex; align-items:center; gap:4px; height:22px; min-width:24px; padding:0 3px; margin:0; background:none; border:none; border-radius:5px; color:var(--mut); line-height:1; } .frB svg { width:18px; height:18px; } .frB em { font:700 13px/1 'Roboto Condensed',sans-serif; } button.frB { cursor:pointer; } button.frB.new, button.frB.req { color:var(--gr); background:rgba(53,219,141,.14); } button.frB.new:hover, button.frB.req:hover { background:var(--gr); color:#0F2A1D; } button.frB:disabled { opacity:.6; cursor:default; } .frB.friend { color:var(--go); } button.frB:focus-visible { outline:2px solid var(--go); outline-offset:1px; }
+  .invAddF { display:flex; gap:8px; margin:0 0 8px; } #kitPop #invAdd { flex:1; min-width:0; margin:0; padding:8px 11px; background:#16252F; border:1px solid var(--line); border-radius:6px; color:#fff; font:400 15px 'Roboto Condensed',sans-serif; } #invAdd::placeholder { color:var(--mut); } #kitPop #invAdd:focus { outline:none; border-color:var(--gr); } .invAddF { margin-top:10px !important; }
+
+  /* GENEL SOHBET: sag sutunda hep acik */
+  #menuRight #livePanel { flex:0 0 auto; } #chatPanel { flex:1 1 0; min-height:190px; display:flex; flex-direction:column; } #chatPanel h3 { flex:none; }
+  #menu .gchatLog { display:block; position:static; width:auto; max-width:none; height:auto; flex:1 1 0; min-height:0; padding:0; background:none !important; border:none !important; box-shadow:none; font-size:15px; line-height:1.45; overflow-y:auto; overflow-wrap:anywhere; scrollbar-width:none; } #menu .gchatLog::-webkit-scrollbar { display:none; }
+  #chatBar { height:auto; gap:8px; display:flex; align-items:stretch; margin-top:10px; flex:none; } #menu #gchatInp { flex:1 1 0; min-width:0; height:38px; padding:0 11px; margin:0; background:#15242F; border:1px solid var(--line); border-radius:6px; } #menu #gchatInp:focus { border-color:var(--gr); } #gchatSend { display:block; border-radius:6px; margin:0; } #gchatSend:disabled { display:none; }
+  :root { --fh:38px !important; } .stRow .hIn { height:37px; }
+  @media (min-width:861px) and (max-height:1140px) { #livePanel .laSec:last-child { display:none; } }
+  @media (min-width:861px) and (max-height:960px) { #livePanel .laSec { display:none; } #chatPanel { min-height:150px; } .clRows { display:none; } #clubCard .clTop { margin-bottom:12px; } #laRec .laM:nth-child(n+3) { display:none; } #menuRight:has(#onSignedOut:not([style*="none"])) #livePanel { display:none; } }
+  @media (max-width:860px) { #chatPanel { flex:none; height:280px; } }
+  @media (min-width:861px) and (max-height:700px) { #menuRight #livePanel { display:none; } }
 </style>
 </head>
 <body>
@@ -1735,17 +1746,17 @@
     <div class="laSec"><h4><span id="laPT">ONLINE PLAYERS</span> (<span id="laPN">0</span>)</h4><div id="laPl"></div></div>
     <div class="laSec"><h4>GLOBAL LEADERBOARD</h4><div id="laLb"></div></div>
   </div>
+  <div class="rPanel" id="chatPanel">
+    <h3>GLOBAL CHAT</h3>
+    <div id="gchatLog" class="gchatLog" role="log" aria-label="Global chat"></div>
+    <div id="chatBar"><input id="gchatInp" maxlength="140" placeholder="Sign in to chat" aria-label="Chat message" autocomplete="off"><button id="gchatSend">Send</button></div>
+  </div>
  </div>
  <div id="homeStatus">
    <div class="stRow"><div class="hIn">
      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.4 2.6-5.2 6-5.2s6 1.8 6 5.2"/><path d="M15.5 5.2a3 3 0 0 1 0 5.7M17.6 14.3c2.1.6 3.4 2.2 3.4 4.7"/></svg>ONLINE PLAYERS: <b id="stPl">-</b></span>
      <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="12" cy="6" rx="7" ry="3"/><path d="M5 6v12c0 1.700 3.100 3 7 3s7-1.300 7-3V6M5 12c0 1.700 3.100 3 7 3s7-1.300 7-3"/></svg>SERVER STATUS: <b id="stSrv" class="off">NOT CONNECTED</b></span>
      <span class="stVer">VERSION: <b>24.12.2026</b></span>
-   </div></div>
-   <div class="chRow"><div class="hIn" id="chatBar">
-     <div id="gchatLog" class="gchatLog"></div>
-     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>
-     <input id="gchatInp" maxlength="140" placeholder="Sign in to chat" autocomplete="off"><button id="gchatSend">Send</button>
    </div></div>
  </div>
 </div>
@@ -4170,6 +4181,7 @@ function hostOnData(conn, msg){
         s.kit = cleanKit(msg.kit);
         applyKitLive(conn.peer, s.kit);
       }
+      else if(msg.a==='uid'){ var hu=cleanUid(msg.uid); if(hu) s.uid=hu; else delete s.uid; }
       else if(msg.a==='stats'){
         if(!LOBBY.started){                // mac sürerken degisim kabul edilmez
           s.stats = cleanStats(msg.stats);
@@ -5887,6 +5899,14 @@ function showLobby(over){ window.roomActive=true; var _rb=el('lobReturnBtn'); if
   if(typeof fbRenderLobbyInvite==='function') fbRenderLobbyInvite();
 }
 
+// giris yapmis oyuncunun hesabi kadroda tasinir: odadan arkadas eklemek icin
+var _uidSent;
+function cleanUid(u){ return typeof u==='string' && /^[A-Za-z0-9_-]{1,64}$/.test(u) ? u : null; }
+function syncMyUid(){
+  var s=mySlot(); if(!s) return; var u=signedIn()?cleanUid(fbUid()):null; if((s.uid||null)===u) return;
+  if(role==='host'){ if(u) s.uid=u; else delete s.uid; pushLobby(); }
+  else if(hostConn && hostConn.open && _uidSent!==hostConn.peer+'|'+myPid+'|'+u){ _uidSent=hostConn.peer+'|'+myPid+'|'+u; hostConn.send({t:'lreq', a:'uid', uid:u}); }
+}
 function mySlot(){ return LOBBY.roster.find(function(s){return s.id===myPid;}); }
 
 // takim kaptani = o takimdaki ilk insan (yoksa null)
@@ -5916,6 +5936,7 @@ function rosterChanged(){
 
 function renderLobby(){
   if(typeof INV!=='undefined') fbRenderLobbyInvite();
+  if(typeof signedIn==='function') syncMyUid();
   var cols = { 0:el('colRed'), 1:el('colBlue'), 2:el('colSpec') };
   var hdrs = document.querySelectorAll ? document.querySelectorAll('.lobColHead') : [];
   if(hdrs && hdrs.length>=2){
@@ -5945,6 +5966,7 @@ function renderLobby(){
     }
     var nm = document.createElement('span'); nm.className='nm'; nm.textContent = (s.bot?'':'')+s.name;
     row.appendChild(nm);
+    var fb=(!s.bot && s.id!==myPid && typeof lobFriendBtn==='function') ? lobFriendBtn(s) : null; if(fb) row.appendChild(fb);
     if(s.team===0||s.team===1){
       if(!s.bot){
         if(captainOf(s.team)===s.id){
@@ -7213,7 +7235,7 @@ el('signOutBtn').onclick = function(){
 function fbGuestUI(guest){
   var note=el('onGuestNote'); if(note) note.style.display = guest?'block':'none';
   var inp=el('gchatInp'), btn=el('gchatSend');
-  if(inp){ inp.disabled=!!guest; inp.placeholder = guest?'Sign in to chat':'[GLOBAL] Press Enter to chat'; }
+  if(inp){ inp.disabled=!!guest; inp.placeholder = guest?'Sign in to chat':'Press Enter to chat'; }
   if(btn) btn.disabled=!!guest;
   var rg=el('rankedGuard'); if(rg) rg.style.display = guest?'block':'none';
   findBtns(function(b){ b.disabled=!!guest; });
@@ -7406,7 +7428,8 @@ function fbInviteAll(){
 var INV={ open:false, at:{}, busy:false };
 function openInvitePop(){
   INV.open=true; var o=el('kitPop'); o.style.display='flex';
-  o.innerHTML='<div class="adCard invCard" role="dialog" aria-label="Invite players"><button class="adClose" id="kitX" aria-label="Close">&times;</button><div class="adName">Invite players</div><div class="invCode" id="invCode"></div><div class="socMsg" id="invMsg" role="status"></div><div id="invList"></div></div>';
+  o.innerHTML='<div class="adCard invCard" role="dialog" aria-label="Invite players"><button class="adClose" id="kitX" aria-label="Close">&times;</button><div class="adName">Invite players</div><div class="invCode" id="invCode"></div><form class="invAddF" id="invAddF"><input id="invAdd" maxlength="14" autocomplete="off" placeholder="Add a friend by username" aria-label="Add a friend by username"><button class="socB g" type="submit">Add friend</button></form><div class="socMsg" id="invMsg" role="status"></div><div id="invList"></div></div>';
+  el('invAddF').onsubmit=function(e){ e.preventDefault(); addFriendByName(el('invAdd').value); }; el('invAdd').onkeydown=function(e){ if(e.key!=='Escape') e.stopPropagation(); };
   el('kitX').onclick=closeKitPop; o.onclick=function(e){ if(e.target===o) closeKitPop(); }; fbRenderLobbyInvite();
 }
 function openRoomOnline(done){                             // kadro ve ayarlar korunur
@@ -7422,6 +7445,7 @@ function fbRenderLobbyInvite(){
   var cd=el('invCode'); cd.innerHTML=roomCode ? '<span>Room code</span><b>'+esc(roomCode)+'</b>' : '<span>This room is only on your device. Inviting someone opens it as a private room.</span>';
   cd.appendChild(roomCode ? socBtn('Copy code','',function(b){ copyText(roomCode,b); }) : socBtn(INV.busy?'Opening...':'Get a room code','',function(){ openRoomOnline(function(){}); }));
   if(INV.busy) cd.lastChild.disabled=true;
+  var af=el('invAddF'); if(af) af.style.display=signedIn()?'':'none';
   if(!signedIn()){ box.innerHTML='<p class="socNone">Sign in from the main menu to see who is online and invite them here. You can still share the room code.</p>'; return; }
   var v=fbLastPresence||{}, me=fbUid(), inRoom={}; LOBBY.roster.forEach(function(s){ if(!s.bot) inRoom[s.name]=1; });
   var ids=Object.keys(v).filter(function(k){ return k!==me; }).sort(function(a,b){ return (isFriend(b)-isFriend(a)) || ((v[a].status&&v[a].status!=='idle')-(v[b].status&&v[b].status!=='idle')) || String(v[a].username).localeCompare(String(v[b].username)); });
@@ -7429,6 +7453,7 @@ function fbRenderLobbyInvite(){
   ids.forEach(function(u){
     var p=v[u], nm=p.username||'Player', busy=p.status&&p.status!=='idle', r=socRow(busy?'on busy':'on', nm, statusLabel(p.status)+', '+rankTitle(p.rank)+', level '+(p.level||1));
     if(isFriend(u)) r.querySelector('b').insertAdjacentHTML('beforeend',' <em class="frTag">Friend</em>');
+    else { var fk=frState(u), ab=socBtn(fk==='req'?'Accept':(fk==='sent'?'Sent':'Add friend'), fk==='req'?'g':'', function(){ sendFriendReq(u,nm); }); ab.disabled=fk==='sent'; r.appendChild(ab); }
     var rec=INV.at[u]&&Date.now()-INV.at[u]<15000, b=socBtn(inRoom[nm]?'In this room':(rec?'Invited':'Invite'), inRoom[nm]||rec?'':'g', function(){ invitePlayer(u,nm); }); b.disabled=!!(inRoom[nm]||rec||INV.busy); r.appendChild(b); box.appendChild(r);
   });
   box.scrollTop=st;
@@ -7465,7 +7490,20 @@ function fbClearInvite(){ try{ fbDB.ref('invites/'+fbUid()).remove(); }catch(e){
    friendReq/<alici>/<gonderen>   bekleyen istek
    friendSent/<gonderen>/<alici>  gonderdigim istekler */
 function isFriend(uid){ return !!SOC.fr[uid]; }
-function socMsg(t,k){ var e=el('socMsg'); if(e){ e.textContent=t||''; e.className='socMsg'+(k?' '+k:''); } }
+function socMsg(t,k){
+  [el('socMsg'), INV.open?el('invMsg'):null].forEach(function(e){ if(e){ e.textContent=t||''; e.className='socMsg'+(k?' '+k:''); } });
+  if(t && k && !INV.open && !(el('tab-social')&&el('tab-social').offsetParent)) toast(t);      // odadayken mesaji bildirim olarak goster
+}
+var IC_FR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2.500 20c0-3.600 2.900-6 6.500-6s6.500 2.400 6.500 6"/>';
+function frState(uid){ return isFriend(uid)?'friend':(SOC.req[uid]?'req':(SOC.sent[uid]?'sent':'new')); }
+// kadro satirindaki kucuk arkadas simgesi
+function lobFriendBtn(s){
+  if(!signedIn() || !s.uid || s.uid===fbUid()) return null; var k=frState(s.uid), T={ friend:s.name+' is your friend', sent:'Friend request sent', req:'Accept friend request', 'new':'Add '+s.name+' as a friend' }[k];
+  var b=document.createElement(k==='friend'?'span':'button'); b.className='frB '+k; b.title=T; b.setAttribute('aria-label',T); if(k==='sent') b.disabled=true;
+  b.innerHTML=IC_FR+(k==='new'?'<path d="M19 8v6M16 11h6"/>':k==='sent'?'<path d="M17 11h5"/>':'<path d="M16.500 11.500l2 2 3.500-4"/>')+'</svg>'+(k==='req'?'<em>Accept</em>':'');
+  if(k!=='friend') b.onclick=function(){ sendFriendReq(s.uid, s.name); }; return b;
+}
+function socChanged(){ renderBell(); renderLive(); renderSocial(); fbRenderLobbyInvite(); if(window.roomActive && el('lobby') && el('lobby').offsetParent) renderLobby(); }
 function fbStartSocial(){
   if(!fbUser||!fbDB) return;
   SOC.fr={}; SOC.req={}; SOC.sent={}; SOC.prof={}; SOC.ready=false;
@@ -7476,12 +7514,12 @@ function fbStartSocial(){
       var old=SOC[x[1]], v=snap.val()||{}; SOC[x[1]]=v;
       if(x[1]==='req'){ if(!first) Object.keys(v).forEach(function(u){ if(!old[u]) toast((v[u].name||'A player')+' wants to be your friend'); }); first=false; }
       if(x[1]==='fr'){ if(SOC.ready) Object.keys(v).forEach(function(u){ if(!old[u]) toast('You and '+(v[u].name||'a player')+' are now friends'); }); SOC.ready=true; }
-      idleCb('social', function(){ renderBell(); renderLive(); renderSocial(); })();
+      idleCb('social', socChanged)();
     }, function(){ socMsg('Friends could not load. Check the database rules.','bad'); });
     fbListeners.push({ref:ref, ev:'value', cb:cb});
   });
 }
-function stopSocial(){ SOC.fr={}; SOC.req={}; SOC.sent={}; SOC.prof={}; SOC.ready=false; SOC.pend=[]; renderBell(); renderSocial(); }
+function stopSocial(){ SOC.fr={}; SOC.req={}; SOC.sent={}; SOC.prof={}; SOC.ready=false; SOC.pend=[]; socChanged(); }
 function socWrite(u, done){ return fbDB.ref().update(u).then(function(){ if(done) done(); }).catch(function(){ socMsg('That did not save. Check the database rules.','bad'); }); }
 function sendFriendReq(uid, name){
   var me=fbUid(), mine=(fbProfile&&fbProfile.username)||myName;
@@ -7498,7 +7536,7 @@ function addFriendByName(name){
   socMsg('Looking for '+name+'...');
   return fbDB.ref('usernames/'+name.toLowerCase()).once('value').then(function(s){
     var uid=s.val(); if(!uid){ socMsg('No player is called '+name+'. Check the spelling.','bad'); return; }
-    return fbDB.ref('users/'+uid+'/username').once('value').then(function(n){ el('socInp').value=''; sendFriendReq(uid, n.val()||name); });
+    return fbDB.ref('users/'+uid+'/username').once('value').then(function(n){ [el('socInp'),el('invAdd')].forEach(function(e){ if(e) e.value=''; }); sendFriendReq(uid, n.val()||name); });
   }).catch(function(){ socMsg('Search failed. Check your connection.','bad'); });
 }
 function acceptFriend(uid){
@@ -7835,7 +7873,9 @@ function fbWatchChat(){
   var ref = fbDB.ref('chat').limitToLast(40);
   var cb = ref.on('value', idleCb('chat', function(snap){
     var log = el('gchatLog'); if(!log) return;
-    var atBottom = (log.scrollHeight - log.scrollTop - log.clientHeight) < 30;
+    // son mesajda kal: boyut degisse de; yukari kaydirdiysan yerinde birak
+    if(log._end===undefined){ log._end=true; log.addEventListener('scroll',function(){ log._end=(log.scrollHeight-log.scrollTop-log.clientHeight)<30; }); if(window.ResizeObserver) new ResizeObserver(function(){ if(log._end) log.scrollTop=log.scrollHeight; }).observe(log); }
+    var atBottom = log._end;
     var html='';
     snap.forEach(function(ch){
       var m=ch.val(); if(!m) return;
