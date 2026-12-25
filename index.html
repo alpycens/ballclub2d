@@ -278,7 +278,6 @@
   #menu .actCard.ac-pub    { background:linear-gradient(180deg,#2FB7A8,#1C8C86) !important; }
   #menu .actCard.ac-priv   { background:linear-gradient(180deg,#E8902A,#C06A12) !important; }
   #menu .actCard { color:#fff !important; border:none !important; }
-  #createRoomBtn.open #crArrow { transform:rotate(90deg); display:inline-block; }
 
   /* ===== yatay mod secim kartlari ===== */
   .modeHdr { font-size:11px; letter-spacing:2px; color:#F2B84B; font-weight:800; margin:14px 0 8px; }
@@ -665,7 +664,7 @@
   #menu button.primary:active { transform:translateY(1px); border-bottom-width:2px; }
   #menu button.primary:disabled { background:linear-gradient(180deg,#5E79A8,#456781); color:rgba(255,255,255,0.6); border-bottom-color:#354F63; box-shadow:none; }
   /* ikincil butonlar: mavi */
-  #menu .btnrow button:not(.primary), #menu #hostPrivBtn, #menu #joinBtn {
+  #menu .btnrow button:not(.primary) {
     background:linear-gradient(180deg,#5A77BE,#4E7390); color:#fff; font-weight:800; font-style:normal;
     border:none; border-bottom:3px solid #3B576D; border-radius:12px; box-shadow:0 4px 12px rgba(42,62,78,0.3); }
   #menu .btnrow button:not(.primary):hover { filter:brightness(1.07); }
@@ -1416,6 +1415,36 @@
   @media (min-width:861px) and (max-height:960px) { #livePanel .laSec { display:none; } #chatPanel { min-height:150px; } .clRows { display:none; } #clubCard .clTop { margin-bottom:12px; } #laRec .laM:nth-child(n+3) { display:none; } #menuRight:has(#onSignedOut:not([style*="none"])) #livePanel { display:none; } }
   @media (max-width:860px) { #chatPanel { flex:none; height:280px; } }
   @media (min-width:861px) and (max-height:700px) { #menuRight #livePanel { display:none; } }
+
+  /* ANA SAYFA: oyna */
+  .heroRow { position:relative; grid-template-columns:1.25fr 1fr 1fr 1fr; gap:10px; max-width:none; } .heroRow .ctaMain { gap:12px; }
+  #menu .ctaB { height:62px; border-radius:8px; border:1px solid rgba(150,185,200,.38); background:rgba(35,54,68,.92); color:#fff; cursor:pointer; padding:0 8px; line-height:1; text-align:center; } .ctaB b { display:block; font:700 19px/1.05 'Rajdhani',sans-serif; white-space:nowrap; } .ctaB small { display:block; margin-top:4px; font:400 13px/1 'Roboto Condensed',sans-serif; color:var(--mut); white-space:nowrap; } #menu .ctaB:hover, #menu .ctaB[aria-expanded=true] { border-color:var(--gr); background:#2E4757; } #menu .ctaB:focus-visible { outline:2px solid var(--go); outline-offset:2px; }
+  #menu .ctaPop { display:none; position:absolute; z-index:6; margin:0; width:290px; max-width:100%; padding:8px; box-sizing:border-box; background:#1F3341; border:1px solid rgba(150,185,200,.4); border-radius:9px; box-shadow:0 14px 32px rgba(0,0,0,.45); } #menu .ctaPop.open { display:grid; gap:6px; } #menu .ctaPop > button { display:block; width:100%; text-align:left; margin:0; padding:9px 12px; background:#2B3F4E; border:1px solid transparent; border-radius:6px; color:#fff; cursor:pointer; } #menu .ctaPop > button:hover { border-color:var(--gr); } .ctaPop b { display:block; font:700 18px/1.1 'Rajdhani',sans-serif; } .ctaPop small { font:400 14px/1.3 'Roboto Condensed',sans-serif; color:var(--mut); }
+  #joinForm { display:flex; gap:8px; } #menu #codeInp { flex:1; min-width:0; margin:0; text-transform:uppercase; letter-spacing:2px; font-size:18px; } #joinGoBtn { flex:none; width:auto; padding:0 18px; }
+  #homeCenter #menuMsg { margin:0; color:var(--go); font-size:15px; } #homeCenter #menuMsg:empty { display:none; }
+  .hmBot { display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:12px; } .hmBot .dvPanel { min-width:0; } .rmPanel { display:flex; flex-direction:column; max-height:172px; overflow-y:auto; scrollbar-width:none; } .rmPanel::-webkit-scrollbar { display:none; } #menu .rmPanel h3 span { color:var(--mut); margin-left:4px; } #ongoingBox { margin-top:10px; } .rmPanel .onList { max-height:none !important; overflow:visible; background:none !important; border:none !important; padding:0 !important; }
+  .hmBot .dvRow { gap:4px; } .hmBot .dvB { font-size:12px; } .hmBot .dvB svg { width:34px; height:34px; } .hmBot .dvCard svg { width:48px; height:48px; flex:none; }
+  @media (min-width:861px) and (max-height:1020px) { #menu .ctaB { height:54px; } } @media (min-width:861px) and (max-height:780px) { .rmPanel { max-height:138px; } } @media (min-width:861px) and (max-height:690px) { #menu .ctaB { height:48px; } .ctaB small { display:none; } .rmPanel { max-height:96px; } }
+  @media (max-width:860px) { .heroRow { grid-template-columns:1fr 1fr; } .hmBot { grid-template-columns:minmax(0,1fr); } .rmPanel { max-height:none; } .pvModes { flex-wrap:wrap; } }
+  /* RANKED LOBISI */
+  #menu .rankedHero .rankedBtns { grid-template-columns:repeat(5,1fr) !important; } #rkRoom { display:none; } #tab-ranked.rkOn > :not(#rkRoom) { display:none !important; } #tab-ranked.rkOn #rkRoom { display:block; }
+  #rkRes { background:rgba(20,34,44,.7); border:1px solid var(--line); border-radius:7px; padding:8px 12px; margin:8px 0 0; font:700 18px/1.2 'Rajdhani',sans-serif; color:#fff; } #rkRes b.w { color:var(--gr); } #rkRes b.l { color:var(--rd); } #rkRes small { color:var(--mut); font-size:15px; margin-left:4px; } #rkRes span { float:right; color:var(--go); }
+  .rkTop { display:flex; align-items:center; gap:14px; padding-bottom:10px; border-bottom:2px solid var(--go); } .rkTop b { font:700 26px/1 'Rajdhani',sans-serif; color:var(--go); } #mmText { flex:1; color:#D5E1E7; font-size:16px; } #menu #mmCancel { width:auto; margin:0; padding:8px 18px; }
+  .rkVs { display:grid; grid-template-columns:minmax(0,1fr) 150px minmax(0,1fr); gap:16px; margin-top:14px; align-items:center; } .rkVs > div:not(.rkMid) { align-self:start; } #menu .rkVs h4 { display:flex; justify-content:space-between; align-items:baseline; margin:0 0 8px; font-size:20px; } .rkVs h4.r { color:#F2806C; } .rkVs h4.b { color:#58B7F2; } .rkVs h4 span { font:400 14px/1 'Roboto Condensed',sans-serif; color:var(--mut); }
+  .rkMid { text-align:center; } #rkClock { display:block; font:700 58px/1 'Rajdhani',sans-serif; color:#fff; font-variant-numeric:tabular-nums; } #rkClock.go { color:var(--gr); font-size:84px; } #rkHint { display:block; margin-top:8px; font-size:14px; line-height:1.35; color:var(--mut); }
+  .rkS { display:flex; align-items:center; gap:10px; height:44px; padding:0 12px; margin-bottom:6px; background:rgba(43,63,78,.85); border:1px solid var(--line); border-radius:7px; } .rkS i { flex:0 0 34px; font:700 13px/1 'Roboto Condensed',sans-serif; color:var(--mut); } .rkS b { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:700 18px/1.1 'Rajdhani',sans-serif; color:#fff; } .rkS span { font-size:15px; color:var(--bl); } .rkS.me { border-color:var(--gr); background:rgba(53,219,141,.14); } .rkS.bot b, .rkS.bot span { color:var(--mut); font-weight:500; } .rkS.empty { background:none; border-style:dashed; } .rkS.empty b { color:#6F8593; font-weight:500; }
+  #rkRoom.n6 .rkS { height:38px; } #rkRoom.n11 .rkS { height:32px; margin-bottom:4px; } #rkRoom.n11 .rkS b { font-size:16px; } @media (max-height:690px) { #rkRoom.n11 .rkS { height:26px; margin-bottom:3px; } .rkVs { margin-top:8px; } }
+  @media (max-width:860px) { .rkVs { grid-template-columns:1fr 1fr; gap:10px; } .rkMid { grid-column:1/-1; order:-1; } #rkClock { font-size:42px; } .rkS { padding:0 8px; gap:6px; } .rkS span { font-size:13px; } }
+  #rkPill { position:fixed; left:50%; bottom:calc(var(--fh) + 14px); transform:translateX(-50%); z-index:60; padding:10px 20px; border-radius:22px; border:1px solid var(--go); background:#2A2F2A; color:var(--go); font:700 17px/1 'Rajdhani',sans-serif; cursor:pointer; box-shadow:0 10px 26px rgba(0,0,0,.45); } body.ingame #rkPill { bottom:auto; top:64px; font-size:15px; padding:7px 14px; }
+  /* ranked macinda Esc: ayarsiz sade panel */
+  body.rkRoomOn #lobSide, body.rkRoomOn #lobMenuBtn, body.rkRoomOn #lobInvBtn, body.rkRoomOn .lobBtns, body.rkRoomOn #lobCfg .cfgItem, body.rkRoomOn #endMatchBtn, body.rkRoomOn .lobCol > div > div:not(.lobSlot), body.rkRoomOn .lobSlot .xb, body.rkRoomOn .lobSlot .capBtn, body.rkRoomOn .lobSlot .capBadge, body.rkRoomOn #lobCode { display:none !important; }
+  #rkRes:empty { display:none; } #menu .ctaB, #menu .ctaPop > button { box-shadow:none; transform:none; } #menu .ctaB:hover, #menu .ctaB[aria-expanded=true] { background:#2E4757 !important; border-color:var(--gr) !important; filter:none; } #menu .ctaPop > button:hover { background:#35505F !important; border-color:var(--gr) !important; filter:none; }
+  #menu #mmCancel { flex:none; width:110px; } #menu .rkVs h4.r { color:#F2806C; } #menu .rkVs h4.b { color:#58B7F2; }
+  .rkCards { display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); gap:12px; } .rkCard { background:rgba(18,40,38,.55); border:1px solid rgba(62,212,145,.35); border-radius:8px; padding:11px 13px; } .rkCard.duel { background:rgba(52,42,20,.5); border-color:rgba(242,184,75,.45); } .rkCh { display:flex; align-items:center; gap:11px; margin-bottom:10px; } .rkCh > span svg { display:block; } #menu .rkCh h3 { margin:0; font-size:21px; line-height:1; color:#fff; } .rkCh p { margin:4px 0 0; font-size:14px; line-height:1.25; color:#C9D8DE; } .rkCh p b { color:#fff; font-size:16px; }
+  .rkB4 { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; } #menu .rkCard .findBtn { width:100%; margin:0; padding:10px 0; font:700 21px/1 'Rajdhani',sans-serif; } #menu .rkCard.duel .findBtn { background:linear-gradient(180deg,#F7C765,#D99A2B) !important; border-color:#FFDD94 !important; color:#2A1C05 !important; } #menu .rankedHero > .onHint { margin-top:9px; } #menu #rkRes { margin:0 0 9px; }
+  .rlHead { align-items:center; } .rkSeg { display:inline-flex; gap:0; background:rgba(16,30,40,.82); border-radius:7px; padding:3px; } #menu .rkSeg button { width:auto; margin:0; padding:5px 14px; border:none; border-radius:5px; background:none; color:#C9D8DE; font-size:14px; font-weight:600; cursor:pointer; box-shadow:none; } #menu .rkSeg button.on { background:#EDF3F5; color:#17262F; }
+  @media (max-width:860px) { .rkCards { grid-template-columns:minmax(0,1fr); } }
+  @media (min-width:861px) and (max-height:800px) { #rkRes:not(:empty):not([style*=none]) ~ .onHint { display:none; } }
 </style>
 </head>
 <body>
@@ -1448,7 +1477,7 @@
      </div>
    </div></div>
    <div class="hNav"><div class="hIn">
-     <nav class="hnLinks"><button class="hnLink active" data-nav="home">HOME</button><button class="hnLink" data-nav="play">PLAY</button><button class="hnLink" data-nav="player">MY PLAYER</button><button class="hnLink" data-nav="team">CLUBS</button><button class="hnLink" data-nav="social">SOCIAL<span class="navN" id="socN" style="display:none">0</span></button><button class="hnLink" data-nav="ranked">LEADERBOARDS</button><button class="hnLink" data-nav="tourn">TOURNAMENTS</button><button class="hnLink" data-nav="store">STORE</button></nav>
+     <nav class="hnLinks"><button class="hnLink active" data-nav="home">HOME</button><button class="hnLink" data-nav="player">MY PLAYER</button><button class="hnLink" data-nav="team">CLUBS</button><button class="hnLink" data-nav="social">SOCIAL<span class="navN" id="socN" style="display:none">0</span></button><button class="hnLink" data-nav="ranked">RANKED</button><button class="hnLink" data-nav="tourn">TOURNAMENTS</button><button class="hnLink" data-nav="store">STORE</button></nav>
      <div class="hnIcons">
        <button class="hnIcon" data-pop="set" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" fill="currentColor" fill-rule="evenodd"><path d="M19.400 13a7.500 7.500 0 0 0 0-2l2.100-1.600-2-3.500-2.500 1a7.500 7.500 0 0 0-1.700-1L15 3.200h-4l-.4 2.700a7.500 7.500 0 0 0-1.700 1l-2.500-1-2 3.500L6.600 11a7.500 7.500 0 0 0 0 2l-2.100 1.600 2 3.500 2.500-1a7.500 7.500 0 0 0 1.700 1l.4 2.700h4l.4-2.700a7.500 7.500 0 0 0 1.700-1l2.500 1 2-3.500zM13 15.300a3.300 3.300 0 1 1 0-6.600 3.300 3.300 0 0 1 0 6.600z"/></svg></button>
        <button class="hnIcon" data-pop="bell" aria-label="Invites" title="Invites"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 21h4"/></svg><span id="bellN" class="hnBadgeN" style="display:none">0</span></button>
@@ -1496,97 +1525,29 @@
   </div>
 
   <div class="mtabc" id="tab-home"></div>
-  <div class="mtabc" id="tab-play" style="display:none">
-    <div class="secHd">AGAINST BOTS<span>Pick a size, change anything in the room</span></div>
-    <div class="modeGrid">
-      <button class="modeCard m-solo" id="modeSolo"><span class="mcName">Solo</span><span class="mcSub">Quick vs bots</span></button>
-      <button class="modeCard m-1" id="mode1"><span class="mcName">1v1</span><span class="mcSub">Duel</span></button>
-      <button class="modeCard m-2" id="mode2"><span class="mcName">2v2</span><span class="mcSub">Two a side</span></button>
-      <button class="modeCard m-3" id="mode3"><span class="mcName">3v3</span><span class="mcSub">Three a side</span></button>
-      <button class="modeCard m-4" id="mode4"><span class="mcName">4v4</span><span class="mcSub">Four a side</span></button>
-      <button class="modeCard m-5" id="mode5"><span class="mcName">5v5</span><span class="mcSub">Five a side</span></button>
-      <button class="modeCard m-5" id="mode6"><span class="mcName">6v6</span><span class="mcSub">Giant pitch</span></button>
-    </div>
-    <div class="secHd">ONLINE<span>Play with real people</span></div>
-    <div class="actList" id="onlineActs">
-      <button class="actCard ac-ranked" id="playRankedBtn">
-        <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M7 6H4v1a3 3 0 0 0 3 3"/><path d="M17 6h3v1a3 3 0 0 1-3 3"/><path d="M10 15h4M9 20h6M12 15v5"/></svg></span>
-        <span class="acInfo"><span class="acTitle">Play Ranked</span><span class="acSub">Climb the ranks, 1v1 to 6v6</span></span><span class="acArrow">›</span>
-      </button>
-      <button class="actCard ac-create" id="createRoomBtn">
-        <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></span>
-        <span class="acInfo"><span class="acTitle">Create Room</span><span class="acSub">Host a match · invite & bots</span></span><span class="acArrow" id="crArrow">›</span>
-      </button>
-      <div id="createChoice" style="display:none">
-        <button class="actCard ac-pub acSmall" id="hostBtn">
-          <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></span>
-          <span class="acInfo"><span class="acTitle">Public Room</span><span class="acSub">Listed · anyone can join</span></span>
-        </button>
-        <button class="actCard ac-priv acSmall" id="hostPrivBtn">
-          <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
-          <span class="acInfo"><span class="acTitle">Private Room</span><span class="acSub">Unlisted · code or invite only</span></span>
-        </button>
-      </div>
-      <button class="actCard ac-join" id="joinBtn">
-        <span class="acBadge"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="4"/><path d="M11 11l8 8M16 16l2-2M19 19l2-2"/></svg></span>
-        <span class="acInfo"><span class="acTitle">Join by code</span><span class="acSub">Enter a 5-char room code</span></span><span class="acArrow">›</span>
-      </button>
-    </div>
-    <div id="joinRow">
-      <label>Room code</label>
-      <input id="codeInp" maxlength="5" placeholder="ABC12">
-      <div class="btnrow"><button class="primary" id="joinGoBtn">Connect</button></div>
-    </div>
-    <div id="menuMsg"></div>
-
-    <div class="roomsBox">
-      <div class="onCol">
-        <div class="onColHead">Open rooms <span id="onRoomsN">0</span></div>
-        <div id="onRoomsList" class="onList"></div>
-      </div>
-    </div>
-    <div id="ongoingBox" style="margin-top:14px; display:none">
-      <div class="onColHead">Live matches <span id="ongoingN">0</span></div>
-      <div id="ongoingList" class="onList"></div>
-    </div>
-    <div class="secHd">TRAINING<span>Alone on the pitch, no score, no XP</span></div>
-    <div class="trainRow">
-      <button class="trainCard" id="trainFK"><b>Free kicks</b><small>Put the ball anywhere, pick the pitch size and set the wall from 0 to 6.</small></button>
-      <button class="trainCard" id="trainPass"><b>Passing</b><small>Three team-mates give the ball back to you.</small></button>
-    </div>
-  </div>
-
   <div class="mtabc" id="tab-ranked" style="display:none">
     <div class="rankedBox rankedHero">
-      <div class="rankedHeroTop">
-        <div>
-          <div class="rankedHeroTitle">RANKED MATCHMAKING</div>
-          <div class="rankedHeroSub">Teams balanced by rank. Win to climb &amp; earn XP.</div>
-        </div>
-      </div>
       <div id="rankedGuard" class="onHint" style="display:none; color:#E5B356;">Sign in on the right to play ranked.</div>
-      <div class="rankedBtns">
-        <button class="primary findBtn" data-m="1v1">1v1</button>
-        <button class="primary findBtn" data-m="2v2">2v2</button>
-        <button class="primary findBtn" data-m="3v3">3v3</button>
-        <button class="primary findBtn" data-m="4v4">4v4</button>
-        <button class="primary findBtn" data-m="5v5">5v5</button>
-        <button class="primary findBtn" data-m="6v6">6v6</button>
+      <div id="rkRes" role="status"></div>
+      <div class="rkCards">
+        <div class="rkCard"><div class="rkCh"><span id="rkTB"></span><div><h3>TEAM RANKED</h3><p id="rkTR"></p></div></div>
+          <div class="rkB4"><button class="primary findBtn" data-m="3v3">3v3</button><button class="primary findBtn" data-m="4v4">4v4</button><button class="primary findBtn" data-m="6v6">6v6</button><button class="primary findBtn" data-m="11v11">11v11</button></div></div>
+        <div class="rkCard duel"><div class="rkCh"><span id="rkDB"></span><div><h3>1v1 DUEL</h3><p id="rkDR"></p></div></div>
+          <button class="primary findBtn" data-m="1v1">Find a duel</button></div>
       </div>
-      <div id="mmStatus" class="mmStat" style="display:none">
-        <span class="mmSpin" aria-hidden="true"></span>
-        <span id="mmText">Searching...</span>
-        <button id="mmCancel" class="tiny">Cancel</button>
-      </div>
-      <div class="onHint">Pick a size to search. The match starts when both teams are full, so 1v1 needs 2 players and 6v6 needs 12.</div>
+      <div class="onHint">Team and 1v1 have separate ratings. After 20 seconds bots fill any empty places. First to 3 goals or 5 minutes.</div>
+    </div>
+    <div id="rkRoom">
+      <div class="rkTop"><b id="rkMode"></b><span id="mmText" role="status"></span><button id="mmCancel" class="btn2">Cancel</button></div>
+      <div class="rkVs"><div><h4 class="r">RED<span id="rkAvA"></span></h4><div id="rkA"></div></div><div class="rkMid"><b id="rkClock"></b><small id="rkHint"></small></div><div><h4 class="b">BLUE<span id="rkAvB"></span></h4><div id="rkB"></div></div></div>
     </div>
     <div class="rankCols"><div id="rankLadder">
-      <div class="rlHead">COMPETITIVE DIVISIONS<span>CLIMB THE RANKS</span></div>
+      <div class="rlHead">DIVISIONS<div class="rkSeg" id="rkSeg"><button data-v="team">Team</button><button data-v="duel">1v1</button></div></div>
       <div id="rlYou" class="rlYou"></div>
       <div id="rlList" class="rlList"></div>
     </div>
     <div class="lbBox">
-      <div class="onColHead">Top players</div>
+      <div class="onColHead"><span id="lbT">Top team players</span></div>
       <div id="lbList" class="onList"></div>
     </div>
     </div>
@@ -1702,18 +1663,31 @@
      <h1 class="heroTitle">YOUR CLUB.<br>YOUR LEGACY.</h1>
      <p class="heroSub">Build your team. Dominate the pitch. Climb the ranks.</p>
      <div class="heroRow">
-       <button class="ctaMain" id="heroRanked"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.500v17l14-8.500z"/></svg><span><b>PLAY RANKED</b><small id="hrSub">1v1 to 6v6</small></span></button>
-       <button class="ctaGold" id="heroCreate">CREATE A CLUB</button>
+       <button class="ctaMain" id="heroRanked"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M6 3.500v17l14-8.500z"/></svg><span><b>PLAY RANKED</b><small id="hrSub">1v1 to 11v11</small></span></button>
+       <button class="ctaB" id="createRoomBtn" aria-expanded="false" data-cta="createChoice"><b>CREATE ROOM</b><small>Play with friends</small></button>
+       <button class="ctaB" id="joinBtn" aria-expanded="false" data-cta="joinRow"><b>JOIN BY CODE</b><small>5-character code</small></button>
+       <button class="ctaB" id="trainBtn" aria-expanded="false" data-cta="trainRow"><b>TRAINING</b><small>No score, no XP</small></button>
+       <div class="ctaPop" id="createChoice"><button id="hostBtn"><b>Public room</b><small>Listed below, anyone can join</small></button><button id="hostPrivBtn"><b>Private room</b><small>Only with the code or an invite</small></button></div>
+       <div class="ctaPop" id="joinRow"><form id="joinForm"><input id="codeInp" maxlength="5" placeholder="ABC12" aria-label="Room code" autocomplete="off"><button class="btn2" id="joinGoBtn" type="submit">Join</button></form></div>
+       <div class="ctaPop" id="trainRow"><button id="trainFK"><b>Free kicks</b><small>Move the ball, set the wall and pitch</small></button><button id="trainPass"><b>Passing</b><small>Three team-mates give it back</small></button></div>
      </div>
+     <div id="menuMsg" role="status"></div>
      <div class="pvPanel" id="pvPanel">
        <div id="pvPitch"></div>
        <div class="pvLbl"><i></i>QUICK MATCH VS BOTS</div>
        <div class="pvCtl"><div class="pvModes" id="pvModes"></div><button class="pvPlay" id="playNow"><b id="pnMode">PLAY 3v3</b></button></div>
      </div>
+     <div class="hmBot">
      <div class="dvPanel">
        <h3>COMPETITIVE DIVISIONS</h3>
        <div class="dvRow" id="dvRow"></div>
        <div class="dvCard" id="divCard"></div>
+     </div>
+     <div class="dvPanel rmPanel">
+       <h3>OPEN ROOMS <span id="onRoomsN">0</span></h3>
+       <div id="onRoomsList" class="onList"></div>
+       <div id="ongoingBox" style="display:none"><h3>LIVE MATCHES <span id="ongoingN">0</span></h3><div id="ongoingList" class="onList"></div></div>
+     </div>
      </div>
    </div>
    <div class="csInner" id="csInner"></div>
@@ -1749,7 +1723,7 @@
   <div class="rPanel" id="chatPanel">
     <h3>GLOBAL CHAT</h3>
     <div id="gchatLog" class="gchatLog" role="log" aria-label="Global chat"></div>
-    <div id="chatBar"><input id="gchatInp" maxlength="140" placeholder="Sign in to chat" aria-label="Chat message" autocomplete="off"><button id="gchatSend">Send</button></div>
+    <div id="chatBar"><input id="gchatInp" maxlength="140" placeholder="Sign in to chat" aria-label="Chat message" autocomplete="off" disabled><button id="gchatSend" disabled>Send</button></div>
   </div>
  </div>
  <div id="homeStatus">
@@ -1834,7 +1808,7 @@
   <div id="lobCtrls">
     <div id="lobCfg">
       <div class="cfgItem hostOnly"><label>Field</label>
-        <select id="lfieldSel"><option value="small">Small</option><option value="big" selected>Big</option><option value="huge">Huge</option><option value="massive">Massive</option><option value="giant">Giant</option></select>
+        <select id="lfieldSel"><option value="small">Small</option><option value="big" selected>Big</option><option value="huge">Huge</option><option value="massive">Massive</option><option value="giant">Giant</option><option value="mega">Full size</option></select>
       </div>
       <div class="cfgItem hostOnly"><label>Venue</label>
         <select id="lvenueSel">
@@ -1961,7 +1935,7 @@
     <span id="trTitle">TRAINING</span>
     <span id="trWallWrap"><span class="trLbl">Wall</span><button id="trWallMinus" class="trBtn">&minus;</button><b id="trWallCount">3</b><button id="trWallPlus" class="trBtn">+</button></span>
     <label class="trLbl" for="trField">Pitch</label>
-    <select id="trField"><option value="small">Small</option><option value="big">Big</option><option value="huge">Huge</option><option value="massive">Massive</option><option value="giant">Giant</option></select>
+    <select id="trField"><option value="small">Small</option><option value="big">Big</option><option value="huge">Huge</option><option value="massive">Massive</option><option value="giant">Giant</option><option value="mega">Full size</option></select>
     <label class="trLbl" for="trBall">Ball</label>
     <select id="trBall"><option value="1.4">Light</option><option value="2.2" selected>Normal</option><option value="3.4">Heavy</option></select>
     <button id="trRandom" class="trBtn trWide">Random spot</button>
@@ -2134,7 +2108,8 @@ function applyStats(p, s, raw){
   p.fCurve  = statF(e.curve,  0.100);
   p.fSprint = statF(e.sprint, 0.038);
   p.fDrib   = statF(e.drib,   0.038);
-  p.mass    = 1 + (e.power-5)*0.11;
+  p.mass    = 1 + (e.power-5)*0.17;          // omuz mucadelesi
+  p.ballM   = 1 + (e.power-5)*0.11;          // topla temas (eskisi gibi)
   p.maxStam = STAM_MAX * statF(e.energy, 0.11);
   p.fRegen  = statF(e.recovery, 0.14);   // stamina yenilenme hizi carpani
   p.fTouch  = Math.max(0.5, Math.min(1.4, 1 - (e.control-5)*0.085)); // first touch: dusuk=topu yatistirir (az seker)
@@ -2230,7 +2205,7 @@ function ballKind(m){ var b='2.2',d=9; BALL_KINDS.forEach(function(k){ var x=Mat
 // spot: topun yeri (kaleye uzaklik ve yukseklik, saha oranina gore) -> saha degisince de anlamli kalir
 var TRAINING = { on:false, mode:'freekick', wall:3, field:'big', spot:{d:0.26,y:0.5}, drag:false };
 try{ var _tr=JSON.parse(localStorage.getItem('bc2d_train'));
-  if(_tr){ if(_tr.wall>=0&&_tr.wall<=6) TRAINING.wall=Math.round(_tr.wall); if(/^(small|big|huge|massive|giant)$/.test(_tr.field)) TRAINING.field=_tr.field;
+  if(_tr){ if(_tr.wall>=0&&_tr.wall<=6) TRAINING.wall=Math.round(_tr.wall); if(/^(small|big|huge|massive|giant|mega)$/.test(_tr.field)) TRAINING.field=_tr.field;
     if(_tr.spot&&_tr.spot.d>=0&&_tr.spot.d<=1&&_tr.spot.y>=0&&_tr.spot.y<=1) TRAINING.spot={d:_tr.spot.d,y:_tr.spot.y}; } }catch(e){}
 function saveTraining(){ try{ localStorage.setItem('bc2d_train',JSON.stringify({wall:TRAINING.wall,field:TRAINING.field,spot:TRAINING.spot})); }catch(e){} }
 var BOT_LEVEL = 2;                                          // botlarin sabit seviyesi (0-4), oyuncuya sorulmaz
@@ -2302,6 +2277,7 @@ function setField(fs){
   else if(fs==='huge'){ W=1240; H=650; GOAL_H=190; }
   else if(fs==='massive'){ W=1500; H=790; GOAL_H=225; }
   else if(fs==='giant'){ W=1820; H=960; GOAL_H=260; }
+  else if(fs==='mega'){ W=2240; H=1180; GOAL_H=290; }
   else { fieldSize='big'; W=1000; H=520; GOAL_H=150; }
   PX0=55; PX1=W-55; PY0=55; PY1=H-55;
   GY0=(PY0+PY1)/2-GOAL_H/2; GY1=(PY0+PY1)/2+GOAL_H/2;
@@ -2690,7 +2666,7 @@ function resolveBallPlayers(nearWall){
       var nx = dx/d, ny = dy/d;
       var overlap = minD - d;
       var mb = BALL_MASS;                 // top kutlesi (ayarlardan; hafif=firlar, agir=zor itilir)
-      var mp = (q.mass || 1.2) * 2.6;     // oyuncu carpisma kutlesi (toptan agir -> topu surebilir)
+      var mp = (q.ballM || 1.2) * 2.6;     // oyuncu carpisma kutlesi (toptan agir -> topu surebilir)
 
       // KONUM: top kati nesne gibi disari itilir, oyuncu yerinde kalir.
       // Boylece topu kovalar, surer ve ETRAFINDA DONEBILIRSIN.
@@ -2771,6 +2747,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
   if(G.phase==='goal' || G.phase==='end'){
     G.ptimer -= dt*TICK_MS;
     if(G.ptimer<=0){
+      if(G.phase==='end' && RANKED.active && role==='host'){ rankedFinish(); return; }
       if(G.phase==='end'){ G.score=[0,0]; G.clock=0; G.over=false; }
       G.phase='play'; G.msg='';
       resetPositions();
@@ -2935,7 +2912,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
       // agir (guclu) oyuncu az itilir, hafifi daha cok iter
       pa.x-=nx*ovF*(mb/mt); pa.y-=ny*ovF*(mb/mt);
       pb.x+=nx*ovF*(ma/mt); pb.y+=ny*ovF*(ma/mt);
-      var push=0.10;
+      var push=0.10+0.10*Math.min(1,Math.abs(ma-mb));      // guc farki buyukse zayif olan daha cok savrulur
       pa.vx-=nx*push*(mb/mt); pa.vy-=ny*push*(mb/mt);
       pb.vx+=nx*push*(ma/mt); pb.vy+=ny*push*(ma/mt);
     }
@@ -2978,7 +2955,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
         if(ball.spin < -1) ball.spin = -1;
         // magnus: spin miktarina gore gidise dik kuvvet
         var perx = -uy, pery = ux;
-        var cf2 = 0.092 * (ow.fCurve||1) * G_CURVE * ball.spin;
+        var cf2 = 0.112 * (ow.fCurve||1) * G_CURVE * ball.spin;
         ball.vx += perx*cf2*dt; ball.vy += pery*cf2*dt;
       }
     }
@@ -3041,7 +3018,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
 
 // Duraklatma: durdurma aninda gerceklesir, DEVAM ise 2 saniyelik geri sayimla olur.
 function togglePause(){
-  if(!G) return;
+  if(!G || RANKED.active) return;                 // ranked mac durdurulamaz
   if(G.paused){
     if(G.resumeIn > 0){ G.resumeIn = 0; return; }   // geri sayimi iptal et (duraklatilmis kal)
     G.resumeIn = 2000;                              // devam: geri sayim basliyor
@@ -4186,7 +4163,7 @@ function hostOnData(conn, msg){
         var c = RANKED.comp[msg.ruid];
         team = c.team; pos = c.pos || 'mid'; if(c.name) nm = c.name.slice(0,14);
       }
-      LOBBY.roster.push({ id:conn.peer, name:nm, team:team, pos:pos, bot:false, stats:cleanStats(msg.st), kit:cleanKit(msg.kit), kd:cleanKitD(msg.kd) });
+      LOBBY.roster.push({ id:conn.peer, name:nm, team:team, pos:pos, bot:false, stats:cleanStats(msg.st), kit:cleanKit(msg.kit), kd:cleanKitD(msg.kd), ruid:(RANKED.active&&msg.ruid)||undefined });
       pushLobby(); renderLobby();
       lchat('', 0, nm + ' joined the room', true);
       lchatBroadcast('', 0, nm + ' joined the room', true);
@@ -4307,8 +4284,11 @@ function startClient(code, attempt){
         if(typeof fbSetStatus==='function' && !RANKED.active) fbSetStatus('inroom'); }
       else if(msg.t==='lob'){ LOBBY.roster=msg.r; LOBBY.cfg=msg.c; LOBBY.cfg.k0=cleanKitD(msg.c.k0); LOBBY.cfg.k1=cleanKitD(msg.c.k1); roomCode=msg.code||roomCode; renderLobby(); }
       else if(msg.t==='lchatb'){ lchat(msg.n, msg.tm, msg.x, !!msg.sy); }
-      else if(msg.t==='start'){ if(msg.fs) setField(msg.fs); if(msg.mg) maxGoals=msg.mg; LOBBY.started=true; startGameUI();
+      else if(msg.t==='start'){ if(msg.fs) setField(msg.fs); if(msg.mg) maxGoals=msg.mg; LOBBY.started=true; RANKED.ui=null; startGameUI();
         el('roomInfo').textContent='Connected: '+roomCode; el('copyBtn').style.display=''; }
+      else if(msg.t==='rkgo'){ rkGo(); }
+      else if(msg.t==='rkres'){ RANKED.res=msg.r; }
+      else if(msg.t==='rkend'){ if(RANKED.active) rankedOver(RANKED.res); }
       else if(msg.t==='ended'){ LOBBY.started=false; running=false; el('gameWrap').style.display='none'; showLobby(); renderLobby(); }
       else if(msg.t==='chatb'){ addChat(msg.n, msg.tm, msg.x, !!msg.sy); }
       else if(msg.t==='st'){
@@ -4322,7 +4302,7 @@ function startClient(code, attempt){
         if(!Gr) Gr = JSON.parse(JSON.stringify(msg));
       }
     });
-    hostConn.on('close', function(){ if(running || window.roomActive){ var _r=running; softLeaveToMenu(); toast(_r?'Lost connection to the host':'The host closed the room'); } });
+    hostConn.on('close', function(){ if(RANKED.active && RANKED.joined && (running||RANKED.connected)){ if(RANKED.res) rankedOver(RANKED.res); else rankedQuit('The host left, so the match does not count'); return; } if(running || window.roomActive){ var _r=running; softLeaveToMenu(); toast(_r?'Lost connection to the host':'The host closed the room'); } });
     hostConn.on('error', function(){ menuMsg('Could not connect to the room.'); });
     setTimeout(function(){ if(!ok && !running) menuMsg('Room not found. Check the code.'); }, 6000);
   });
@@ -4391,7 +4371,7 @@ function loop(now){
       }
     }
     netAcc += dtms;
-    if(netAcc >= NET_MS){ for(var _c in conns){ broadcast(); break; } netAcc = 0; }
+    if(netAcc >= (G.players.length>12?50:NET_MS)){ for(var _c in conns){ broadcast(); break; } netAcc = 0; }
     render(hostView(alpha));
   } else {
     if(G && Gr){
@@ -5707,6 +5687,7 @@ function showPlayerPane(k){
   if(k==='kit') renderMyKit();
 }
 function switchTab(id){
+  if(id==='play') id='home';                              // Play artik ana sayfada
   if(id==='arch'||id==='profil'){ MP_TAB='me'; id='player'; }
   if(document.body.classList.contains('lobbyMode')){ document.body.classList.remove('lobbyMode'); var _lb=el('lobby'); if(_lb) _lb.style.display='none'; }
   // lobi acikken menuye gecince lobi KAPANMAZ (oda yasiyor), "Lobiye don" butonu gorunur
@@ -5715,7 +5696,7 @@ function switchTab(id){
   for(var i=0;i<tabs.length;i++) tabs[i].classList.toggle('active', tabs[i].getAttribute('data-tab')===id);
   // SOL hero (tab-home) HER ZAMAN gorunur; ORTA sekmeler secime gore acilir
   var th=el('tab-home'); if(th) th.style.display='';
-  ['play','team','ranked','player','social','tourn','store'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
+  ['team','ranked','player','social','tourn','store'].forEach(function(t){ var c=el('tab-'+t); if(c) c.style.display=(t===id)?'':'none'; });
   var isHome=(id==='home');
   var ready = (typeof fbUser!=='undefined' && fbUser && fbProfile && fbProfile.username);
   var _ob=el('onlineBox'), _pb=el('pbanner'),
@@ -5733,6 +5714,7 @@ function switchTab(id){
   if(id==='ranked') renderRankLadder();
   if(id==='team' && typeof renderTeamTab==='function') renderTeamTab();
   if(typeof setNavActive==='function') setNavActive(id);
+  if(typeof rkRender==='function' && RANKED.ui) rkRender();
 }
 
 /* ===== RANKED LEAGUES merdiveni (Tennis Clash tarzi) ===== */
@@ -5747,12 +5729,15 @@ var RANK_TIERS = [
 function myRankVal(){ return (typeof fbProfile!=='undefined' && fbProfile && fbProfile.rank) || 1000; }
 function rankTierOf(r){ for(var i=0;i<RANK_TIERS.length;i++) if(r>=RANK_TIERS[i].min) return RANK_TIERS[i]; return RANK_TIERS[RANK_TIERS.length-1]; }
 function tierStars(i){ var n=RANK_TIERS.length-i; return Math.max(1, Math.ceil(n/2)); }  // ust tier -> daha cok yildiz
+var RK_VIEW='team';
 function renderRankLadder(){
-  var list=el('rlList'); if(!list) return;
-  var r=myRankVal(), cur=rankTierOf(r);
+  var list=el('rlList'); if(!list) return; var du=RK_VIEW==='duel', F=rkF(du?'1v1':'4v4'), sg=signedIn();
+  [['4v4','rkTB','rkTR'],['1v1','rkDB','rkDR']].forEach(function(x){ var v=myRating(x[0]), t=rankTierOf(v), f=rkF(x[0]), n=(fbProfile&&fbProfile[f.g])||0; el(x[1]).innerHTML=tierSvg(t.name,46); el(x[2]).innerHTML=sg?'<b>'+v+'</b> '+t.name+(n?', '+((fbProfile[f.w])||0)+' won, '+((fbProfile[f.l])||0)+' lost':', no games yet'):'Sign in to get a rating'; });
+  Array.prototype.forEach.call(el('rkSeg').children,function(b){ var v=b.getAttribute('data-v'); b.classList.toggle('on',v===RK_VIEW); b.setAttribute('aria-pressed',v===RK_VIEW); b.onclick=function(){ RK_VIEW=v; if(v==='duel') fbWatchDuelBoard(); renderRankLadder(); renderTop(); }; });
+  var r=myRating(du?'1v1':'4v4'), cur=rankTierOf(r);
   var you=el('rlYou');
   if(you){
-    var w=(fbProfile&&fbProfile.wins)||0, l=(fbProfile&&fbProfile.losses)||0, g=(fbProfile&&fbProfile.games)||0;
+    var w=(fbProfile&&fbProfile[F.w])||0, l=(fbProfile&&fbProfile[F.l])||0, g=(fbProfile&&fbProfile[F.g])||0;
     you.innerHTML='<div class="rlyBadge">'+tierSvg(cur.name,40)+'</div>'
       +'<div class="rlyInfo"><div class="rlyTier">'+cur.name+'</div><div class="rlySub">'
       +(g>0?(w+'W / '+l+'L · '+g+' ranked games'):'No ranked games yet')+'</div></div>'
@@ -5901,13 +5886,17 @@ function buildKitUI(numId, colId){
 
 /* ================= LOBİ ================= */
 function showMenu(){ document.body.classList.remove('lobbyMode'); el('menu').style.display='flex'; el('lobby').style.display='none'; el('gameWrap').style.display='none'; stopCrowd(); }
-function showLobby(over){ window.roomActive=true; var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
+function showLobby(over){ window.roomActive=true;
+  document.body.classList.toggle('rkRoomOn', !!RANKED.active);                     // mac icinde Esc: sade ranked paneli
+  if(RANKED.active && over!==true){ el('lobby').style.display='none'; rkRender(); return; }
+  el('lobLeaveBtn').textContent=RANKED.active?'Leave Match':'Leave Room'; document.querySelector('#lobHead h1').textContent=RANKED.active?'RANKED '+RANKED.mode:'ROOM';
+  var _rb=el('lobReturnBtn'); if(_rb) _rb.style.display='none';
   over = (over===true);                                   // over: mac arkada gorunur, lobi seffaf olarak ortada
   document.body.classList.toggle('lobOver', over);
   el('lobby').style.display='block';
   if(!over){
     document.body.classList.remove('fsmode');
-    if(typeof setNavActive==='function') setNavActive('play');
+    if(typeof setNavActive==='function') setNavActive('home');
     document.body.classList.add('lobbyMode'); el('menu').style.display='flex'; el('gameWrap').style.display='none';
     stopCrowd();
   }
@@ -6111,7 +6100,7 @@ function setMyPos(pos){
   else if(hostConn && hostConn.open){ hostConn.send({t:'lreq', a:'pos', pos:pos}); }
 }
 var botCounter = 0;
-var BOT_NAMES = ['Alex','Leo','Max','Kai','Rio','Zane','Cole','Finn','Theo','Luca','Marco','Jay','Nico','Rudy','Sven','Dino'];
+var BOT_NAMES = ['Alex','Leo','Max','Kai','Rio','Zane','Cole','Finn','Theo','Luca','Marco','Jay','Nico','Rudy','Sven','Dino','Hugo','Luis','Noah','Enzo','Milo','Oscar','Ivan','Emre'];
 var ROLE_CYCLE = ['def','mid','fwd','mid'];
 function addBot(team){
   if(role!=='host') return;
@@ -6615,7 +6604,7 @@ function rankInfo(r){                                    // tek kaynak: RANK_TIE
 function lastMode(){ try{ var m=JSON.parse(localStorage.getItem('bc2d_lastmode')); if(m&&m.fs) return m; }catch(e){} return {a:2,b:3,fs:'big'}; }
 function modeName(m){ return m.a===1&&m.b===2&&m.fs==='small' ? 'SOLO' : (m.a+1)+'v'+m.b; }
 /* ===== ANA SAYFA ===== */
-var QUICK=[['Solo',1,2,'small'],['1v1',0,1,'small'],['2v2',1,2,'big'],['3v3',2,3,'big'],['4v4',3,4,'huge'],['5v5',4,5,'massive'],['6v6',5,6,'giant']];
+var QUICK=[['Solo',1,2,'small'],['1v1',0,1,'small'],['2v2',1,2,'big'],['3v3',2,3,'big'],['4v4',3,4,'huge'],['5v5',4,5,'massive'],['6v6',5,6,'giant'],['11v11',10,11,'mega']];
 var TIER_C={ Bronze:['#D98B52','#7A4322'], Silver:['#C9D4DB','#66757F'], Gold:['#FFD272','#A8741E'], Platinum:['#8FE3DA','#2C7F7C'], Diamond:['#8FD0FF','#2B6BC4'], Master:['#D59BFF','#6A35B0'] };
 var _tgN=0;
 function tierSvg(name,sz){                                 // lig rozeti: altigen + ust liglerde kanat
@@ -6628,11 +6617,11 @@ function tierSvg(name,sz){                                 // lig rozeti: altige
   return '<svg width="'+sz+'" height="'+sz+'" viewBox="0 0 60 60" aria-hidden="true"><defs><linearGradient id="'+id+'" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="'+c[1]+'"/><stop offset="1" stop-color="#17262F"/></linearGradient></defs>'
     +wing+'<path d="M30 6l20 11.500v25L30 54 10 42.500v-25z" fill="url(#'+id+')" stroke="'+c[0]+'" stroke-width="3" stroke-linejoin="round"/>'+mark+'</svg>';
 }
-var PV_POS={1:[[.27,.5]],2:[[.2,.5],[.36,.3]],3:[[.07,.5],[.24,.32],[.37,.68]],4:[[.07,.5],[.21,.5],[.34,.24],[.36,.76]],5:[[.07,.5],[.2,.28],[.2,.72],[.35,.2],[.36,.8]],6:[[.07,.5],[.19,.25],[.19,.75],[.29,.5],[.38,.18],[.38,.82]]};
+var PV_POS={1:[[.27,.5]],2:[[.2,.5],[.36,.3]],3:[[.07,.5],[.24,.32],[.37,.68]],4:[[.07,.5],[.21,.5],[.34,.24],[.36,.76]],5:[[.07,.5],[.2,.28],[.2,.72],[.35,.2],[.36,.8]],6:[[.07,.5],[.19,.25],[.19,.75],[.29,.5],[.38,.18],[.38,.82]],11:[[.05,.5],[.16,.14],[.14,.38],[.14,.62],[.16,.86],[.27,.24],[.25,.5],[.27,.76],[.38,.16],[.38,.84],[.4,.5]]};
 function drawPreview(m){                                   // secilen moda gore dizilis
   var box=el('pvPitch'); if(!box) return; var w=box.clientWidth, h=box.clientHeight; if(!w||!h) return;
   var k=w+'x'+h+m.a+m.b+m.fs; if(box._k===k) return; box._k=k;
-  var ph=h-24, pw=Math.min(w-34,ph*3.4), x0=(w-pw)/2, y0=12, cy=y0+ph/2, cx=w/2, o='', R=Math.max(8,Math.min(11,ph*.045));
+  var ph=h-24, pw=Math.min(w-34,ph*3.4), x0=(w-pw)/2, y0=12, cy=y0+ph/2, cx=w/2, o='', R=Math.max(m.b>6?6:8,Math.min(m.b>6?7.5:11,ph*.045));
   for(var i=0;i<10;i+=2) o+='<rect x="'+(x0+pw*i/10)+'" y="'+y0+'" width="'+pw/10+'" height="'+ph+'" fill="#2C6446"/>';
   var ln=' fill="none" stroke="#A9CDB9" stroke-width="1.500"';
   o+='<rect x="'+x0+'" y="'+y0+'" width="'+pw+'" height="'+ph+'"'+ln+'/><path d="M'+cx+' '+y0+'v'+ph+'"'+ln+'/><circle cx="'+cx+'" cy="'+cy+'" r="'+ph*.17+'"'+ln+'/>';
@@ -6641,7 +6630,7 @@ function drawPreview(m){                                   // secilen moda gore 
   var A=(PV_POS[m.a+1]||PV_POS[1]).map(function(q){return [x0+q[0]*pw,y0+q[1]*ph];}), B=(PV_POS[m.b]||PV_POS[1]).map(function(q){return [x0+(1-q[0])*pw,y0+(1-q[1])*ph];});
   function arrow(p,q,col,dash){ var dx=q[0]-p[0],dy=q[1]-p[1],l=Math.hypot(dx,dy)||1; if(l<R*3.500) return ''; dx/=l;dy/=l; var a=[p[0]+dx*R*1.300,p[1]+dy*R*1.300],b=[q[0]-dx*R*1.700,q[1]-dy*R*1.700];
     return '<path d="M'+a+'L'+b+'" stroke="'+col+'" stroke-width="2"'+(dash?' stroke-dasharray="6 5" opacity=".7"':'')+'/><path d="M'+[b[0]+dx*5,b[1]+dy*5]+'L'+[b[0]-dx*3-dy*4.500,b[1]-dy*3+dx*4.500]+'L'+[b[0]-dx*3+dy*4.500,b[1]-dy*3-dx*4.500]+'z" fill="'+col+'"'+(dash?' opacity=".8"':'')+'/>'; }
-  function lines(T,col,col2){ var n=T.length, f=T[n-1], r=arrow(f,[cx,cy],col2); if(n>2){ r+=arrow(T[n-2],[cx,cy],col2); r+=arrow(T[n>4?1:(n>3?1:0)],T[n-2],col); if(n>3) r+=arrow(T[n>4?2:1],f,col); } return r; }
+  function lines(T,col,col2){ if(T.length>6) return ''; var n=T.length, f=T[n-1], r=arrow(f,[cx,cy],col2); if(n>2){ r+=arrow(T[n-2],[cx,cy],col2); r+=arrow(T[n>4?1:(n>3?1:0)],T[n-2],col); if(n>3) r+=arrow(T[n>4?2:1],f,col); } return r; }
   o+=arrow(A[A.length-1],[2*cx-A[A.length-1][0],A[A.length-1][1]],'#C8DCD2',true)+lines(A,'#F2806C','#F2B84B')+lines(B,'#58B7F2','#58B7F2');
   var me=A.length>2?A.length-1:0;
   A.forEach(function(q,i){ o+=(i===me?'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+(R+5)+'" fill="none" stroke="#fff" stroke-width="1.500" opacity=".8"/>':'')+'<circle cx="'+q[0]+'" cy="'+q[1]+'" r="'+R+'" fill="#A23B34" stroke="#F2806C" stroke-width="2.200"/>'; });
@@ -6752,7 +6741,7 @@ function bindHome(){
   // varsayilan: HOME
   // ustten secilen menuleri ortadaki sahneye tasi (home haric)
   (function(){ var ci=el('csInner'); if(ci){
-    ['tab-play','tab-player','tab-team','tab-ranked','tab-social','tab-tourn','tab-store'].forEach(function(id){
+    ['tab-player','tab-team','tab-ranked','tab-social','tab-tourn','tab-store'].forEach(function(id){
       var t=el(id); if(t) ci.appendChild(t);
     });
   }})();
@@ -6773,24 +6762,21 @@ function doCreateRoom(priv){
   startHost(true);
 }
 var prb=el('playRankedBtn'); if(prb) prb.onclick = function(){ switchTab('ranked'); };
-var crb=el('createRoomBtn'); if(crb) crb.onclick = function(){
-  var ch=el('createChoice'); if(!ch) return;
-  var open = ch.style.display==='none' || !ch.style.display;
-  ch.style.display = open ? 'flex' : 'none';
-  this.classList.toggle('open', open);
-  var jr=el('joinRow'); if(jr) jr.style.display='none';
-};
+// ana sayfa: Create room / Join / Training altinda kucuk secim kutusu acilir
+function closeCta(){ Array.prototype.forEach.call(document.querySelectorAll('[data-cta]'),function(b){ b.setAttribute('aria-expanded','false'); el(b.getAttribute('data-cta')).classList.remove('open'); }); }
+Array.prototype.forEach.call(document.querySelectorAll('[data-cta]'),function(b){ b.onclick=function(e){
+  e.stopPropagation(); var p=el(b.getAttribute('data-cta')), op=!p.classList.contains('open'); closeCta(); if(!op) return;
+  p.style.left=Math.max(0,Math.min(b.parentNode.clientWidth-p.offsetWidth-2,b.offsetLeft))+'px'; p.style.top=(b.offsetTop+b.offsetHeight+6)+'px'; p.classList.add('open'); b.setAttribute('aria-expanded','true');
+  p.style.left=Math.max(0,Math.min(b.parentNode.clientWidth-p.offsetWidth,b.offsetLeft))+'px'; var f=p.querySelector('input'); if(f) f.focus();
+}; });
+document.addEventListener('click',function(e){ if(!(e.target.closest&&e.target.closest('.ctaPop'))) closeCta(); });
+document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeCta(); });
 el('hostBtn').onclick = function(){ doCreateRoom(false); };
 var hpb=el('hostPrivBtn'); if(hpb) hpb.onclick = function(){ doCreateRoom(true); };
 var iab=el('inviteAllBtn'); if(iab) iab.onclick = function(){ if(typeof fbInviteAll==='function') fbInviteAll(); };
 
-el('joinBtn').onclick = function(){
-  var ch=el('createChoice'); if(ch){ ch.style.display='none'; var c=el('createRoomBtn'); if(c) c.classList.remove('open'); }
-  el('joinRow').style.display='block';
-  el('codeInp').focus();
-};
-
-el('joinGoBtn').onclick = function(){
+el('joinForm').onsubmit = function(e){
+  e.preventDefault();
   role='client';
   readMenu();
   var code = el('codeInp').value.trim();
@@ -7112,7 +7098,7 @@ el('backToGameBtn').onclick = closeLobbyOver;
 
 el('endMatchBtn').onclick = endMatch;
 
-el('leaveBtn').onclick = function(){ softLeaveToMenu(); };
+el('leaveBtn').onclick = function(){ if(RANKED.active) rankedQuit('You left the ranked match'); else softLeaveToMenu(); };
 (function(){
   var tg=el('hintToggle'); if(!tg) return;
   function apply(hidden){ document.body.classList.toggle('noHints', hidden); tg.textContent = hidden ? 'Controls' : 'Hide controls'; }
@@ -7126,7 +7112,11 @@ el('leaveBtn').onclick = function(){ softLeaveToMenu(); };
 })();
 var lmb=el('lobMenuBtn'); if(lmb) lmb.onclick = function(){ switchTab('home'); };   // oda acik kalir, BACK TO ROOM ile donulur
 el('lobInvBtn').onclick = openInvitePop;
-el('lobLeaveBtn').onclick = function(){ closeKitPop(); softLeaveToMenu(); toast('You left the room'); };
+el('lobLeaveBtn').onclick = function(){ closeKitPop(); if(RANKED.active){ rankedQuit('You left the ranked match'); return; } softLeaveToMenu(); toast('You left the room'); };
+function rankedQuit(t){
+  // maci kuran oyuncu yarida cikarsa mac bozulur: kacis kendisine maglubiyet yazilir (digerleri cikinca mac botla surer)
+  if(running && role==='host' && !RANKED.reported && signedIn() && fbDB){ var d=RANKED.need>1?16:4, u={}, k='users/'+fbUid()+'/', F=rkF(RANKED.mode); fbProfile[F.r]=Math.max(100,myRating(RANKED.mode)-d); [F.l,F.g].forEach(function(x){ fbProfile[x]=(fbProfile[x]||0)+1; }); [F.r,F.l,F.g].forEach(function(x){ u[k+x]=fbProfile[x]; }); try{ fbDB.ref().update(u); }catch(e){} fbUpdateRankUI(); t='You left early: -'+d+' rating'; }
+  clearInterval(RANKED.iv); clearTimeout(RANKED.to); softLeaveToMenu(); RANKED.active=false; RANKED.joined=false; RANKED.matchId=null; RANKED.comp=null; RANKED.ui=null; RANKED.go=0; findBtns(function(b){ b.disabled=false; }); fbSetStatus('idle'); rkRender(); if(t) toast(t); }
 
 // sayfa acilir acilmaz ortak ayar dosyasini oku
 updateCfgSrcLabel();
@@ -7871,19 +7861,24 @@ function fbJoinRoomByCode(code, spectate){
 }
 
 /* ---------- liderlik tablosu (rank'a gore ilk 10) ---------- */
+function renderTop(){
+  var du=RK_VIEW==='duel', arr=(du?window.fbTop1:window.fbTop), me=fbUser?fbUid():null, b=el('lbList'); el('lbT').textContent=du?'Top 1v1 players':'Top team players';
+  b.innerHTML=arr&&arr.length ? arr.map(function(u,i){ return '<div class="lbItem'+(u.uid===me?' me':'')+'"><span class="pos">#'+(i+1)+'</span><span class="nm">'+esc(u.name)+'</span><span class="rk">'+rankTitle(u.rank)+' '+u.rank+'</span></div>'; }).join('') : '<div class="onEmpty">'+(du?'No one has played a 1v1 yet.':'No ranked players yet.')+'</div>';
+}
+var _duB=false;
+function fbWatchDuelBoard(){                                // 1v1 siralamasi: sekme ilk acildiginda dinlenir
+  if(_duB || !fbDB) return; _duB=true;
+  fbDB.ref('users').orderByChild('rank1').limitToLast(10).on('value', function(snap){
+    var arr=[]; snap.forEach(function(ch){ var u=ch.val(); if(u && u.username && u.rank1) arr.push({uid:ch.key, name:u.username, rank:u.rank1}); });
+    arr.sort(function(a,b){ return b.rank-a.rank; }); window.fbTop1=arr.slice(0,10); renderTop();
+  }, function(){ _duB=false; });
+}
 function fbWatchLeaderboard(){
   var ref = fbDB.ref('users').orderByChild('rank').limitToLast(10);
   var cb = ref.on('value', idleCb('lb', function(snap){
     var arr=[]; snap.forEach(function(ch){ var u=ch.val(); if(u && u.username) arr.push({uid:ch.key, name:u.username, rank:u.rank||1000}); });
     arr.sort(function(a,b){ return b.rank-a.rank; });
-    var me=fbUid(), html='';
-    arr.forEach(function(u,i){
-      html += '<div class="lbItem'+(u.uid===me?' me':'')+'"><span class="pos">#'+(i+1)+'</span>'
-            + '<span class="nm">'+esc(u.name)+'</span>'
-            + '<span class="rk">'+rankTitle(u.rank)+' '+u.rank+'</span></div>';
-    });
-    window.fbTop=arr; renderLive();
-    el('lbList').innerHTML = arr.length? html : '<div class="onEmpty">No ranked players yet.</div>';
+    window.fbTop=arr; renderLive(); renderTop();
   }));
   // kalici public izleyici (cikista cozulmez)
 }
@@ -7963,32 +7958,42 @@ function softLeaveToMenu(){
 /* ======================= RANKED ESLESTIRME ======================= */
 function findBtns(f){ Array.prototype.forEach.call(document.querySelectorAll('.findBtn'), f); }
 findBtns(function(b){ b.onclick=function(){ fbFindRanked(b.getAttribute('data-m')); }; });
-function rankSize(mode){ var n=parseInt(mode,10); return (n>=1 && n<=6) ? n : 3; }        // '4v4' -> 4
-var RANK_FIELD=[null,'small','big','big','huge','massive','giant'];
+var RANK_MODES=['1v1','3v3','4v4','6v6','11v11'];       // 1v1 ayri: kendi puani (rank1) ve galibiyetleri var
+function isDuel(m){ return m==='1v1'; }
+function rkF(m){ return isDuel(m)?{r:'rank1',w:'wins1',l:'losses1',g:'games1'}:{r:'rank',w:'wins',l:'losses',g:'games'}; }
+function myRating(m){ return (fbProfile&&fbProfile[rkF(m).r])||1000; }
+function rankSize(mode){ return RANK_MODES.indexOf(mode)>=0 ? parseInt(mode,10) : 4; }        // '4v4' -> 4
+var RANK_FIELD={1:'small',3:'big',4:'huge',6:'giant',11:'mega'}, RK_FILL=20;       // RK_FILL sn sonra bosluklari bot doldurur
 function rankTeams(byRank){                                // yilan dagitim: 0,1,1,0,0,1,1,0... -> dengeli takimlar
   var T=[[],[]]; byRank.forEach(function(p,i){ T[[0,1,1,0][i%4]].push(p); }); return T;
 }
-function rankPos(n){ return n<3 ? ['mid','def'] : ['gk','def','mid','fwd','mid','def']; }  // 1v1 ve 2v2'de sabit kaleci yok
+function rankPos(n){ return {1:['mid'],3:['gk','def','mid'],4:['gk','def','mid','fwd'],6:['gk','def','def','mid','mid','fwd'],11:['gk','def','def','def','def','mid','mid','mid','fwd','fwd','fwd']}[n]; }  // 1v1'de kaleci yok
+// insanlar My Player'daki mevkisine, kalan yerler botlara (once kaleci)
+function rankSeats(list, size){
+  var seq=rankPos(size).slice(), out=[];
+  list.forEach(function(p){ var k=p.pos&&p.pos!=='gk'?seq.indexOf(p.pos):-1; if(k>=0) out.push([p,seq.splice(k,1)[0]]); else out.push([p,null]); });
+  out.forEach(function(o){ if(o[1]) return; for(var k=seq.length-1;k>=0;k--) if(seq[k]!=='gk'){ o[1]=seq.splice(k,1)[0]; return; } o[1]=seq.splice(0,1)[0]; });
+  return { seats:out, left:seq };
+}
 el('mmCancel').onclick = function(){ fbCancelRanked(); };
 
 function mmShow(on, txt){
-  el('mmStatus').style.display = on?'flex':'none';
-  if(txt) el('mmText').textContent = txt;
-  findBtns(function(b){ b.disabled=on; });
+  RANKED.ui=on?(txt||RANKED.ui||'Searching...'):null;
+  findBtns(function(b){ b.disabled=on; }); rkRender();
 }
 
 function fbFindRanked(mode){
   if(!fbUser || !fbProfile){ return; }
   if(!fbProfile.username){ el('onClaim').style.display='block'; return; }
-  leaveOldRoom();
-  RANKED.active=true; RANKED.mode=mode; RANKED.need=2*rankSize(mode);
-  RANKED.uid=fbUid(); RANKED.comp=null; RANKED.matchId=null; RANKED.isHost=false;
-  RANKED.reported=false; RANKED.joined=false; RANKED.connected=false;
+  leaveOldRoom(); clearInterval(RANKED.iv);
+  RANKED.active=true; RANKED.mode=mode; RANKED.need=2*rankSize(mode); RANKED.last=null; RANKED.res=null;
+  RANKED.uid=fbUid(); RANKED.comp=null; RANKED.bots=null; RANKED.matchId=null; RANKED.isHost=false; RANKED.go=0;
+  RANKED.reported=false; RANKED.joined=false; RANKED.connected=false; RANKED.t0=Date.now(); RANKED.queue=[];
   var uid=fbUid();
-  mmShow(true, 'Searching for '+mode+'... (1/'+RANKED.need+')');
+  mmShow(true, 'Looking for players');
   fbSetStatus('queued');
   var qref = fbDB.ref('mm/'+mode+'/'+uid);
-  qref.set({ uid:uid, name:fbProfile.username, rank:(fbProfile.rank||1000), ts:SV() });
+  qref.set({ uid:uid, name:fbProfile.username, rank:myRating(mode), pos:archCatToPos(myCat), ts:SV() });
   qref.onDisconnect().remove();
   // kuyrugu izle
   mmRef = fbDB.ref('mm/'+mode);
@@ -7996,6 +8001,16 @@ function fbFindRanked(mode){
   // kendi eslesme dugumumu izle
   mmMadeRef = fbDB.ref('matchmade/'+uid);
   mmMadeRef.on('value', function(s){ var m=s.val(); if(m) rankedJoinMatch(m); });
+  RANKED.iv=setInterval(rkTimer, 500);
+}
+// sure dolunca maci siradaki ilk oyuncu kurar; o yanit vermezse bir sonraki
+function rkTimer(){
+  if(!RANKED.active){ clearInterval(RANKED.iv); return; }
+  if(!RANKED.matchId && RANKED.queue && RANKED.queue.length){
+    var i=RANKED.queue.map(function(e){ return e.uid; }).indexOf(fbUid());
+    if(i>=0 && Date.now()-RANKED.t0 >= (RK_FILL+i*6)*1000) rankedFormMatch(RANKED.queue.slice(0,RANKED.need));
+  }
+  rkRender();
 }
 
 function fbCancelRanked(){
@@ -8006,7 +8021,8 @@ function fbCancelRanked(){
   if(uid){ try{ fbDB.ref('mm/'+mode+'/'+uid).remove(); }catch(e){}
            try{ fbDB.ref('matchmade/'+uid).remove(); }catch(e){} }
   mmRef=null; mmMadeRef=null;
-  RANKED.active=false; RANKED.mode=null; RANKED.comp=null;
+  clearInterval(RANKED.iv); RANKED.active=false; RANKED.mode=null; RANKED.comp=null; RANKED.matchId=null; RANKED.joined=false;
+  if(window.roomActive) softLeaveToMenu();
   mmShow(false);
   fbSetStatus('idle');
 }
@@ -8018,7 +8034,7 @@ function mmTick(snap){
                    .filter(function(e){ return e && e.uid; });
   entries.sort(function(a,b){ return (a.ts-b.ts) || (a.uid<b.uid?-1:1); });
   var need = RANKED.need, me = fbUid();
-  mmShow(true, 'Searching for '+RANKED.mode+'... ('+Math.min(entries.length,need)+'/'+need+')');
+RANKED.queue=entries.slice(0,need); mmShow(true, 'Looking for players');
   if(entries.length >= need){
     // lider (ts/uid'ye gore ilk) maci kurar
     if(entries[0].uid === me){
@@ -8027,6 +8043,13 @@ function mmTick(snap){
   }
 }
 
+function rankLayout(list, size){
+  var byRank=list.slice().sort(function(a,b){ return (b.rank||1000)-(a.rank||1000) || (a.uid<b.uid?-1:1); }), T=rankTeams(byRank), comp={}, bots=[], bn=0;
+  [0,1].forEach(function(t){ var S=rankSeats(T[t],size);
+    S.seats.forEach(function(o){ var p=o[0]; comp[p.uid]={ uid:p.uid, name:p.name, rank:(p.rank||1000), team:t, pos:o[1] }; });
+    S.left.forEach(function(q){ bots.push({ t:t, p:q, n:'Bot '+BOT_NAMES[bn++%BOT_NAMES.length] }); }); });
+  return { comp:comp, bots:bots };
+}
 function rankedFormMatch(picked){
   // tekrar kurmayi onle
   if(RANKED.matchId) return;
@@ -8034,22 +8057,15 @@ function rankedFormMatch(picked){
   var mode = RANKED.mode, need = RANKED.need;
   var code = code5();
   var matchId = fbDB.ref('matches').push().key;
-  // rank'a gore yilan (snake) dagitim -> dengeli takimlar
-  var byRank = picked.slice().sort(function(a,b){ return (b.rank||1000)-(a.rank||1000); });
-  var teams=rankTeams(byRank), posSeq=rankPos(rankSize(mode));
-  var comp = {};
-  [0,1].forEach(function(t){
-    teams[t].forEach(function(p,idx){
-      comp[p.uid] = { uid:p.uid, name:p.name, rank:(p.rank||1000), team:t, pos:(posSeq[idx]||'mid') };
-    });
-  });
+  // rank'a gore yilan (snake) dagitim -> dengeli takimlar; bos yerler bot
+  var L=rankLayout(picked, rankSize(mode)), comp=L.comp, bots=L.bots;
   var hostUid = fbUid();
   var updates = {};
-  updates['matches/'+matchId] = { code:code, host:hostUid, mode:mode, comp:comp, ts:SV() };
+  updates['matches/'+matchId] = { code:code, host:hostUid, mode:mode, comp:comp, bots:bots, ts:SV() };
   picked.forEach(function(p){
     updates['matchmade/'+p.uid] = { matchId:matchId, code:code, host:hostUid,
                                     team:comp[p.uid].team, pos:comp[p.uid].pos,
-                                    isHost:(p.uid===hostUid), mode:mode, comp:comp };
+                                    isHost:(p.uid===hostUid), mode:mode, comp:comp, bots:bots };
     updates['mm/'+mode+'/'+p.uid] = null;     // kuyruktan cikar
   });
   fbDB.ref().update(updates).catch(function(e){
@@ -8059,29 +8075,36 @@ function rankedFormMatch(picked){
 
 function rankedJoinMatch(m){
   if(RANKED.matchId && RANKED.matchId!=='pending' && RANKED.matchId!==m.matchId) return;
-  if(RANKED.joined) return;
-  RANKED.joined = true;
-  RANKED.matchId = m.matchId;
-  RANKED.comp = m.comp;
-  RANKED.isHost = !!m.isHost;
-  RANKED.mode = m.mode; RANKED.need = 2*rankSize(m.mode);
+  if(RANKED.joined || !RANKED.active || !m.comp || !m.comp[fbUid()]) return;
+  RANKED.joined = true; RANKED.matchId = m.matchId; RANKED.comp = m.comp; RANKED.bots = m.bots||[];
+  RANKED.isHost = !!m.isHost; RANKED.mode = m.mode; RANKED.need = Object.keys(m.comp).length; RANKED.tj=Date.now();
   // kuyruk dinleyicilerini kapat, eslesme dugumunu temizle
   try { if(mmRef) mmRef.off(); } catch(e){}
   try { fbDB.ref('matchmade/'+fbUid()).remove(); } catch(e){}
   if(running || window.roomActive) softLeaveToMenu();      // bekerken bot maci oynuyorsa oradan al
-  mmShow(true, 'Match found! Connecting...');
+  setNavActive('ranked'); switchTab('ranked');
+  mmShow(true, 'Match found');
   fbSetStatus('playing');
   readMenu();
   myName = fbProfile.username;
   if(m.isHost){
     role='host'; myPid='host';
     initLobbyHost();
-    LOBBY.cfg.field = RANK_FIELD[rankSize(m.mode)]; applyCfgLocal();   // saha mac boyuna gore
+    LOBBY.cfg.field = RANK_FIELD[rankSize(m.mode)]; LOBBY.cfg.goals=3; LOBBY.cfg.mins=5; applyCfgLocal();   // ranked kurallari sabit
     // host kendini kadrodaki yerine koy
     var meC = m.comp[fbUid()];
     if(meC && LOBBY.roster[0]){ LOBBY.roster[0].team=meC.team; LOBBY.roster[0].pos=meC.pos; LOBBY.roster[0].name=fbProfile.username; }
+    RANKED.bots.forEach(function(b){ rankedAddBot(b.t,b.p,b.n); });
+    window.roomActive=true;
+    if(RANKED.need<2){ rankedHostCheckStart(); return; }    // tek insan: baglanti gerekmez
     onHostReady = function(code){ onHostReady=null; };   // host hazir (kod zaten biliniyor)
     startHost(true, 0, m.code);                          // sabit kod ile host
+    // baglanamayanlarin yerini bot alir, mac bekletilmez
+    clearTimeout(RANKED.to); RANKED.to=setTimeout(function(){
+      if(role!=='host' || !RANKED.active || LOBBY.started || RANKED.go) return;
+      Object.keys(RANKED.comp).forEach(function(u){ var c=RANKED.comp[u]; if(u===fbUid() || LOBBY.roster.some(function(s){ return !s.bot && s.ruid===u; })) return; delete RANKED.comp[u]; rankedAddBot(c.team,c.pos,'Bot '+c.name); RANKED.bots.push({t:c.team,p:c.pos,n:'Bot '+c.name}); });
+      RANKED.need=Object.keys(RANKED.comp).length; rankedHostCheckStart();
+    }, 26000);
   } else {
     role='client';
     RANKED.connected = false;
@@ -8089,6 +8112,7 @@ function rankedJoinMatch(m){
     setTimeout(function(){ rankedClientConnect(m.code, 0); }, 2200);
   }
 }
+function rankedAddBot(t,pos,name){ LOBBY.roster.push({ id:'bot_'+Math.random().toString(36).slice(2,8), name:name, team:t, pos:pos, bot:true }); }
 
 function rankedClientConnect(code, attempt){
   attempt = attempt || 0;
@@ -8104,16 +8128,52 @@ function rankedClientConnect(code, attempt){
 // host: beklenen tum oyuncular baglandiginda maci baslat
 function rankedHostCheckStart(){
   if(role!=='host' || !RANKED.active || LOBBY.started) return;
-  var need = RANKED.need;
   var humans = LOBBY.roster.filter(function(s){ return !s.bot && (s.team===0||s.team===1); }).length;
-  mmShow(true, 'Players connected: '+humans+'/'+need);
-  if(humans >= need){
-    mmShow(false);
-    setTimeout(function(){ if(role==='host' && !LOBBY.started){ startMatch(); } }, 800);
+  rkRender();
+  if(humans >= RANKED.need && !RANKED.go){
+    clearTimeout(RANKED.to); rkGo(); for(var k in conns){ try{ conns[k].send({t:'rkgo'}); }catch(e){} }
+    setTimeout(function(){ if(role==='host' && RANKED.active && !LOBBY.started){ pushLobby(); RANKED.ui=null; startMatch(); } }, 3600);
   }
 }
+var RK_POS={gk:'GK',def:'DEF',mid:'MID',fwd:'FWD'};
+function rkRender(){
+  var T=el('tab-ranked'); if(!T) return; var on=!!(RANKED.active && RANKED.ui), last=RANKED.last;
+  T.classList.toggle('rkOn',on); var R=el('rkRes');
+  R.style.display=last?'':'none'; if(last) R.innerHTML='<b class="'+(last.w===1?'w':last.w===0?'l':'')+'">'+(last.w===1?'WIN':last.w===0?'LOSS':'DRAW')+'</b> '+last.s[last.t]+' - '+last.s[1-last.t]+' <small>'+last.mode+'</small><span>'+(last.d>=0?'+':'')+last.d+' rating, now '+last.rank+'</span>';
+  var pl=el('rkPill'); if(!on){ if(pl) pl.style.display='none'; return; }
+  var size=rankSize(RANKED.mode), L=RANKED.comp?{comp:RANKED.comp,bots:RANKED.bots||[]}:rankLayout(RANKED.queue||[],size), left=Math.max(0,Math.ceil(RK_FILL-(Date.now()-RANKED.t0)/1000)), found=!!RANKED.comp, go=RANKED.go?Math.max(1,Math.ceil((RANKED.go-Date.now())/1000)):0, n=Object.keys(L.comp).length;
+  var clock=go?go:(found?'VS':'0:'+(left<10?'0':'')+left), txt=go?'Get ready':(found?'Connecting players':(left?'Looking for players, '+n+' of '+2*size:'Filling with bots'));
+  setTxt('mmText',txt); setTxt('rkMode',isDuel(RANKED.mode)?'RANKED 1v1 DUEL':'RANKED '+RANKED.mode); setTxt('rkClock',clock); setTxt('rkHint',found?'First to 3 goals or 5 minutes':'Then bots take the empty places'); el('mmCancel').style.display=go?'none':''; el('rkClock').className=go?'go':'';
+  var order=rankPos(size), me=fbUser?fbUid():null, sum=[0,0], cnt=[0,0];
+  [0,1].forEach(function(t){
+    var P=Object.keys(L.comp).map(function(u){ return L.comp[u]; }).filter(function(c){ return c.team===t; }), B=L.bots.filter(function(b){ return b.t===t; }), h='', use=order.slice().sort(function(a,b){ return ['gk','def','mid','fwd'].indexOf(a)-['gk','def','mid','fwd'].indexOf(b); });
+    use.forEach(function(pos){
+      var k=-1; P.some(function(c,i){ if(c.pos===pos){ k=i; return true; } return false; });
+      if(k>=0){ var c=P.splice(k,1)[0]; sum[t]+=c.rank; cnt[t]++; h+='<div class="rkS'+(c.uid===me?' me':'')+'"><i>'+RK_POS[pos]+'</i><b>'+esc(c.name)+'</b><span>'+c.rank+'</span></div>'; return; }
+      var bi=-1; B.some(function(b,i){ if(b.p===pos){ bi=i; return true; } return false; }); var bt=bi>=0?B.splice(bi,1)[0]:null;
+      h+=found&&bt?'<div class="rkS bot"><i>'+RK_POS[pos]+'</i><b>'+esc(bt.n)+'</b><span>Bot</span></div>':'<div class="rkS empty"><i>'+RK_POS[pos]+'</i><b>Empty</b></div>';
+    });
+    var box=el(t?'rkB':'rkA'); if(box._h!==h){ box._h=h; box.innerHTML=h; } setTxt(t?'rkAvB':'rkAvA',cnt[t]?'avg '+Math.round(sum[t]/cnt[t]):'');
+  });
+  el('rkRoom').className='n'+size;
+  if(!pl){ pl=document.createElement('button'); pl.id='rkPill'; pl.onclick=function(){ if(running) return; setNavActive('ranked'); switchTab('ranked'); }; document.body.appendChild(pl); }
+  pl.style.display=T.offsetParent?'none':''; pl.textContent='Ranked '+RANKED.mode+': '+(found?(go?'starting in '+go:'connecting'):(left?'searching '+clock:'starting'));
+}
+function rkGo(){ RANKED.go=Date.now()+3500; clearInterval(RANKED.iv); RANKED.iv=setInterval(function(){ rkRender(); if(Date.now()>RANKED.go) clearInterval(RANKED.iv); }, 200); rkRender(); }
 
 /* ---------- maç sonucu + ELO ---------- */
+// mac bitti: herkes ranked ekranina doner, sonuc orada
+function rankedFinish(){
+  var res=RANKED.res; for(var k in conns){ try{ conns[k].send({t:'rkend'}); }catch(e){} }
+  var c2=conns; conns={}; var p2=peer; peer=null; setTimeout(function(){ for(var k in c2){ try{ c2[k].close(); }catch(e){} } try{ if(p2) p2.destroy(); }catch(e){} }, 900);
+  rankedOver(res);
+}
+function rankedOver(res){
+  var mode=RANKED.mode, me=res&&res.d&&res.d[fbUid()]; clearInterval(RANKED.iv);
+  softLeaveToMenu(); RANKED.active=false; RANKED.joined=false; RANKED.matchId=null; RANKED.comp=null; RANKED.ui=null; RANKED.go=0;
+  if(me){ RANKED.last={ mode:mode, d:me[0], rank:me[1], w:me[2], s:res.s, t:res.c[fbUid()].team }; if(fbProfile) fbProfile[rkF(mode).r]=me[1]; }
+  fbSetStatus('idle'); findBtns(function(b){ b.disabled=false; }); fbUpdateRankUI(); setNavActive('ranked'); switchTab('ranked'); rkRender();
+}
 function eloDelta(self, oppAvg, result){   // result: 1 kazandi, 0 kaybetti, 0.5 berabere
   var exp = 1/(1+Math.pow(10, (oppAvg-self)/400));
   return Math.round(32*(result-exp));
@@ -8121,35 +8181,36 @@ function eloDelta(self, oppAvg, result){   // result: 1 kazandi, 0 kaybetti, 0.5
 function rankedOnMatchEnd(winnerTeam){      // winnerTeam: 0,1 ya da -1 (berabere) ; yalniz host calistirir
   if(!RANKED.active || RANKED.reported || role!=='host') return;
   RANKED.reported = true;
-  var comp = RANKED.comp || {};
+  var comp = RANKED.comp || {}, F=rkF(RANKED.mode);
   var uids = Object.keys(comp);
-  // takim ortalama rank
-  var sum=[0,0], cnt=[0,0];
-  uids.forEach(function(u){ var c=comp[u]; sum[c.team]+=(c.rank||1000); cnt[c.team]++; });
-  var avg=[ cnt[0]?sum[0]/cnt[0]:1000, cnt[1]?sum[1]/cnt[1]:1000 ];
+  // takim ortalama rank (botlar maçtaki insanlarin ortalamasi sayilir)
+  var sum=[0,0], cnt=[0,0], all=0, D={};
+  uids.forEach(function(u){ var c=comp[u]; sum[c.team]+=(c.rank||1000); cnt[c.team]++; all+=(c.rank||1000); });
+  all=uids.length?all/uids.length:1000;
+  var avg=[ cnt[0]?sum[0]/cnt[0]:all, cnt[1]?sum[1]/cnt[1]:all ];
   var updates={};
   uids.forEach(function(u){
     var c=comp[u], t=c.team, opp=avg[1-t];
     var res = (winnerTeam===-1)?0.5:(winnerTeam===t?1:0);
     var d = eloDelta(c.rank||1000, opp, res);
+    if(!cnt[1-t]) d=Math.round(d*0.25);                 // karsida hic insan yoksa puan dortte bir: botla rank kasilmaz
     var nr = Math.max(100, (c.rank||1000)+d);
-    updates['users/'+u+'/rank'] = nr;
+    updates['users/'+u+'/'+F.r] = nr; D[u]=[nr-(c.rank||1000), nr, res];
     // XP: kazanan +80, berabere +50, kaybeden +30 (herkes seviye kazanir)
     var xpG = (res===1)?80:(res===0.5?50:30);
     updates['users/'+u+'/xpTotal'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(xpG) : undefined;
-    updates['users/'+u+'/games'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : (c.games||0)+1;
-    if(res===1) updates['users/'+u+'/wins'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : undefined;
-    else if(res===0) updates['users/'+u+'/losses'] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : undefined;
+    updates['users/'+u+'/'+F.g] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : 1;
+    if(res===1) updates['users/'+u+'/'+F.w] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : undefined;
+    else if(res===0) updates['users/'+u+'/'+F.l] = firebase.database.ServerValue.increment ? firebase.database.ServerValue.increment(1) : undefined;
     // kendi profilimi hemen guncelle
-    if(u===fbUid()){ fbProfile.rank=nr; fbProfile.games=(fbProfile.games||0)+1;
-      if(res===1) fbProfile.wins=(fbProfile.wins||0)+1; else if(res===0) fbProfile.losses=(fbProfile.losses||0)+1; }
+    if(u===fbUid()){ fbProfile[F.r]=nr; fbProfile[F.g]=(fbProfile[F.g]||0)+1; if(res===1) fbProfile[F.w]=(fbProfile[F.w]||0)+1; else if(res===0) fbProfile[F.l]=(fbProfile[F.l]||0)+1; }
   });
   // increment yoksa alanlari ayikla
   Object.keys(updates).forEach(function(k){ if(updates[k]===undefined) delete updates[k]; });
   try { fbDB.ref().update(updates); } catch(e){}
   fbUpdateRankUI();
-  // kadroya ranked durumu bitti; bir sonraki mac casual gibi lobide
-  setTimeout(function(){ RANKED.active=false; RANKED.joined=false; fbSetStatus('idle'); }, 5000);
+  RANKED.res={ d:D, s:[G.score[0],G.score[1]], c:comp };
+  for(var k in conns){ try{ conns[k].send({t:'rkres', r:RANKED.res}); }catch(e){} }
 }
 
 /* ================= ANA MENU ARKA PLANI: oynanis sahneleri =================
