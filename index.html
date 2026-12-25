@@ -4979,19 +4979,16 @@ function drawLook(g, L, R){                                // disk cizildikten s
   if(L.r) drawRing(g,L.r,R); if(L.b) drawFace(g,L.b,HAIR_COL[L.c][0],R);
   if(L.h) drawHair(g,(L.t&&HAT_COVER[L.t]&&HAT_HAIR[L.h]||L.h)+'|'+L.c,R); if(L.t) drawHat(g,L.t,R);
 }
-function drawLookIn(g, L, R){                              // OYUN SIRASINDA: diskin disina tasmaz, takim rengi acik kalir. Tepede ince sac + ince halka
-  if(L.r) drawRing(g,L.r,R,0.6); if(!L.h) return;
-  g.save(); g.beginPath(); g.arc(0,0,R*0.93,0,7); g.clip(); g.beginPath(); g.rect(-R,-R,2*R,R*0.6); g.clip(); drawHair(g,L.h+'|'+L.c,R*0.9); g.restore();
+function lookAlpha(px, py, bx, by){                         // top yaklasinca karakter kaybolur: 3.2 yaricapta hic yok, 6 yaricapta tam
+  var t=(Math.hypot(px-bx,py-by)/PR-3.2)/2.8; t=Math.max(0,Math.min(1,t)); return t*t*(3-2*t);
 }
 var LPAD=20;
-function lookSprite(L, SS, full){
-  _bake.hair=_bake.hair||{}; var k=[L.h,L.c,L.t,L.b,L.r].join('|')+(full?'F':'')+'@'+SS; if(_bake.hair[k]) return _bake.hair[k];
-  var R=PR+LPAD, c=mkCanvas(R*2*SS,R*2*SS), g=c.getContext('2d'); g.setTransform(SS,0,0,SS,R*SS,R*SS); (full?drawLook:drawLookIn)(g,L,PR); return (_bake.hair[k]=c);
+function lookSprite(L, SS, full){                       // full: sac + sapka + yuz; degilse sadece ince halka
+  _bake.hair=_bake.hair||{}; var k=[L.h,L.c,L.t,L.b,L.r].join('|')+(full||'')+'@'+SS; if(_bake.hair[k]) return _bake.hair[k];
+  var R=PR+LPAD, c=mkCanvas(R*2*SS,R*2*SS), g=c.getContext('2d'); g.setTransform(SS,0,0,SS,R*SS,R*SS); if(full) drawLook(g,Object.assign({},L,{r:''},full===2&&(L.b==='beard'||L.b==='long')?{b:'goatee'}:{}),PR);   // 2: mac ici, buyuk sakal kuculur ki takim rengi gorunsun
+   else if(L.r) drawRing(g,L.r,PR,0.6); return (_bake.hair[k]=c);
 }
 var _lookOf={}, _hairN=0;                                   // oyuncu -> gorunus (oda listesinden, yarim saniyede bir)
-function hatIcon(t, SS){                                   // ismin yaninda minik sapka
-  _bake.hair=_bake.hair||{}; var k='hat'+t+'@'+SS; if(_bake.hair[k]) return _bake.hair[k]; var c=mkCanvas(16*SS,16*SS), g=c.getContext('2d'); g.setTransform(SS,0,0,SS,8*SS,(t==='headphones'?8.5:14)*SS); if(t==='catears'||t==='horns'||t==='halo'||t==='headphones'){ g.fillStyle='#E9C9A8'; g.strokeStyle='#0E161D'; g.lineWidth=0.7; g.beginPath(); if(t==='headphones') g.arc(0,0,5,0,7); else g.arc(0,0,5.3,Math.PI,0); g.fill(); g.stroke(); } drawHat(g,t,t==='headphones'?5.2:5.8); return (_bake.hair[k]=c);
-}
 function lookTick(){ if(_hairN++%30) return; _lookOf={}; ((LOBBY&&LOBBY.roster)||[]).forEach(function(q){ if(!q.bot && q.hr) _lookOf[q.id]=cleanLook(q.hr); }); _lookOf[myPid]=myLook(); }
 /* parcaciklar: kosu izi ve gol efekti ayni sekilleri kullanir */
 function shp(g,x,y,r,s,c,a,sh){
@@ -5120,11 +5117,12 @@ function render(v){
     ctx.strokeStyle = flash ? '#FFFFFF' : '#0E161D';
     ctx.lineWidth = flash ? 3 : 2.2;
     ctx.beginPath(); ctx.arc(p.x,p.y,PR+0.2,0,Math.PI*2); ctx.stroke();
-    var lk=_lookOf[p.i]; var party=v.ph==='goal'||v.ph==='end'; if(lk && (lk.h||lk.r||(party&&(lk.t||lk.b)))) ctx.drawImage(lookSprite(lk,sprS(),party), p.x-PR-LPAD, p.y-PR-LPAD, 2*(PR+LPAD), 2*(PR+LPAD));
+    var lk=_lookOf[p.i]; var party=v.ph==='goal'||v.ph==='end', LS=2*(PR+LPAD), hasL=lk&&(lk.h||lk.t||lk.b), la=!hasL?0:party?1:lookAlpha(p.x,p.y,bx,by);
+    if(lk && lk.r) ctx.drawImage(lookSprite(lk,sprS()), p.x-PR-LPAD, p.y-PR-LPAD, LS, LS);
+    if(la>0.02){ ctx.globalAlpha=la; ctx.drawImage(lookSprite(lk,sprS(),party?1:2), p.x-PR-LPAD, p.y-PR-LPAD, LS, LS); ctx.globalAlpha=1; }
     // forma numarasi + isim (hazir resim: her karede yazi cizilmez)
     if(p.kn) drawLabel(String(p.kn), '700 16px Rajdhani, Arial', '#FFFFFF', p.x, p.y+0.8, '#0E161D');
     drawLabel((p.kp?'GK ':'')+p.n, '700 11.5px Roboto Condensed, Arial', (lk&&lk.n&&nameCol(lk.n))||(me?'#FFE08A':'#FFFFFF'), p.x, p.y+PR+10, 'rgba(12,22,28,.85)');
-    if(lk && lk.t && !party) ctx.drawImage(hatIcon(lk.t,sprS()), p.x-labW((p.kp?'GK ':'')+p.n,'700 11.5px Roboto Condensed, Arial')/2-17, p.y+PR+1, 16, 16);
     // sprint / stamina bari (botlar dahil herkes)
     var stv = (typeof p.st==='number') ? Math.max(0, Math.min(100, p.st)) : 100;   // yuzde olarak gelir
     if(p.sr || p.lk || stv < 99.5){
@@ -6221,7 +6219,7 @@ function renderStore(){
     else pv.appendChild(mk('stPs','You are wearing this'));
     var items=k==='h'?HAIRS.slice(1).map(function(q){ return [q,SHOP_BY['h:'+q].n]; }):LOOK[k][1], g2=mk('stGrid hair');
     [['','None']].concat(items).forEach(function(q){ var id=k+':'+q[0], o=!q[0]||owned(id), b=document.createElement('button'), T={h:'',c:L.c,t:'',b:'',r:'',w:'',g:'',n:''}; T[k]=q[0]; b.type='button'; b.className='stCard'+((L[k]||'')===q[0]?' on':''); b.appendChild(k==='w'||k==='g'||k==='n'?fxPic(k,q[0],58):chipPic(T,66)); b.appendChild(mk('','<b>'+q[1]+'</b><small>'+(o?((W[k]||'')===q[0]?'Wearing':(q[0]?'Yours':'')):'<i class="coinI"></i>'+SHOP_BY[id].c)+'</small>')); b.onclick=function(){ var z={}; z[k]=q[0]; set(z); }; g2.appendChild(b); });
-    w.appendChild(g2); h.appendChild(w); if(k==='h'||k==='t'||k==='b') h.appendChild(mk('stNote stIn','The full look shows in the lobby and goal celebrations. In play your disc stays clean, so the ball is never covered.')); PVW.start(cv2,L,k); return;
+    w.appendChild(g2); h.appendChild(w); if(k==='h'||k==='t'||k==='b') h.appendChild(mk('stNote stIn','Your look fades out while the ball is close, so it never gets in the way of play.')); PVW.start(cv2,L,k); return;
   }
   var base=cleanCrest(fbMyTeam?fbMyTeam.crest:null, fbMyTeam?fbMyTeam.color:'#2C5FBF'), tag=fbMyTeam?fbMyTeam.tag:'BC', cap=typeof iAmTeamCaptain==='function'&&iAmTeamCaptain();
   h.appendChild(mk('stNote',cap?'Shown on your club badge. Put them on in <b>Clubs, Edit club</b>.':fbMyTeam?'Only the captain can change the club badge. What you buy stays on your account.':'You need to be a club captain to use these. Create a club in the Clubs tab.'));
