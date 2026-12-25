@@ -2608,7 +2608,7 @@ function enforceKickoffZones(){
 
 // top kati bir nesne: oyuncularla ust uste binemez, iki oyuncu arasinda sikisirsa disari kacar
 /* Haxball gibi: top duvara yaslanmisken yana firlamaz; fazlaligi OYUNCU yer, topun etrafindan yapisarak doner */
-var WALL_SPIN=1.9;                                          // duvarda topun etrafinda donme hizi (normal hizin kati)
+var WALL_SPIN=1.3;                                          // duvarda topa yaslanmisken ust hiz (normal hizin kati); ek itme yok
 var WALL_SLIP=0.30, WALL_GRIP=0.55;                         // topun duvar boyunca kaymasi / aldigi hiz (0-1)
 function clampBallWall(b){
   b.y=Math.max(PY0+BR,Math.min(PY1-BR,b.y));
@@ -2639,15 +2639,10 @@ function wallGrip(){
     var p=G.players[i], dx=b.x-p.x, dy=b.y-p.y, d=Math.hypot(dx,dy), gap=d-PR-BR; if(gap<-0.5||gap>5||p.kcd>0) continue;
     var ix=(p.in.r?1:0)-(p.in.l?1:0), iy=(p.in.d?1:0)-(p.in.u?1:0), il=Math.hypot(ix,iy); if(!il) continue;
     var nx=dx/d, ny=dy/d; if((ix*nx+iy*ny)/il<0.12) continue;                        // birakmak isteyen serbest
-    hugSpin(p,nx,ny);
-    if(gap>0){ p.x+=nx*gap*0.85; p.y+=ny*gap*0.85; } var vn=p.vx*nx+p.vy*ny; if(vn<0){ p.vx-=vn*nx; p.vy-=vn*ny; }
+    p.hug=G.t;
+    // konum degistirilmez: sadece savrulma hizi silinir ve aradaki bosluk yumusakca kapanir
+    var vn=p.vx*nx+p.vy*ny, want=Math.max(0,Math.min(1,gap*0.5)); if(vn<want){ p.vx+=(want-vn)*nx; p.vy+=(want-vn)*ny; }
   }
-}
-// temas varken basilan yonun teget kismini guclendir: duz basmak bile seni topun cevresinde kaydirir
-function hugSpin(p,nx,ny){
-  p.hug=G.t; var ix=(p.in.r?1:0)-(p.in.l?1:0), iy=(p.in.d?1:0)-(p.in.u?1:0), il=Math.hypot(ix,iy); if(!il) return;
-  var tx=-ny, ty=nx, it=(ix*tx+iy*ty)/il; if(Math.abs(it)<0.06) return;
-  var a=(it>0?1:-1)*(0.16+0.22*Math.abs(it))*SPD_P; p.vx+=tx*a; p.vy+=ty*a;
 }
 function resolveBallPlayers(nearWall){
   var ball = G.ball;
