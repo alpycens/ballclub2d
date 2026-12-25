@@ -1404,6 +1404,7 @@
   @media (min-width:861px) and (max-height:690px) { .mbCols { grid-template-columns:minmax(0,290px) minmax(0,1fr); } #mePitch { aspect-ratio:111/58; } .mbPos small { display:none; } .mbPos b { font-size:15.5px; } #menu .mbPos button { padding:4px 6px; gap:6px; } .mbSty span { font-size:13.5px; margin:0; } .mbSty { gap:5px; } }
   @media (max-width:860px) { .mbCols { grid-template-columns:minmax(0,1fr); } #menu .mbPos button { flex-direction:row; align-items:center; } .mbPos b { font-size:15px; } }
   .meP { position:relative; } #mePitch { cursor:default; } #menu .meP button { position:absolute; padding:0; margin:0; background:none; border:2px solid transparent; border-radius:50%; cursor:pointer; box-shadow:none; transform:none; } #menu .meP button:hover:not(:disabled):not([aria-pressed=true]) { border-color:#fff; background:rgba(255,255,255,.14); } #menu .meP button:focus-visible { outline:2px solid var(--go); outline-offset:1px; } #menu .meP button:disabled { cursor:default; }
+  .mbSty b i { font:700 13px/1 'Roboto Condensed',sans-serif; color:var(--mut); margin-left:7px; }
 </style>
 </head>
 <body>
@@ -2058,25 +2059,25 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65,
 // FC clubs tarzi arketipler: her birinin stat basina MINIMUMU (0-100)
 var ARCHETYPES = [
   // ===== DEFENCE =====
-  { id:'boss',     name:'Boss',     cat:'DEF', desc:'Strong centre back who wins duels',
+  { id:'boss',     name:'Titan',     cat:'DEF', desc:'Strong centre back who wins duels',
     min:{shot:62,curve:50,sprint:65,drib:54,power:75,energy:70,recovery:70,control:64}, max:{shot:80,curve:78,sprint:86,drib:78,power:100,energy:96,recovery:92,control:82} },
-  { id:'marauder', name:'Marauder', cat:'DEF', desc:'Fast full back who runs the wing',
+  { id:'marauder', name:'Raider', cat:'DEF', desc:'Fast full back who runs the wing',
     min:{shot:55,curve:60,sprint:75,drib:64,power:70,energy:68,recovery:62,control:56}, max:{shot:85,curve:92,sprint:100,drib:94,power:85,energy:100,recovery:100,control:88} },
-  { id:'progressor',name:'Progressor',cat:'DEF', desc:'Defender who curls passes forward',
+  { id:'progressor',name:'Libero',cat:'DEF', desc:'Defender who curls passes forward',
     min:{shot:62,curve:75,sprint:58,drib:60,power:70,energy:62,recovery:60,control:63}, max:{shot:86,curve:94,sprint:92,drib:90,power:92,energy:98,recovery:96,control:98} },
   // ===== MIDFIELD =====
   { id:'recycler', name:'Recycler', cat:'MID', desc:'Keeps the ball, hardly gets tired',
     min:{shot:52,curve:60,sprint:60,drib:75,power:60,energy:65,recovery:70,control:68}, max:{shot:84,curve:92,sprint:88,drib:92,power:92,energy:100,recovery:100,control:98} },
+  { id:'disruptor',name:'Dynamo',cat:'MID', desc:'Box to box, strong and never stops',
+    min:{shot:58,curve:54,sprint:65,drib:58,power:75,energy:70,recovery:68,control:62}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
   { id:'maestro',  name:'Maestro',  cat:'MID', desc:'Clean touch and the killer pass',
     min:{shot:62,curve:65,sprint:58,drib:75,power:52,energy:64,recovery:64,control:70}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:90,control:100} },
-  { id:'disruptor',name:'Disruptor',cat:'MID', desc:'Strong ball winner who covers a lot',
-    min:{shot:58,curve:54,sprint:65,drib:58,power:75,energy:70,recovery:68,control:62}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
   // ===== FORWARD =====
-  { id:'finisher', name:'Finisher', cat:'FWD', desc:'Hard, curling shots, made to score',
+  { id:'finisher', name:'Sniper', cat:'FWD', desc:'Hard, curling shots, made to score',
     min:{shot:75,curve:70,sprint:64,drib:62,power:60,energy:58,recovery:56,control:65}, max:{shot:100,curve:94,sprint:98,drib:92,power:86,energy:88,recovery:84,control:98} },
-  { id:'target',   name:'Target',   cat:'FWD', desc:'Strong striker who holds the ball',
+  { id:'target',   name:'Tank',   cat:'FWD', desc:'Strong striker who holds the ball',
     min:{shot:70,curve:65,sprint:56,drib:56,power:75,energy:64,recovery:60,control:64}, max:{shot:100,curve:86,sprint:86,drib:82,power:100,energy:90,recovery:86,control:90} },
-  { id:'magician', name:'Magician', cat:'FWD', desc:'Fast dribbler who beats defenders',
+  { id:'magician', name:'Trickster', cat:'FWD', desc:'Fast dribbler who beats defenders',
     min:{shot:62,curve:65,sprint:75,drib:70,power:52,energy:62,recovery:60,control:64}, max:{shot:94,curve:100,sprint:100,drib:100,power:78,energy:92,recovery:90,control:100} }
 ];
 var DEFAULT_ARCH = { DEF:'boss', MID:'recycler', FWD:'finisher' };
@@ -2403,6 +2404,7 @@ function startTraining(mode){
   if(typeof startGameUI==='function') startGameUI();
   updateTrainBar();
 }
+var TR_NEAR=0.33, TR_WD=0.16;
 function setupTrainingScene(){
   if(!G || !G.players) return;
   var cx=W/2, cy=H/2, ball=G.ball;
@@ -2423,7 +2425,9 @@ function setupTrainingScene(){
     if(host){ host.y=Math.max(PY0+PR,Math.min(PY1-PR,ball.y-uy*54)); var hy0=host.y-ball.y; host.x=ball.x-Math.sqrt(Math.max(0,54*54-hy0*hy0)); }   // kosede de topun arkasinda, sahanin icinde
     if(keeper){ keeper.x = PX1 - 36; keeper.y = Math.max(GY0+10, Math.min(GY1-10, ball.y)); keeper.trKeep = true; }
     // baraj: top ile kale arasinda, sut hattina dik; saha disina tasarsa butun olarak kaydir
-    var wd=Math.min((PX1-PX0)*0.11, D*0.5), wx=ball.x+ux*wd, wy=ball.y+uy*wd, n=wall.length, sp=2*PR+2, half=(n-1)/2*sp;
+    // baraj yakin diregi kapatir, kaleci uzak tarafi tutar (gercekteki gibi)
+    var sd=ball.y>cy+4?1:-1, ny=cy+sd*GOAL_H*TR_NEAR-ball.y, nl=Math.hypot(PX1-ball.x,ny)||1; ux=(PX1-ball.x)/nl; uy=ny/nl;
+    var wd=Math.min((PX1-PX0)*TR_WD, D*0.5), wx=ball.x+ux*wd, wy=ball.y+uy*wd, n=wall.length, sp=2*PR+2, half=(n-1)/2*sp;
     var ey=Math.abs(ux)*half, ex=Math.abs(uy)*half;
     wy=Math.max(PY0+PR+ey, Math.min(PY1-PR-ey, wy)); wx=Math.max(PX0+PR+ex, Math.min(PX1-PR-ex, wx));
     wall.forEach(function(p,i){ var k=(i-(n-1)/2)*sp; p.x=wx-uy*k; p.y=wy+ux*k; p.trHold={x:p.x,y:p.y}; });
@@ -2434,6 +2438,7 @@ function setupTrainingScene(){
     targets.forEach(function(p,i){ var s=spots[i%spots.length]; p.x=s[0]; p.y=s[1]; p.trHold={x:s[0],y:s[1]}; p.trTarget=true; });
     if(keeper){ keeper.x = PX1 - 36; keeper.y = cy; keeper.trKeep = true; }
   }
+  if(keeper){ G._bpT=G._gpT=-1; keeper._gk=null; keeper._sh=0; var ks=gkSpot(keeper,keeper.team); keeper.x=ks.x; keeper.y=ks.y; }   // dogru yerde baslasin
   G.players.forEach(function(p){ p.x=Math.max(PX0+PR,Math.min(PX1-PR,p.x)); p.y=Math.max(PY0+PR,Math.min(PY1-PR,p.y)); });
 }
 function trainingBotThink(){
@@ -2443,9 +2448,7 @@ function trainingBotThink(){
     var p=G.players[i]; if(!p.bot) continue;
     p.in={u:0,d:0,l:0,r:0,s:0};
     if(p.keeper || p.trKeep){
-      var gx = (p.team===0 ? PX0+36 : PX1-36);
-      var ty = Math.max(GY0+10, Math.min(GY1-10, ball.y));
-      moveBot(p, gx, ty, false);
+      gkThink(p, p.team, dist(p,ball)<KICK_RANGE, false);       // mactaki kaleciyle ayni: aciyi kapatir, barajin acik biraktigi tarafi tutar
       continue;
     }
     if(p.trTarget){
@@ -3192,6 +3195,9 @@ function gkSpot(p, t){
   G.players.forEach(function(f){ if(f.team===t||f.keeper) return; var d=dist(f,b); if(d<od){ od=d; own=f; } });
   G.players.forEach(function(f){ if(f.team===t||f.keeper||f===own||(f.x-gx)*fk>330) return; src.push({x:f.x-fk*(PR+BR),y:f.y,s:2.1*(dist(f,b)/8+0),w:1}); });
   var dg=Math.hypot(b.x-gx,b.y-gy)||1, hi=Math.min((k.x1-k.x0)-10, bA-PR-BR-8, dg*0.45), best=null, bv=1e9;
+  // frikik antrenmani: kaleci cizgiye yakin durur; barajin kapattigi koseler daha az tehlikeli
+  var W=TRAINING.on&&TRAINING.mode==='freekick' ? G.players.filter(function(q){ return q.trHold && q.team===t; }) : [], fkOn=TRAINING.on&&TRAINING.mode==='freekick';
+  if(fkOn) hi=Math.min(hi,PR+22);
   hi=Math.max(PR+2,hi);
   for(var i=0;i<7;i++){
     var ad=PR+2+(hi-PR-2)*i/6, cy=gy+(b.y-gy)*Math.min(1,ad/bA)*0.9;
@@ -3199,8 +3205,9 @@ function gkSpot(p, t){
       var x=gx+fk*ad, y=Math.max(GY0-6,Math.min(GY1+6,cy+j*11)), worst=-1e9, sum=0, n=0;
       for(var q=0;q<src.length;q++){ var S=src[q];
         for(var g=0;g<5;g++){
-          var ty=GY0+BR+3+(GY1-GY0-2*BR-6)*g/4, L=Math.hypot(gx-S.x,ty-S.y), m=1e9;
+          var ty=GY0+BR+3+(GY1-GY0-2*BR-6)*g/4, L=Math.hypot(gx-S.x,ty-S.y), m=1e9, shut=W.some(function(z){ return segDist(z.x,z.y,S.x,S.y,gx,ty)<PR+BR-2; });
           for(var u=1;u<=6;u++){ var f=u/6.3, d=Math.hypot(S.x+(gx-S.x)*f-x,S.y+(ty-S.y)*f-y)-(PR+BR-4)-2.2*Math.max(0,L*f/10-4); if(d<m) m=d; }
+          if(shut) m-=16;
           m=(m-S.s); if(m>0) m*=S.w; if(m>worst) worst=m; sum+=Math.max(-15,m)*S.w; n++;
         } }
       var v=Math.max(worst,-20)+0.35*sum/n+0.03*Math.hypot(x-p.x,y-p.y);
@@ -5591,12 +5598,15 @@ function buildForArch(a){
 }
 function archPoints(a){ var st=buildForArch(a), u=0; STAT_KEYS.forEach(function(k){ u+=Math.max(0,st[k]-archMinFor(a,k)); }); return Math.max(0,poolForLevel(classLevelOf(a.cat||'MID'))-u); }
 function ovrOf(st){ var s=0; STAT_KEYS.forEach(function(k){ s+=st[k]||0; }); return Math.round(s/STAT_KEYS.length); }
+// oyun tarzi <-> sahadaki mevki (PV.XI sirasi: 1 LB, 2-3 CB, 4 RB, 5 CDM, 6 CM, 7 CAM, 8 LW, 9 ST, 10 RW)
+var ARCH_POS={ boss:[3], progressor:[2], marauder:[4,1], recycler:[5], disruptor:[6], maestro:[7], finisher:[9], target:[9], magician:[8,10] };
+var ARCH_TAG={ boss:'CB', progressor:'CB', marauder:'LB / RB', recycler:'CDM', disruptor:'CM', maestro:'CAM', finisher:'ST', target:'ST', magician:'LW / RW' };
 // MY PLAYER > PLAYER: mevki, oyun tarzi ve yetenekler tek ekranda
 function ptsText(n){ return n===1?'1 point to spend':n+' points to spend'; }
 function renderBuilder(){
   var P=el('mbPos'); if(!P) return; var cat=archetypeById(myArch).cat, lk=statsLocked(), d=lk?' disabled':'';
   P.innerHTML=ARCH_CATS.map(function(c){ return '<button data-c="'+c[0]+'" class="'+(c[0]===cat?'on':'')+'"'+d+'>'+'<i class="'+c[0]+'"></i><span><b>'+c[1]+'</b><small>Level '+classLevelOf(c[0])+'</small></span></button>'; }).join('');
-  el('mbSty').innerHTML=ARCHETYPES.filter(function(a){ return a.cat===cat; }).map(function(a){ var n=archPoints(a); return '<button data-a="'+a.id+'" class="'+(a.id===myArch?'on':'')+'"'+d+'><b>'+esc(a.name)+'</b><span>'+esc(a.desc)+'</span><small class="'+(n?'free':'')+'">'+(n?ptsText(n):(myLevel>1?'All points spent':'No points yet'))+'</small></button>'; }).join('');
+  el('mbSty').innerHTML=ARCHETYPES.filter(function(a){ return a.cat===cat; }).map(function(a){ var n=archPoints(a); return '<button data-a="'+a.id+'" class="'+(a.id===myArch?'on':'')+'"'+d+'><b>'+esc(a.name)+'<i>'+ARCH_TAG[a.id]+'</i></b><span>'+esc(a.desc)+'</span><small class="'+(n?'free':'')+'">'+(n?ptsText(n):(myLevel>1?'All points spent':'No points yet'))+'</small></button>'; }).join('');
   Array.prototype.forEach.call(P.children,function(b){ b.onclick=function(){ var c=this.getAttribute('data-c'); if(statsLocked()||c===archetypeById(myArch).cat) return; selectArchetype((CLASS[c]&&CLASS[c].arch)||DEFAULT_ARCH[c]); renderBuilder(); }; });
   Array.prototype.forEach.call(el('mbSty').children,function(b){ b.onclick=function(){ var a=this.getAttribute('data-a'); if(statsLocked()||a===myArch) return; selectArchetype(a); renderBuilder(); }; });
   var n=poolLeft(); el('statLeft').textContent=lk?'Locked during the match':ptsText(n); el('statLeft').className=n&&!lk?'free':''; el('statLeft').style.color='';
@@ -5610,14 +5620,14 @@ function stepStat(k,d){ if(statsLocked()) return false; if(d>0?(myStats[k]>=arch
 // sahada onizleme: oyuncu, secili oyun tarzinin yerinde sabit durur
 var PV=(function(){
   // 4-3-3: [x, y, forma no]; M = oyun tarzinin dizilisteki yeri
-  var XI=[[6.5,34,1],[25,11,3],[17,25,4],[17,43,5],[25,57,2],[42,34,6],[55,48,8],[59,20,10],[80,11,11],[89,34,9],[80,57,7]],
-      M={ boss:3, marauder:4, progressor:2, recycler:5, maestro:7, disruptor:6, finisher:9, target:9, magician:8 }, bg=null, bk='';
+  var XI=[[6.5,34,1],[25,11,3],[17,25,4],[17,43,5],[25,57,2],[42,34,6],[55,48,8],[59,20,10],[80,11,11],[89,34,9],[80,57,7]], bg=null, bk='';
   var NM=['Goalkeeper','Left back','Left centre back','Right centre back','Right back','Defensive midfielder','Central midfielder','Attacking midfielder','Left winger','Striker','Right winger'], gkT=0;
-  function slot(){ var c=archetypeById(myArch).cat, q=CLASS&&CLASS[c]&&CLASS[c].pos; return posCat(q)===c ? q : (M[myArch]===undefined?3:M[myArch]); }
+  function slot(){ var c=archetypeById(myArch).cat, q=CLASS&&CLASS[c]&&CLASS[c].pos, L=ARCH_POS[myArch]||[3]; return L.indexOf(q)>=0 ? q : L[0]; }
   // her mevki bir dugme: tiklayinca oraya gecersin
   function pick(i){
     if(!i){ clearTimeout(gkT); el('mbPosN').textContent='Bots play in goal'; gkT=setTimeout(label,1800); return; }
-    if(statsLocked()) return; var c=posCat(i); if(c!==archetypeById(myArch).cat) selectArchetype((CLASS[c]&&CLASS[c].arch)||DEFAULT_ARCH[c]);
+    if(statsLocked()) return; var c=posCat(i), F=function(a){ return a&&ARCH_POS[a]&&ARCH_POS[a].indexOf(i)>=0; };
+    if(!F(myArch)) selectArchetype(F(CLASS[c]&&CLASS[c].arch) ? CLASS[c].arch : Object.keys(ARCH_POS).filter(F)[0]);   // mevkinin oyun tarzina gec
     CLASS[c].pos=i; savePlayer(); renderBuilder();
   }
   function label(){ el('mbPosN').textContent=NM[slot()]; }
