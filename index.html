@@ -2591,8 +2591,43 @@ function enforceKickoffZones(){
 }
 
 // top kati bir nesne: oyuncularla ust uste binemez, iki oyuncu arasinda sikisirsa disari kacar
+/* Haxball gibi: top duvara yaslanmisken yana firlamaz; fazlaligi OYUNCU yer, topun etrafindan yapisarak doner */
+var WALL_SLIP=0.30, WALL_GRIP=0.55;                         // topun duvar boyunca kaymasi / aldigi hiz (0-1)
+function clampBallWall(b){
+  b.y=Math.max(PY0+BR,Math.min(PY1-BR,b.y));
+  if(!(b.y>GY0&&b.y<GY1)) b.x=Math.max(PX0+BR,Math.min(PX1-BR,b.x));
+}
+function wallHug(b){                                        // true: temas duvar temasi olarak cozuldu
+  var q=null,i,o; for(i=0;i<G.players.length;i++){ o=G.players[i]; if(Math.hypot(b.x-o.x,b.y-o.y)<PR+BR){ if(q) return false; q=o; } }   // iki kisi arasinda: eski cozum
+  if(!q) return false;
+  var side=!(b.y>GY0&&b.y<GY1), wx=side?(b.x<=PX0+BR+0.6?-1:(b.x>=PX1-BR-0.6?1:0)):0, wy=b.y<=PY0+BR+0.6?-1:(b.y>=PY1-BR-0.6?1:0);
+  if(!wx&&!wy) return false;
+  var dx=b.x-q.x, dy=b.y-q.y, d=Math.hypot(dx,dy); if(d<0.01) return false;
+  var nx=dx/d, ny=dy/d; if(nx*wx<=0.05 && ny*wy<=0.05) return false;               // oyuncu topu duvardan uzaga itiyor: normal fizik
+  var ov=PR+BR-d, rel=(b.vx-q.vx)*nx+(b.vy-q.vy)*ny;
+  b.x+=nx*ov*WALL_SLIP; b.y+=ny*ov*WALL_SLIP; clampBallWall(b);
+  if(rel<0){ b.vx+=-rel*nx*WALL_GRIP; b.vy+=-rel*ny*WALL_GRIP; }
+  if(b.vx*wx>0) b.vx=0; if(b.vy*wy>0) b.vy=0;                                      // duvara dogru hiz yok, sekip oyuncuyu itmesin
+  dx=b.x-q.x; dy=b.y-q.y; d=Math.hypot(dx,dy)||1; nx=dx/d; ny=dy/d; ov=PR+BR-d;
+  if(ov>0){ q.x=Math.max(PR,Math.min(W-PR,q.x-nx*ov)); q.y=Math.max(PR,Math.min(H-PR,q.y-ny*ov)); }
+  var vn=(q.vx-b.vx)*nx+(q.vy-b.vy)*ny; if(vn>0){ q.vx-=vn*nx; q.vy-=vn*ny; }       // topa dogru hiz silinir, cevresindeki kalir
+  b.cw=null; b.ct=0; b.cd=null; b.spin=0; G.lastTouch={ id:q.id, team:q.team, name:q.name }; G.ko=false;
+  return true;
+}
+// duvar kenarinda topa dogru basan oyuncu donerken savrulmaz: temas korunur
+function wallGrip(){
+  var b=G.ball, side=!(b.y>GY0&&b.y<GY1); if(!((side&&(b.x<=PX0+BR+0.6||b.x>=PX1-BR-0.6))||b.y<=PY0+BR+0.6||b.y>=PY1-BR-0.6)) return;
+  if(Math.hypot(b.vx,b.vy)>2.2) return;
+  for(var i=0;i<G.players.length;i++){
+    var p=G.players[i], dx=b.x-p.x, dy=b.y-p.y, d=Math.hypot(dx,dy), gap=d-PR-BR; if(gap<=0||gap>4||p.kcd>0) continue;
+    var ix=(p.in.r?1:0)-(p.in.l?1:0), iy=(p.in.d?1:0)-(p.in.u?1:0), il=Math.hypot(ix,iy); if(!il) continue;
+    var nx=dx/d, ny=dy/d; if((ix*nx+iy*ny)/il<0.12) continue;                        // birakmak isteyen serbest
+    p.x+=nx*gap*0.7; p.y+=ny*gap*0.7; var vn=p.vx*nx+p.vy*ny; if(vn<0){ p.vx-=vn*nx; p.vy-=vn*ny; }
+  }
+}
 function resolveBallPlayers(nearWall){
   var ball = G.ball;
+  if(wallHug(ball)) return;
   for(var pass=0; pass<4; pass++){
     var hits = 0, sumNx = 0, sumNy = 0, deep = [];
     for(var i=0;i<G.players.length;i++){
@@ -2942,6 +2977,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
     // duvar duzeltmesi topu bir oyuncunun icine itmis olabilir: tekrar coz
     resolveBallPlayers(true);
   }
+  if(play) wallGrip();
   ball.vx *= Math.pow(BDAMP, dt); ball.vy *= Math.pow(BDAMP, dt);
   var inMouth = ball.y > GY0 && ball.y < GY1;
 
