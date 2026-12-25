@@ -2172,8 +2172,12 @@ function updateCamera(v){
   }
   if(tx===null && v && v.b){ tx = v.b[0]; ty = v.b[1]; }        // oyuncum yoksa topu izle
   if(tx===null){ tx = W/2; ty = H/2; }
+  var fxc = GFX.on && (v.ph==='goal'||v.ph==='end');
+  if(fxc){                                                 // once kale, 1.1 sn sonra golcu
+    var gx=v.b[0], gy=v.b[1]; if(GFX.t>1.1 && GFX.who!=null) for(var w=0;w<v.p.length;w++) if(v.p[w].i===GFX.who){ gx=v.p[w].x; gy=v.p[w].y; } tx=gx; ty=gy;
+  }
   // topa dogru hafif kaydir (onunu gor)
-  if(v && v.b){ tx = tx*0.78 + v.b[0]*0.22; ty = ty*0.78 + v.b[1]*0.22; }
+  if(v && v.b && !fxc){ tx = tx*0.78 + v.b[0]*0.22; ty = ty*0.78 + v.b[1]*0.22; }
   if(!CAM.init){ CAM.x=tx; CAM.y=ty; CAM.init=true; }
   else { var ck=1-Math.pow(0.88,frameDt/16.667); CAM.x += (tx-CAM.x)*ck; CAM.y += (ty-CAM.y)*ck; }
   // gorunen dunya olcusu
@@ -4457,7 +4461,7 @@ function pollGoalSound(v){
     var me=null; v.p.forEach(function(p){ if(p.i===myPid) me=p; }); var against=me && v.gi && v.gi.t!==me.t;
     playS('net',0.4); playS('whistle',0.26,{delay:0.35});
     playS('roar',against?0.38:0.95,{crowd:1}); if(against) playS('aww',0.6,{crowd:1,delay:0.12}); AU.thr=0; AU.ooh=audioCtx?audioCtx.currentTime:0; _chantAt=Math.max(_chantAt,(audioCtx?audioCtx.currentTime:0)+12);
-    onGoalInfo(v);
+    onGoalInfo(v); goalFx(v);
   }
   lastGoalN = n;
 }
@@ -4616,6 +4620,7 @@ function render(v){
   ctx.scale(CAM.zoom, CAM.zoom);
   ctx.translate(-CAM.x, -CAM.y);
   ctx.drawImage(bakedPitch(PT), -40, -40, W+80, H+80);
+  fxTick(v); fxNet(PT);
   if(TRAINING.on && TRAINING.mode==='freekick' && role==='host'){       // frikik noktasi
     var sp1=trainingSpot(), fx=sp1.x, fy=sp1.y;
     ctx.strokeStyle='rgba(242,184,75,.75)'; ctx.lineWidth=2; ctx.setLineDash([5,4]); ctx.beginPath(); ctx.arc(fx,fy,BR+7,0,Math.PI*2); ctx.stroke(); ctx.setLineDash([]);
@@ -4654,6 +4659,7 @@ function render(v){
       ctx.fillRect(bx0, by0, bw*(stv/100), bh);
     }
   }
+  fxConfetti(v);
   // baslama vurusu bildirimi — sik pill rozet
   if(v.ko && !v.pa && !v.m){
     var koCol = (v.tc && v.tc[v.kt]) ? v.tc[v.kt] : TEAM_COL[v.kt];
@@ -4687,6 +4693,7 @@ function render(v){
   ctx.restore();   // ---- EKRAN KATMANI (HUD) ----
   // stadyum vignette (kenarlar koyu)
   if(QUAL.k>0.75) ctx.drawImage(bakedLight(), 0, 0, VIEW_W, VIEW_H);
+  fxRain(v);
 
   // duraklatma / geri sayim
   if(v.pa){
@@ -4729,7 +4736,7 @@ function render(v){
   }
   setTxt('pauseBtn2', v.pa ? ((v.ri||0) > 0 ? 'Resuming...' : 'Resume Match') : 'Pause Match');
   // mesaj
-  if(v.gi && !v.pa && (v.ph==='goal' || (v.ph==='end' && v.gn && v.m.indexOf('TIME UP')<0))) drawGoalCard(v);
+  if(v.gi && !v.pa && (v.ph==='goal' || (v.ph==='end' && v.gn && v.m.indexOf('TIME UP')<0))){ if(!GFX.on || GFX.t>0.45) drawGoalCard(v); }
   else if(v.m && !v.pa){
     ctx.fillStyle='rgba(21,36,47,0.75)';
     ctx.fillRect(0, VIEW_H/2-42, VIEW_W, 84);
@@ -4797,6 +4804,31 @@ function render(v){
   }
 }
 
+/* Gol efekti (menudeki sahnelerle ayni): konfeti, sisen ag, kameranin kaleye sonra golcuye donmesi */
+var GFX={ on:false, t:9, side:1, y:0, who:null, conf:[], rain:[] };
+function goalFx(v){
+  var g=v.gi||{}, sd=v.b[0]>W/2?1:-1, k=kitFor(g.t||0,(v.tc&&v.tc[g.t||0])||TEAM_COL[g.t||0]), C=[k.a,k.p==='plain'?'#FFFFFF':k.b,'#F2B84B','#35DB8D','#FFFFFF'], low=QUAL.k<0.7, n=low?60:120, i;
+  GFX.on=true; GFX.t=0; GFX.side=sd; GFX.y=Math.max(GY0+BR,Math.min(GY1-BR,v.b[1])); GFX.who=g.og?null:g.s; GFX.conf=[]; GFX.rain=[];
+  for(i=0;i<n;i++){ var a=(Math.random()-0.5)*2.5, sp=2.2+Math.random()*7.5; GFX.conf.push({x:sd>0?PX1:PX0, y:i<n*0.5?GFX.y+(Math.random()-0.5)*50:(i%2?GY0:GY1), vx:-sd*Math.cos(a)*sp, vy:Math.sin(a)*sp, r:Math.random()*6, w:5+Math.random()*4, c:C[i%5], l:1.5+Math.random()*1.7}); }
+  var me=null; v.p.forEach(function(p){ if(p.i===myPid) me=p; }); if(!me || me.t===g.t) for(i=0;i<(low?25:70);i++) GFX.rain.push({x:Math.random(), y:-0.05-Math.random()*0.5, vy:0.26+Math.random()*0.26, s:Math.random()*6, r:Math.random()*6, w:7+Math.random()*5, c:C[i%5]});   // kendi golumuzde tribunden yagan
+}
+function fxTick(v){ if(!GFX.on||v.pa) return; GFX.t+=frameDt/1000; if(GFX.t>4.2){ GFX.on=false; GFX.conf=[]; GFX.rain=[]; } }
+function fxNet(PT){                                        // topun geldigi yerde ag siser, sallanarak durur
+  if(!GFX.on||GFX.t>1.6) return; var sd=GFX.side, x=sd>0?PX1:PX0, D=GOAL_DEPTH, bul=Math.exp(-GFX.t*3)*Math.cos(GFX.t*13)*15, y,i, f=function(yy){ return bul*Math.exp(-Math.pow((yy-GFX.y)/26,2)); };
+  ctx.fillStyle=PT.out; ctx.fillRect(sd>0?x+2:x-D-22,GY0-2,D+20,GY1-GY0+4); ctx.strokeStyle='rgba(255,255,255,0.42)'; ctx.lineWidth=1; ctx.beginPath();
+  for(y=GY0+10;y<GY1;y+=12){ ctx.moveTo(x,y); ctx.lineTo(x+sd*(D+f(y)),y); } for(i=1;i<4;i++) for(y=GY0;y<GY1;y+=6){ ctx.moveTo(x+sd*(D*i/4+f(y)*i/4),y); ctx.lineTo(x+sd*(D*i/4+f(y+6)*i/4),Math.min(GY1,y+6)); } ctx.stroke();
+  ctx.strokeStyle='#EDEDED'; ctx.lineWidth=3; ctx.beginPath(); ctx.moveTo(x,GY0); ctx.lineTo(x+sd*D,GY0); for(y=GY0;y<=GY1;y+=5) ctx.lineTo(x+sd*(D+f(y)),y); ctx.lineTo(x+sd*D,GY1); ctx.lineTo(x,GY1); ctx.stroke();
+  ctx.fillStyle='#FFFFFF'; ctx.strokeStyle='#1B2125'; ctx.lineWidth=1.5; [GY0,GY1].forEach(function(q){ ctx.beginPath(); ctx.arc(x,q,POST_R,0,Math.PI*2); ctx.fill(); ctx.stroke(); });
+}
+function paper(x,y,r,w,c,a){ ctx.save(); ctx.globalAlpha=a; ctx.translate(x,y); ctx.rotate(r); ctx.fillStyle=c; ctx.fillRect(-w/2,-w/4,w,w*0.5*Math.abs(Math.cos(r*1.7))+0.8); ctx.restore(); }
+function fxConfetti(v){
+  if(!GFX.on) return; var k=v.pa?0:frameDt/16.667, f=Math.pow(0.955,k);
+  GFX.conf.forEach(function(c){ if(!v.pa) c.l-=frameDt/1000; if(c.l<=0) return; c.x+=c.vx*k; c.y+=c.vy*k; c.vx*=f; c.vy*=f; c.r+=0.12*k; paper(c.x,c.y,c.r,c.w,c.c,Math.min(1,c.l)); });
+}
+function fxRain(v){
+  if(!GFX.on||!GFX.rain.length) return; var dt=v.pa?0:frameDt/1000, a=Math.min(1,Math.max(0,(4.2-GFX.t)/0.9));
+  GFX.rain.forEach(function(c){ c.y+=c.vy*dt; c.r+=dt*6; paper((c.x+Math.sin(c.y*7+c.s)*0.02)*VIEW_W,c.y*VIEW_H,c.r,c.w,c.c,a); });
+}
 /* Gol karti: golcu + asist + skor. Mac bitince butun goller */
 var GLOG=[];
 function onGoalInfo(v){
@@ -4807,7 +4839,7 @@ function onGoalInfo(v){
 function rrect(x,y,w,h,r){ ctx.beginPath(); ctx.moveTo(x+r,y); ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r); ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r); ctx.closePath(); }
 function fitTxt(t,font,sz,max){ do{ ctx.font=font.replace('$',sz); if(ctx.measureText(t).width<=max) break; sz-=2; }while(sz>12); }
 function drawGoalCard(v){
-  var g=v.gi, col=(v.tc&&v.tc[g.t])||TEAM_COL[g.t], end=v.ph==='end', L=end?GLOG.slice(-6):[], w=Math.min(520,VIEW_W-40), h=(g.an?178:150)+(end?34+L.length*22:0), x=(VIEW_W-w)/2, y=Math.max(70,(VIEW_H-h)/2-20), cx=VIEW_W/2;
+  var g=v.gi, col=(v.tc&&v.tc[g.t])||TEAM_COL[g.t], end=v.ph==='end', L=end?GLOG.slice(-6):[], w=Math.min(520,VIEW_W-40), h=(g.an?178:150)+(end?34+L.length*22:0), x=(VIEW_W-w)/2, y=document.body.classList.contains('fsmode')?96:28, cx=VIEW_W/2;
   ctx.save(); ctx.fillStyle='rgba(21,36,47,0.93)'; rrect(x,y,w,h,12); ctx.fill(); ctx.lineWidth=2; ctx.strokeStyle=readableCol(col); ctx.stroke();
   ctx.textAlign='center'; ctx.textBaseline='alphabetic'; ctx.fillStyle=readableCol(col); ctx.font='700 30px Rajdhani, Arial'; ctx.fillText(g.og?'OWN GOAL':'GOAL', cx, y+38);
   ctx.drawImage(teamChip(g.t,col), x+22, y+48, 58, 58); ctx.textAlign='right'; ctx.fillStyle='#fff'; ctx.font='700 34px Rajdhani, Arial'; ctx.fillText(v.s[0]+' - '+v.s[1], x+w-24, y+90);
@@ -5698,7 +5730,7 @@ function trackMyStats(v){
     ST.scorePrev=(v.s?[v.s[0],v.s[1]]:ST.scorePrev);
   }
 }
-function trackReset(){ GLOG=[]; lastGoalN=null; AU.ok=false; AU.ph=''; AU.ko=0; ST={ lastLt:null, lastLtTeam:-1, hist:[], gnSeen:null, scorePrev:null }; }
+function trackReset(){ GLOG=[]; GFX.on=false; GFX.conf=[]; GFX.rain=[]; lastGoalN=null; AU.ok=false; AU.ph=''; AU.ko=0; ST={ lastLt:null, lastLtTeam:-1, hist:[], gnSeen:null, scorePrev:null }; }
 function renderCareer(){
   var host=el('careerList'); if(!host) return;
   host.innerHTML='';
