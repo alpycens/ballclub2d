@@ -2113,7 +2113,7 @@ var ARCHETYPES = [
     min:{shot:52,curve:60,sprint:60,drib:75,power:60,energy:65,recovery:70,control:68}, max:{shot:85,curve:100,sprint:90,drib:120,power:90,energy:110,recovery:120,control:105} },
   { id:'disruptor',name:'Dynamo',cat:'MID', desc:'Box to box, strong and never stops',
     min:{shot:58,curve:54,sprint:65,drib:58,power:75,energy:70,recovery:68,control:62}, max:{shot:100,curve:90,sprint:105,drib:90,power:120,energy:120,recovery:110,control:85} },
-  { id:'maestro',  name:'Architect',  cat:'MID', desc:'Clean touch and the killer pass',
+  { id:'maestro',  name:'Maestro',  cat:'MID', desc:'Clean touch and the killer pass',
     min:{shot:62,curve:65,sprint:58,drib:75,power:52,energy:64,recovery:64,control:70}, max:{shot:100,curve:120,sprint:90,drib:120,power:80,energy:95,recovery:95,control:120} },
   // ===== FORWARD =====
   { id:'finisher', name:'Sniper', cat:'FWD', desc:'Hard, curling shots, made to score',
@@ -2451,6 +2451,7 @@ function startTraining(mode){
 }
 var TR_NEAR=0.33, TR_WD=0.16;
 function setupTrainingScene(){
+  G.trEnd=0; G.trGot=0; G.trNear=0;
   if(!G || !G.players) return;
   var cx=W/2, cy=H/2, ball=G.ball;
   ball.vx=0; ball.vy=0; ball.cw=null; ball.ct=0; ball.cd=null; ball.spin=0; ball.kickGrace=0;
@@ -2485,6 +2486,16 @@ function setupTrainingScene(){
   }
   if(keeper){ G._bpT=G._gpT=-1; keeper._gk=null; keeper._sh=0; var ks=gkSpot(keeper,keeper.team); keeper.x=ks.x; keeper.y=ks.y; }   // dogru yerde baslasin
   G.players.forEach(function(p){ p.x=Math.max(PX0+PR,Math.min(PX1-PR,p.x)); p.y=Math.max(PY0+PR,Math.min(PY1-PR,p.y)); });
+}
+// frikik kendini yeniler: vurustan 3 sn sonra; kaleci topu tuttuysa (yaninda durdurdu ya da oynadi) 1 sn sonra
+var TR_AFTER=180, TR_CATCH=60;
+function trKicked(p){ if(!TRAINING.on || TRAINING.mode!=='freekick') return; if(!p.bot) G.trEnd=G.t+TR_AFTER; else if(p.keeper && G.trEnd) trCaught(); }
+function trCaught(){ if(!G.trGot){ G.trGot=1; G.trEnd=Math.min(G.trEnd, G.t+TR_CATCH); } }
+function trainingTick(dt){
+  if(!G.trEnd || TRAINING.mode!=='freekick') return;
+  var b=G.ball, k=null; G.players.forEach(function(q){ if(q.keeper&&q.team===1) k=q; });
+  if(k && dist(k,b)<PR+BR+5 && Math.hypot(b.vx-(k.vx||0),b.vy-(k.vy||0))<2){ G.trNear=(G.trNear||0)+dt; if(G.trNear>8) trCaught(); } else G.trNear=0;
+  if(G.t>=G.trEnd) setupTrainingScene();
 }
 function trainingBotThink(){
   var ball=G.ball;
@@ -2814,6 +2825,7 @@ function stepGame(dt){ // dt: 60fps kare cinsinden (~1)
   }
   var play = (G.phase==='play');
   G.t += dt;
+  if(TRAINING.on && play) trainingTick(dt);
   if(G.ball.kickGrace > 0) G.ball.kickGrace = Math.max(0, G.ball.kickGrace - dt*TICK_MS);
 
   if(play){
@@ -3160,7 +3172,7 @@ function tryKick(p, kind){
   var isShot = (kind==='shoot' || kind==='cshoot');
   var spd = isShot ? SHOOT_SPD : PASS_SPD;
   spd *= (p.fShot||1) * (isShot ? G_SHOT : G_PASS);
-  applyKickImpulse(p, spd);
+  applyKickImpulse(p, spd); trKicked(p);
   if(kind==='cpass' || kind==='cshoot'){        // falso yalnizca falsolu tuslarda
     ball.cw = p.id; ball.ct = 620; ball.cd = null; ball.spin = 0;
   } else {                                       // normal pas/sut: falso YOK
@@ -3960,7 +3972,7 @@ function botKick(p, ax, ay, spd, minDot){
   }
   // SAF FIZIK: insandaki ile ayni itki modeli
   var spdG = spd * (p.fShot||1) * ((spd >= SHOOT_SPD) ? G_SHOT : G_PASS);
-  var imp = applyKickImpulse(p, spdG);
+  var imp = applyKickImpulse(p, spdG); trKicked(p);
   var bl0 = Math.sqrt(ball.vx*ball.vx + ball.vy*ball.vy) || 1;
   var mx = ball.vx/bl0, my = ball.vy/bl0;
   // sert vuruslarda falso: topu hedefe dogru bukecek dik bileseni sakla
