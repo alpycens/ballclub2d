@@ -4936,8 +4936,8 @@ function shp(g,x,y,r,s,c,a,sh){
   g.restore();
 }
 // her iz: renkler, sekil, boyut, siklik. Iz hiza gore uzar ve parlar: yavasken az, son surat dolu
-var TRAIL={ speed:[['#FFFFFF','#DCEBF2'],'line',0.9,0.55], dust:[['#C2B490','#A3966F'],'dot',0.45,0.9], sparks:[['#FFF3B0','#FFC53D','#FF8A1F'],'spark',0.6,2.6], comet:[['#7CC4FF','#4E9FE6','#2F78C4'],'dot',0.6,0.9], ice:[['#8FD6FF','#BDEBFF'],'snow',0.36,0.32], fire:[['#FFE27A','#FF9A2E','#E0391B'],'dot',0.62,1], hearts:[['#FF6FA6','#FF9AC4'],'heart',0.48,0.32], stars:[['#FFD24A','#FFF0B0'],'star',0.46,0.32], bolt:[['#BFE9FF','#7CC4FF'],'bolt',0.8,0.4], rainbow:[null,'dot',0.62,1] };
-function speedK(d, k){ return k ? Math.max(0,Math.min(1,(d/k-2.05)/2.2)) : 0; }     // px/tick: yuruyus 2.1 -> iz yok, sprint 3.6-4.5 -> 0.7-1
+var TRAIL={ speed:[['#FFFFFF','#E6F4FA'],'line',0.9,0.95], dust:[['#C2B490','#A3966F'],'dot',0.45,0.9], sparks:[['#FFF3B0','#FFC53D','#FF8A1F'],'spark',0.6,2.6], comet:[['#7CC4FF','#4E9FE6','#2F78C4'],'dot',0.6,0.9], ice:[['#8FD6FF','#BDEBFF'],'snow',0.36,0.32], fire:[['#FFE27A','#FF9A2E','#E0391B'],'dot',0.62,1], hearts:[['#FF6FA6','#FF9AC4'],'heart',0.48,0.32], stars:[['#FFD24A','#FFF0B0'],'star',0.46,0.32], bolt:[['#BFE9FF','#7CC4FF'],'bolt',0.8,0.4], rainbow:[null,'dot',0.62,1] };
+function speedK(d, k){ return k ? Math.max(0,Math.min(1,(d/k-1.3)/2.3)) : 0; }      // px/tick: yuruyus 2.1 -> 0.35 (hafif iz), sprint 3.6-4.5 -> 1
 function trailEmit(T, w, x, y, R, k, dx, dy, q){         // dx,dy: birim yon, q: hiz 0..1
   var D=TRAIL[w], sh=D[1], side=sh==='line'?1.7:sh==='spark'?1.2:sh==='bolt'?1.3:0.6; T.a+=k*D[3]*(0.35+0.9*q);
   while(T.a>=1){ T.a-=1; T.n=(T.n||0)+1; if(T.p.length>44) T.p.shift(); var C=D[0]?D[0][T.n%D[0].length]:'hsl('+(T.n*14)%360+',90%,62%)', o=(Math.random()-0.5)*R*side, P={x:x-dy*o,y:y+dx*o,r:Math.random()*6,c:C,l:1,q:q,ux:dx,uy:dy,vx:0,vy:0,f:0.05-0.018*q};
@@ -4945,8 +4945,8 @@ function trailEmit(T, w, x, y, R, k, dx, dy, q){         // dx,dy: birim yon, q:
 }
 function trailDraw(g, T, w, R, k){
   var D=TRAIL[w], sh=D[1]; for(var i=T.p.length-1;i>=0;i--){ var p=T.p[i]; p.l-=k*p.f; if(p.l<=0){ T.p.splice(i,1); continue; } p.r+=0.05*k; p.x+=p.vx*k; p.y+=p.vy*k; p.vx*=Math.pow(0.94,k); p.vy*=Math.pow(0.94,k);
-    if(sh==='line'||sh==='spark'||sh==='bolt'){ g.save(); g.lineCap='round'; g.strokeStyle=p.c; g.globalAlpha=Math.min(1,p.l*(sh==='line'?0.3+0.35*p.q:1)); g.beginPath();
-      if(sh==='line'){ var L=R*(0.7+1.9*p.q); g.lineWidth=R*0.09; g.moveTo(p.x,p.y); g.lineTo(p.x-p.ux*L,p.y-p.uy*L); }
+    if(sh==='line'||sh==='spark'||sh==='bolt'){ g.save(); g.lineCap='round'; g.strokeStyle=p.c; g.globalAlpha=Math.min(1,p.l*(sh==='line'?0.4+0.6*p.q:1)); g.beginPath();
+      if(sh==='line'){ var L=R*(0.6+2.4*p.q); g.lineWidth=R*0.14; g.moveTo(p.x,p.y); g.lineTo(p.x-p.ux*L,p.y-p.uy*L); }
       else if(sh==='spark'){ g.lineWidth=R*0.14*(0.4+p.l*0.8); g.moveTo(p.x,p.y); g.lineTo(p.x+p.vx*R*0.26,p.y+p.vy*R*0.26); }
       else { g.lineWidth=R*0.12; g.moveTo(p.x,p.y); for(var j=1;j<5;j++){ var z=(j%2?1:-1)*R*0.24*(1+0.3*Math.sin(p.r*j)); g.lineTo(p.x-p.ux*R*0.42*j*(0.7+0.6*p.q)-p.uy*z,p.y-p.uy*R*0.42*j*(0.7+0.6*p.q)+p.ux*z); } }
       g.stroke(); g.restore(); continue; }
@@ -4954,9 +4954,9 @@ function trailDraw(g, T, w, R, k){
 }
 var _tr={};
 function drawTrails(v){
-  if(QUAL.k<0.55) return; var k=v.pa?0:frameDt/16.667;
+  var k=v.pa?0:frameDt/16.667, few=QUAL.k<0.55?0.5:1;      // yavas bilgisayarda iz kapanmaz, seyrelir
   for(var i=0;i<v.p.length;i++){ var p=v.p[i], L=_lookOf[p.i]; if(!L||!L.w) continue; var T=_tr[p.i]||(_tr[p.i]={p:[],a:0,x:p.x,y:p.y}), dx=p.x-T.x, dy=p.y-T.y, d=Math.hypot(dx,dy); T.x=p.x; T.y=p.y;
-    if(d>60) T.p=[]; else if(k){ var ts=T.s=(T.s||0)+(speedK(d,k)-(T.s||0))*Math.min(1,0.2*k); if(ts>0.08 && d>0.3*k) trailEmit(T,L.w,p.x-dx/d*PR*0.9,p.y-dy/d*PR*0.9,PR,k,dx/d,dy/d,ts); } if(T.p.length) trailDraw(ctx,T,L.w,PR,k); }
+    if(d>60) T.p=[]; else if(k){ var ts=T.s=(T.s||0)+(speedK(d,k)-(T.s||0))*Math.min(1,0.35*k); if(ts>0.08 && d>0.3*k) trailEmit(T,L.w,p.x-dx/d*PR*0.9,p.y-dy/d*PR*0.9,PR,k*few,dx/d,dy/d,ts); } if(T.p.length) trailDraw(ctx,T,L.w,PR,k); }
 }
 var GOALFX={ snow:[['#FFFFFF','#BDEBFF','#8FD6FF'],'snow'], hearts:[['#FF6FA6','#FF9AC4','#E0305F'],'heart'], stars:[['#FFD24A','#FFF0B0','#FFFFFF'],'star'], coins:[['#FFD24A','#F2B84B','#FFE48A'],'coin'] };
 var FWC=['#FF6B5C','#FFD24A','#6FF0B4','#7CC4FF','#FF9AD0','#C3A1FF'];
@@ -6162,7 +6162,7 @@ function renderStore(){
     else pv.appendChild(mk('stPs','You are wearing this'));
     var items=LOOK[k][1], g2=mk('stGrid hair');
     [['','None']].concat(items).forEach(function(q){ var id=k+':'+q[0], o=!q[0]||owned(id), b=document.createElement('button'), T={r:'',w:'',g:'',n:''}; T[k]=q[0]; b.type='button'; b.className='stCard'+((L[k]||'')===q[0]?' on':''); b.appendChild(k==='w'||k==='g'||k==='n'?fxPic(k,q[0],58):chipPic(T,58)); b.appendChild(mk('','<b>'+q[1]+'</b><small>'+(o?((W[k]||'')===q[0]?'Wearing':(q[0]?'Yours':'')):'<i class="coinI"></i>'+SHOP_BY[id].c)+'</small>')); b.onclick=function(){ var z={}; z[k]=q[0]; set(z); }; g2.appendChild(b); });
-    w.appendChild(g2); h.appendChild(w); if(k==='w') h.appendChild(mk('stNote stIn','The faster you run, the longer and brighter the trail.')); PVW.start(cv2,L,k); return;
+    w.appendChild(g2); h.appendChild(w); if(k==='w') h.appendChild(mk('stNote stIn','Shows behind you while you run. Hold Shift to sprint and it gets longer and brighter.')); PVW.start(cv2,L,k); return;
   }
   var base=cleanCrest(fbMyTeam?fbMyTeam.crest:null, fbMyTeam?fbMyTeam.color:'#2C5FBF'), tag=fbMyTeam?fbMyTeam.tag:'BC', cap=typeof iAmTeamCaptain==='function'&&iAmTeamCaptain();
   h.appendChild(mk('stNote',cap?'Shown on your club badge. Put them on in <b>Clubs, Edit club</b>.':fbMyTeam?'Only the captain can change the club badge. What you buy stays on your account.':'You need to be a club captain to use these. Create a club in the Clubs tab.'));
