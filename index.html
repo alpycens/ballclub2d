@@ -2020,6 +2020,8 @@ function botStatsFor(diff, pos){
 var BOT_ARCH = { gk:'boss', def:'boss', mid:'recycler', fwd:'finisher' };
 // Oyuncunun o mevkideki baslangic statinin %20 fazlasi (10-120 olcegi, cap 120)
 function botStats120(pos){
+  // kalecinin kendi statlari var (Boss'a bagli degil)
+  if(pos==='gk') return { shot:72, curve:72, sprint:72, drib:72, power:90, energy:72, recovery:72, control:72 };
   var a = archetypeById(BOT_ARCH[pos] || 'recycler');
   var o = {};
   STAT_KEYS.forEach(function(k){ o[k] = Math.min(STAT_MAX, Math.round(archMinFor(a,k)*1.2)); });
@@ -2057,25 +2059,25 @@ var DEF_STATS100 = { shot:65, curve:65, sprint:65, drib:65, power:65, energy:65,
 var ARCHETYPES = [
   // ===== DEFENCE =====
   { id:'boss',     name:'Boss',     cat:'DEF', desc:'Strong centre back who wins duels',
-    min:{shot:60,curve:60,sprint:60,drib:60,power:75,energy:60,recovery:60,control:60}, max:{shot:80,curve:78,sprint:86,drib:78,power:100,energy:96,recovery:92,control:82} },
+    min:{shot:62,curve:50,sprint:65,drib:54,power:75,energy:70,recovery:70,control:64}, max:{shot:80,curve:78,sprint:86,drib:78,power:100,energy:96,recovery:92,control:82} },
   { id:'marauder', name:'Marauder', cat:'DEF', desc:'Fast full back who runs the wing',
-    min:{shot:60,curve:60,sprint:75,drib:60,power:70,energy:60,recovery:60,control:60}, max:{shot:85,curve:92,sprint:100,drib:94,power:85,energy:100,recovery:100,control:88} },
+    min:{shot:55,curve:60,sprint:75,drib:64,power:70,energy:68,recovery:62,control:56}, max:{shot:85,curve:92,sprint:100,drib:94,power:85,energy:100,recovery:100,control:88} },
   { id:'progressor',name:'Progressor',cat:'DEF', desc:'Defender who curls passes forward',
-    min:{shot:60,curve:75,sprint:60,drib:60,power:70,energy:60,recovery:60,control:60}, max:{shot:86,curve:94,sprint:92,drib:90,power:92,energy:98,recovery:96,control:98} },
+    min:{shot:62,curve:75,sprint:58,drib:60,power:70,energy:62,recovery:60,control:63}, max:{shot:86,curve:94,sprint:92,drib:90,power:92,energy:98,recovery:96,control:98} },
   // ===== MIDFIELD =====
   { id:'recycler', name:'Recycler', cat:'MID', desc:'Keeps the ball, hardly gets tired',
-    min:{shot:60,curve:60,sprint:60,drib:75,power:60,energy:65,recovery:70,control:60}, max:{shot:84,curve:92,sprint:88,drib:92,power:92,energy:100,recovery:100,control:98} },
+    min:{shot:52,curve:60,sprint:60,drib:75,power:60,energy:65,recovery:70,control:68}, max:{shot:84,curve:92,sprint:88,drib:92,power:92,energy:100,recovery:100,control:98} },
   { id:'maestro',  name:'Maestro',  cat:'MID', desc:'Clean touch and the killer pass',
-    min:{shot:60,curve:65,sprint:60,drib:75,power:60,energy:60,recovery:60,control:70}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:90,control:100} },
+    min:{shot:62,curve:65,sprint:58,drib:75,power:52,energy:64,recovery:64,control:70}, max:{shot:96,curve:100,sprint:92,drib:100,power:82,energy:92,recovery:90,control:100} },
   { id:'disruptor',name:'Disruptor',cat:'MID', desc:'Strong ball winner who covers a lot',
-    min:{shot:60,curve:60,sprint:60,drib:60,power:75,energy:70,recovery:60,control:60}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
+    min:{shot:58,curve:54,sprint:65,drib:58,power:75,energy:70,recovery:68,control:62}, max:{shot:90,curve:92,sprint:92,drib:94,power:94,energy:100,recovery:100,control:94} },
   // ===== FORWARD =====
   { id:'finisher', name:'Finisher', cat:'FWD', desc:'Hard, curling shots, made to score',
-    min:{shot:75,curve:70,sprint:60,drib:60,power:60,energy:60,recovery:60,control:65}, max:{shot:100,curve:94,sprint:98,drib:92,power:86,energy:88,recovery:84,control:98} },
+    min:{shot:75,curve:70,sprint:64,drib:62,power:60,energy:58,recovery:56,control:65}, max:{shot:100,curve:94,sprint:98,drib:92,power:86,energy:88,recovery:84,control:98} },
   { id:'target',   name:'Target',   cat:'FWD', desc:'Strong striker who holds the ball',
-    min:{shot:70,curve:65,sprint:60,drib:60,power:75,energy:60,recovery:60,control:60}, max:{shot:100,curve:86,sprint:86,drib:82,power:100,energy:90,recovery:86,control:90} },
+    min:{shot:70,curve:65,sprint:56,drib:56,power:75,energy:64,recovery:60,control:64}, max:{shot:100,curve:86,sprint:86,drib:82,power:100,energy:90,recovery:86,control:90} },
   { id:'magician', name:'Magician', cat:'FWD', desc:'Fast dribbler who beats defenders',
-    min:{shot:60,curve:65,sprint:75,drib:70,power:60,energy:60,recovery:60,control:60}, max:{shot:94,curve:100,sprint:100,drib:100,power:78,energy:92,recovery:90,control:100} }
+    min:{shot:62,curve:65,sprint:75,drib:70,power:52,energy:62,recovery:60,control:64}, max:{shot:94,curve:100,sprint:100,drib:100,power:78,energy:92,recovery:90,control:100} }
 ];
 var DEFAULT_ARCH = { DEF:'boss', MID:'recycler', FWD:'finisher' };
 var ARCH_CATS = [['DEF','Defender'],['MID','Midfielder'],['FWD','Forward']];
@@ -5374,7 +5376,7 @@ function levelFromTotalXp(tot){
 }
 function recalcLevel(){ var r=levelFromTotalXp(myXpTotal); myLevel=r.level; myXp=r.into; myXpNeed=r.need; if(DEV_LVL>0){ myLevel=DEV_LVL; myXp=0; myXpNeed=1; } }
 function freshStatsFor(id){ var a=archetypeById(id); var o={}; STAT_KEYS.forEach(function(k){ o[k]=archMinFor(a,k); }); return o; }
-function blankClasses(){ return { DEF:{arch:DEFAULT_ARCH.DEF,xp:0,stats:null}, MID:{arch:DEFAULT_ARCH.MID,xp:0,stats:null}, FWD:{arch:DEFAULT_ARCH.FWD,xp:0,stats:null} }; }
+function blankClasses(){ return { DEF:{g:2,arch:DEFAULT_ARCH.DEF,xp:0,stats:null}, MID:{g:2,arch:DEFAULT_ARCH.MID,xp:0,stats:null}, FWD:{g:2,arch:DEFAULT_ARCH.FWD,xp:0,stats:null} }; }
 // bir sinifi aktif et: o sinifin arketip/xp/statini globallere yukle
 function activateClass(cat, noSave){
   if(!CLASS[cat]) cat='MID';
@@ -5388,11 +5390,14 @@ function activateClass(cat, noSave){
 }
 function posCat(i){ return i>0&&i<11&&i===Math.floor(i) ? (i<5?'DEF':i<8?'MID':'FWD') : null; }
 // kayittan sinif: {arch, xp, b:{arketip:stat}}. Eski kayitta tek 'stats' vardi, secili arketibe ait
+// baslangic statlari degisti (g:2): eski kayitta harcanan puanlar yeni baslangicin ustune aynen eklenir
+function moveMin(st, id){ var OLD_MIN={boss:[60,60,60,60,75,60,60,60],marauder:[60,60,75,60,70,60,60,60],progressor:[60,75,60,60,70,60,60,60],recycler:[60,60,60,75,60,65,70,60],maestro:[60,65,60,75,60,60,60,70],disruptor:[60,60,60,60,75,70,60,60],finisher:[75,70,60,60,60,60,60,65],target:[70,65,60,60,75,60,60,60],magician:[60,65,75,70,60,60,60,60]}, o=cleanStats(st), a=archetypeById(id), w=OLD_MIN[id]; STAT_KEYS.forEach(function(k,i){ o[k]=Math.min(STAT_MAX, archMinFor(a,k)+Math.max(0,o[k]-w[i])); }); return o; }
 function classFrom(oc, cc){
+  var mv=oc.g===2 ? cleanStats : moveMin;
   var aid=(oc.arch && archetypeById(oc.arch).id===oc.arch && archetypeById(oc.arch).cat===cc)?oc.arch:DEFAULT_ARCH[cc], b={};
-  if(oc.b && typeof oc.b==='object') ARCHETYPES.forEach(function(a){ if(a.cat===cc && oc.b[a.id]) b[a.id]=cleanStats(oc.b[a.id]); });
-  if(oc.stats && !b[aid]) b[aid]=cleanStats(oc.stats);
-  var r={ arch:aid, xp:Math.max(0,oc.xp||0), stats:b[aid]||null, b:b }; if(posCat(oc.pos)===cc) r.pos=oc.pos; return r;   // pos: sahada secilen mevki (PV.XI sirasi)
+  if(oc.b && typeof oc.b==='object') ARCHETYPES.forEach(function(a){ if(a.cat===cc && oc.b[a.id]) b[a.id]=mv(oc.b[a.id],a.id); });
+  if(oc.stats && !b[aid]) b[aid]=mv(oc.stats,aid);
+  var r={ g:2, arch:aid, xp:Math.max(0,oc.xp||0), stats:b[aid]||null, b:b }; if(posCat(oc.pos)===cc) r.pos=oc.pos; return r;   // pos: sahada secilen mevki (PV.XI sirasi)
 }
 function loadStats(){
   CLASS = blankClasses();
@@ -5409,7 +5414,7 @@ function loadStats(){
       if(o && o.v === STATS_VER){                        // eski tek-arketip format -> sinifina tasi
         var aid=(o.arch && archetypeById(o.arch).id===o.arch)?o.arch:DEFAULT_ARCH.MID;
         var cat=archetypeById(aid).cat;
-        CLASS[cat]={arch:aid, xp:Math.max(0,o.xpTotal||0), stats:cleanStats(o.s||DEF_STATS100)};
+        CLASS[cat]=classFrom({arch:aid, xp:o.xpTotal, stats:o.s},cat);
         return activateClass(cat, true);
       }
     }
